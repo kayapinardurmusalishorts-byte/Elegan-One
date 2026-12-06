@@ -597,6 +597,14 @@ html.mb .sh{padding-block-start:10px}html.mb .ch{padding-block-start:8px}
 .stlv.a{background:radial-gradient(70% 90% at 15% 10%,rgba(124,92,255,.5),transparent 70%),radial-gradient(60% 80% at 90% 100%,rgba(45,184,230,.4),transparent 70%),#0b0820}
 .stlv.a i:first-child{background:rgba(255,255,255,.12);border:1px solid rgba(190,170,255,.28)}
 .stlv.a i:last-child{background:linear-gradient(135deg,#8f6bff,#2db8e6);box-shadow:0 6px 14px -6px rgba(124,92,255,.9)}
+.lkh{margin:16px 4px 8px;font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.lkh:first-child{margin-top:4px}
+.lkseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:16px;background:var(--bg);border:1px solid var(--bd)}
+.lkseg button{display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border:0;border-radius:12px;background:none;font-weight:600;transition:background-color .25s,color .25s,transform .2s var(--ease)}
+.lkseg button:active{transform:scale(.96)}
+.lkseg button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lkseg button.on{background:var(--btn);color:var(--btnt)}
+:root[data-style=aurora] .lkseg button.on{background-image:linear-gradient(135deg,var(--ac1),var(--ac2))}
 .sirb{position:absolute;inset-inline-start:10px;top:-20px;z-index:3;width:38px;height:38px;padding:0;border-radius:50%;border:2px solid var(--bd);background:var(--fld);box-shadow:0 2px 10px var(--gls);cursor:pointer;transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
 .sirb img{width:100%;height:100%;object-fit:contain;display:block;padding:4px;box-sizing:border-box;pointer-events:none}
 .sirb:active{transform:scale(.92)}
@@ -614,9 +622,7 @@ html.mb .sh{padding-block-start:10px}html.mb .ch{padding-block-start:8px}
       <div class="menu sm" id="menu" hidden>
         <button type="button" id="mAcct"><svg class="mic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.8 3.1-6 7-6s7 2.2 7 6"/></svg><span data-t="acct"></span></button>
         <button type="button" id="mBlocked"><svg class="mic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg><span data-t="blockedL"></span></button>
-        <button type="button" id="bTheme"><span id="thI"></span><span data-t="theme"></span></button>
-        <button type="button" id="mStyle"><svg class="mic" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18 15l.8 2.2 2.2.8-2.2.8L18 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg><span id="mStyleT"></span></button>
-        <button type="button" id="mClr"><svg class="mic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.9-.6-1.3-.6-2.1 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4C21 6.7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7.2" r="1.2"/><circle cx="14.5" cy="7.2" r="1.2"/></svg><span id="mClrT"></span></button>
+        <button type="button" id="mLook"><svg class="mic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.9-.6-1.3-.6-2.1 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4C21 6.7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7.2" r="1.2"/><circle cx="14.5" cy="7.2" r="1.2"/></svg><span id="mLookT"></span></button>
         <button type="button" id="mNotif"><svg class="mic" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></svg><span data-t="notif"></span><i class="tgl" id="ntfS"></i></button>
         <button type="button" id="mSnd"><svg class="mic" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7"/></svg><span data-t="sound"></span><i class="tgl" id="sndS"></i></button>
         <label class="mi"><span style="display:flex;align-items:center;gap:10px"><svg class="mic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5S9.4 5.9 12 3.5z"/></svg><span data-t="lang"></span></span><select id="lgSel" aria-label="Language"></select></label>
@@ -747,7 +753,7 @@ function applyLang(){try{dtApply()}catch(_){}
 const STYLES=["classic","aurora"];
 function pickStyle(){const s=store.get("style");return STYLES.includes(s)?s:"classic"}
 function applyStyle(x){document.documentElement.dataset.style=x;store.set("style",x)}
-function setTheme(x){document.documentElement.dataset.theme=x;$("thI").innerHTML=x==="dark"?SUN:MOON}
+function setTheme(x){document.documentElement.dataset.theme=x;const i=$("thI");if(i)i.innerHTML=x==="dark"?SUN:MOON}
 
 // ---- zaman biçimleri
 const day0=ms=>{const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()};
@@ -1248,11 +1254,11 @@ $("q").addEventListener("input",()=>{renderList();clubSearchSoon()});
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&EM.test($("q").value.trim())){e.preventDefault();startChat($("q").value)}});
 $("bNew").onclick=()=>{$("menu").hidden=true;$("pmenu").hidden=!$("pmenu").hidden};
 $("bBack").onclick=goBack;
-$("bTheme").onclick=()=>{
-  const x=document.documentElement.dataset.theme==="dark"?"light":"dark";store.set("theme",x);
+function switchTheme(x){
+  store.set("theme",x);
   const go=()=>setTheme(x);
   if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion:reduce)").matches)document.startViewTransition(go);else go();
-};
+}
 $("bMenu").onclick=()=>{$("pmenu").hidden=true;$("menu").hidden=!$("menu").hidden};
 $("mAcct").onclick=()=>{location.href="index.html"};
 $("mOut").onclick=()=>{ping(false).finally(()=>signOut(auth).finally(()=>location.replace("index.html")))};
@@ -1408,18 +1414,18 @@ const MAXMB=50;
 const DT={
  tr:{attach:"Ekle",mic:"Sesli mesaj kaydet",contact:"Kişi paylaş",file:"Dosya",cam:"Fotoğraf çek",gal:"Galeri",photo:"Fotoğraf",voice:"Sesli mesaj",
   uploading:"Gönderiliyor",noCid:"GCLIENT / GAPIKEY ayarlanmamış (kodun başında)",decrypting:"Çözülüyor…",decErr:"Dosya çözülemedi",noCrypto:"Şifreleme için https gerekli",driveErr:"Google Drive bağlantısı kurulamadı",upErr:"Gönderilemedi",scopeErr:"Google izin ekranında Drive kutusunu işaretlemelisin",
-  micErr:"Mikrofon izni verilmedi",callEnd:"Arama sona erdi",sirSub:"Yapay zekâ asistanı",style:"Stil",styleClassic:"Klasik",styleAurora:"Aurora",styleSaveErr:"Stil kaydedilemedi, bu cihazda saklandı",sirAsk:"Sirius'a sor",sirChatPh:"Sirius'a sor…",sirImgErr:"Görsel yüklenemedi",sirHello:"Merhaba {n}! Ben Sirius, OneM'in yapay zekâ asistanıyım. Ne konuşalım?",sirPh:"Sirius'a yaz…",sirErr:"Sirius şu an cevap veremiyor, tekrar dene",sirNoCfg:"Sirius henüz bağlanmadı: sunucu adresi eklenmemiş",sirClrQ:"Sirius sohbeti silinsin mi?",noAns:"Cevap vermedi",spkOn:"Hoparlör",earOn:"Ahize",minB:"Küçült",backCall:"Aramaya dön",noSink:"Bu cihaz sesi ahizeye vermeyi desteklemiyor, hoparlörde kaldı",noteSpk:"Hoparlör açık",noteEar:"Ahize açık",noteMicOff:"Mikrofon kapalı",noteMicOn:"Mikrofon açık",noteCamOff:"Kamera kapalı",noteCamOn:"Kamera açık",addP:"Kişi davet et",invite:"Davet et",inCallS:"Aramada",ringingS:"Aranıyor…",invited:"Davet gönderildi",full:"Arama dolu (en fazla 8 kişi)",ended:"Arama sona ermiş",ppl:"kişi",gOngoing:"Devam eden grup araması",join:"Katıl",gCallA:"Grup sesli arama",gCallV:"Grup görüntülü arama",incomingGA:"Grup sesli araması",incomingGV:"Grup görüntülü araması",grpMembers:"Grup üyeleri",contacts:"Kişiler",byEmail:"E-posta ile ekle",mbps:"Mb/sn",kbps:"Kb/sn",camErr:"Kamera açılamadı",tooBig:"Dosya çok büyük (en fazla "+MAXMB+" MB)",tooShort:"Kayıt çok kısa",video:"Video",colors:"Mesaj renkleri",cMe:"Benim balonum",cMeT:"Benim yazım",cTh:"Karşı tarafın balonu",cThT:"Karşı tarafın yazısı",reset:"Sıfırla",hello:"Merhaba",hi:"Selam",callA:"Sesli arama",callV:"Görüntülü arama",calling:"Aranıyor…",connecting:"Bağlanıyor…",incomingA:"Gelen sesli arama",incomingV:"Gelen görüntülü arama",accept:"Cevapla",decline:"Reddet",hang:"Kapat",muteB:"Sessiz",camOff:"Kamerayı aç / kapat",inCall:"Zaten bir aramadasın",callNo:"Bu cihaz aramayı desteklemiyor",callFail:"Bağlantı kurulamadı",missedA:"Cevapsız sesli arama",missedV:"Cevapsız görüntülü arama",declined:"Reddedildi",react:"Tepki bırak",reactions:"Tepkiler",undo:"Geri al",someone:"Kullanıcı",recording:"Kaydediliyor…",
+  micErr:"Mikrofon izni verilmedi",callEnd:"Arama sona erdi",sirSub:"Yapay zekâ asistanı",look:"Görünüm",lookTheme:"Tema",themeDark:"Koyu",themeLight:"Açık",style:"Stil",styleClassic:"Klasik",styleAurora:"Aurora",styleSaveErr:"Stil kaydedilemedi, bu cihazda saklandı",sirAsk:"Sirius'a sor",sirChatPh:"Sirius'a sor…",sirImgErr:"Görsel yüklenemedi",sirHello:"Merhaba {n}! Ben Sirius, OneM'in yapay zekâ asistanıyım. Ne konuşalım?",sirPh:"Sirius'a yaz…",sirErr:"Sirius şu an cevap veremiyor, tekrar dene",sirNoCfg:"Sirius henüz bağlanmadı: sunucu adresi eklenmemiş",sirClrQ:"Sirius sohbeti silinsin mi?",noAns:"Cevap vermedi",spkOn:"Hoparlör",earOn:"Ahize",minB:"Küçült",backCall:"Aramaya dön",noSink:"Bu cihaz sesi ahizeye vermeyi desteklemiyor, hoparlörde kaldı",noteSpk:"Hoparlör açık",noteEar:"Ahize açık",noteMicOff:"Mikrofon kapalı",noteMicOn:"Mikrofon açık",noteCamOff:"Kamera kapalı",noteCamOn:"Kamera açık",addP:"Kişi davet et",invite:"Davet et",inCallS:"Aramada",ringingS:"Aranıyor…",invited:"Davet gönderildi",full:"Arama dolu (en fazla 8 kişi)",ended:"Arama sona ermiş",ppl:"kişi",gOngoing:"Devam eden grup araması",join:"Katıl",gCallA:"Grup sesli arama",gCallV:"Grup görüntülü arama",incomingGA:"Grup sesli araması",incomingGV:"Grup görüntülü araması",grpMembers:"Grup üyeleri",contacts:"Kişiler",byEmail:"E-posta ile ekle",mbps:"Mb/sn",kbps:"Kb/sn",camErr:"Kamera açılamadı",tooBig:"Dosya çok büyük (en fazla "+MAXMB+" MB)",tooShort:"Kayıt çok kısa",video:"Video",colors:"Mesaj renkleri",cMe:"Benim balonum",cMeT:"Benim yazım",cTh:"Karşı tarafın balonu",cThT:"Karşı tarafın yazısı",reset:"Sıfırla",hello:"Merhaba",hi:"Selam",callA:"Sesli arama",callV:"Görüntülü arama",calling:"Aranıyor…",connecting:"Bağlanıyor…",incomingA:"Gelen sesli arama",incomingV:"Gelen görüntülü arama",accept:"Cevapla",decline:"Reddet",hang:"Kapat",muteB:"Sessiz",camOff:"Kamerayı aç / kapat",inCall:"Zaten bir aramadasın",callNo:"Bu cihaz aramayı desteklemiyor",callFail:"Bağlantı kurulamadı",missedA:"Cevapsız sesli arama",missedV:"Cevapsız görüntülü arama",declined:"Reddedildi",react:"Tepki bırak",reactions:"Tepkiler",undo:"Geri al",someone:"Kullanıcı",recording:"Kaydediliyor…",
   open:"Aç",dl:"İndir",retake:"Tekrar çek",send:"Gönder",cancel:"İptal",flip:"Kamerayı çevir",close:"Kapat",driveOk:"Drive bağlandı, tekrar dokun",inDrive:"Drive'da aç"},
  en:{attach:"Attach",mic:"Record voice message",contact:"Share contact",file:"File",cam:"Take photo",gal:"Gallery",photo:"Photo",voice:"Voice message",
   uploading:"Sending",noCid:"GCLIENT / GAPIKEY not set (top of the code)",decrypting:"Decrypting…",decErr:"Could not decrypt file",noCrypto:"https is required for encryption",driveErr:"Could not connect to Google Drive",upErr:"Could not send",scopeErr:"Tick the Drive checkbox on the Google permission screen",
-  micErr:"Microphone permission denied",callEnd:"Call ended",sirSub:"AI assistant",style:"Style",styleClassic:"Classic",styleAurora:"Aurora",styleSaveErr:"Could not save style, kept on this device",sirAsk:"Ask Sirius",sirChatPh:"Ask Sirius…",sirImgErr:"Image failed to load",sirHello:"Hi {n}! I'm Sirius, the AI assistant of OneM. What shall we talk about?",sirPh:"Message Sirius…",sirErr:"Sirius can't answer right now, try again",sirNoCfg:"Sirius is not connected yet: server URL missing",sirClrQ:"Clear the Sirius chat?",noAns:"No answer",spkOn:"Speaker",earOn:"Earpiece",minB:"Minimize",backCall:"Return to call",noSink:"This device cannot route audio to the earpiece, staying on speaker",noteSpk:"Speaker on",noteEar:"Earpiece on",noteMicOff:"Microphone off",noteMicOn:"Microphone on",noteCamOff:"Camera off",noteCamOn:"Camera on",addP:"Invite people",invite:"Invite",inCallS:"In call",ringingS:"Calling…",invited:"Invite sent",full:"Call is full (max 8 people)",ended:"This call has ended",ppl:"people",gOngoing:"Ongoing group call",join:"Join",gCallA:"Group voice call",gCallV:"Group video call",incomingGA:"Group voice call",incomingGV:"Group video call",grpMembers:"Group members",contacts:"Contacts",byEmail:"Add by email",mbps:"Mbps",kbps:"Kbps",camErr:"Could not open camera",tooBig:"File too large (max "+MAXMB+" MB)",tooShort:"Recording too short",video:"Video",colors:"Message colors",cMe:"My bubble",cMeT:"My text",cTh:"Their bubble",cThT:"Their text",reset:"Reset",hello:"Hello",hi:"Hi",callA:"Voice call",callV:"Video call",calling:"Calling…",connecting:"Connecting…",incomingA:"Incoming voice call",incomingV:"Incoming video call",accept:"Answer",decline:"Decline",hang:"End call",muteB:"Mute",camOff:"Camera on / off",inCall:"You are already in a call",callNo:"This device does not support calls",callFail:"Could not connect",missedA:"Missed voice call",missedV:"Missed video call",declined:"Declined",react:"React",reactions:"Reactions",undo:"Undo",someone:"User",recording:"Recording…",
+  micErr:"Microphone permission denied",callEnd:"Call ended",sirSub:"AI assistant",look:"Appearance",lookTheme:"Theme",themeDark:"Dark",themeLight:"Light",style:"Style",styleClassic:"Classic",styleAurora:"Aurora",styleSaveErr:"Could not save style, kept on this device",sirAsk:"Ask Sirius",sirChatPh:"Ask Sirius…",sirImgErr:"Image failed to load",sirHello:"Hi {n}! I'm Sirius, the AI assistant of OneM. What shall we talk about?",sirPh:"Message Sirius…",sirErr:"Sirius can't answer right now, try again",sirNoCfg:"Sirius is not connected yet: server URL missing",sirClrQ:"Clear the Sirius chat?",noAns:"No answer",spkOn:"Speaker",earOn:"Earpiece",minB:"Minimize",backCall:"Return to call",noSink:"This device cannot route audio to the earpiece, staying on speaker",noteSpk:"Speaker on",noteEar:"Earpiece on",noteMicOff:"Microphone off",noteMicOn:"Microphone on",noteCamOff:"Camera off",noteCamOn:"Camera on",addP:"Invite people",invite:"Invite",inCallS:"In call",ringingS:"Calling…",invited:"Invite sent",full:"Call is full (max 8 people)",ended:"This call has ended",ppl:"people",gOngoing:"Ongoing group call",join:"Join",gCallA:"Group voice call",gCallV:"Group video call",incomingGA:"Group voice call",incomingGV:"Group video call",grpMembers:"Group members",contacts:"Contacts",byEmail:"Add by email",mbps:"Mbps",kbps:"Kbps",camErr:"Could not open camera",tooBig:"File too large (max "+MAXMB+" MB)",tooShort:"Recording too short",video:"Video",colors:"Message colors",cMe:"My bubble",cMeT:"My text",cTh:"Their bubble",cThT:"Their text",reset:"Reset",hello:"Hello",hi:"Hi",callA:"Voice call",callV:"Video call",calling:"Calling…",connecting:"Connecting…",incomingA:"Incoming voice call",incomingV:"Incoming video call",accept:"Answer",decline:"Decline",hang:"End call",muteB:"Mute",camOff:"Camera on / off",inCall:"You are already in a call",callNo:"This device does not support calls",callFail:"Could not connect",missedA:"Missed voice call",missedV:"Missed video call",declined:"Declined",react:"React",reactions:"Reactions",undo:"Undo",someone:"User",recording:"Recording…",
   open:"Open",dl:"Download",retake:"Retake",send:"Send",cancel:"Cancel",flip:"Flip camera",close:"Close",driveOk:"Drive connected, tap again",inDrive:"Open in Drive"}
 };
 const dt=k=>{const d=DT[lang]||DT.en;return d[k]!==undefined?d[k]:DT.en[k]};
 function dtApply(){
   const s=(id,k)=>{const e=$(id);if(e){e.title=dt(k);e.setAttribute("aria-label",dt(k))}};
   s("bAtt","attach");s("bMic","mic");s("recX","cancel");s("recS","send");s("camX","close");s("camShot","cam");s("camFlip","flip");s("camSend","send");s("lbX","close");s("bCallA","callA");s("bCallV","callV");s("cMute","muteB");s("cCam","camOff");s("cFlip","flip");s("cHang","hang");s("incA","accept");s("incD","decline");
-  const r=$("camRe");if(r)r.textContent=dt("retake");const q=(id,k)=>{const e=$(id);if(e)e.textContent=dt(k)};q("mClrT","colors");q("mStyleT","style");q("camMP","photo");q("camMV","video");const l=$("recL");if(l)l.textContent=dt("recording");const a=$("lbA");if(a)a.textContent=dt("inDrive");
+  const r=$("camRe");if(r)r.textContent=dt("retake");const q=(id,k)=>{const e=$(id);if(e)e.textContent=dt(k)};q("mLookT","look");q("camMP","photo");q("camMV","video");const l=$("recL");if(l)l.textContent=dt("recording");const a=$("lbA");if(a)a.textContent=dt("inDrive");
 }
 
 // ---- yardımcılar
@@ -1903,37 +1909,51 @@ const CLR_KEYS=["mebg","mefg","thbg","thfg"];
 let clr={};try{clr=JSON.parse(store.get("clr")||"{}")||{}}catch(e){clr={}}
 function applyClr(){const st=document.documentElement.style;CLR_KEYS.forEach(k=>{if(clr[k])st.setProperty("--"+k,clr[k]);else st.removeProperty("--"+k)});if(clr.mebg)st.setProperty("--meimg","none");else st.removeProperty("--meimg")}
 const toHex=c=>{const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c||"");return m?"#"+[m[1],m[2],m[3]].map(x=>(+x).toString(16).padStart(2,"0")).join(""):"#000000"};
-function openClr(){
-  const row=(k,l)=>`<label class="clrr"><span>${esc(dt(l))}</span><input type="color" data-k="${k}"></label>`;
-  openSheet("clr",dt("colors"),`<div class="clrp"><div class="m me" id="cS1">${esc(dt("hello"))}</div><div class="m" id="cS2">${esc(dt("hi"))}</div></div>${row("mebg","cMe")}${row("mefg","cMeT")}${row("thbg","cTh")}${row("thfg","cThT")}<button class="pb" id="cRst" type="button" style="width:100%;margin-top:10px">${esc(dt("reset"))}</button>`);
+// ---- Görünüm: tema, stil ve mesaj renkleri tek pencerede
+function openLook(){
+  const th=document.documentElement.dataset.theme||"dark",now=document.documentElement.dataset.style||"classic";
+  const crow=(k,l)=>`<label class="clrr"><span>${esc(dt(l))}</span><input type="color" data-k="${k}"></label>`;
+  const card=(id,n,c)=>`<button class="stl${now===id?" on":""}" type="button" data-s="${id}"><div class="stlv ${c}"><i></i><i></i></div><b>${esc(dt(n))}</b></button>`;
+  openSheet("look",dt("look"),
+    `<div class="lkh">${esc(dt("lookTheme"))}</div>
+     <div class="lkseg"><button type="button" data-th="dark" class="${th==="dark"?"on":""}">${MOON}<span>${esc(dt("themeDark"))}</span></button><button type="button" data-th="light" class="${th==="light"?"on":""}">${SUN}<span>${esc(dt("themeLight"))}</span></button></div>
+     <div class="lkh">${esc(dt("style"))}</div>
+     <div class="stlg">${card("classic","styleClassic","c")}${card("aurora","styleAurora","a")}</div>
+     <div class="lkh">${esc(dt("colors"))}</div>
+     <div class="clrp"><div class="m me" id="cS1">${esc(dt("hello"))}</div><div class="m" id="cS2">${esc(dt("hi"))}</div></div>
+     ${crow("mebg","cMe")}${crow("mefg","cMeT")}${crow("thbg","cTh")}${crow("thfg","cThT")}
+     <button class="pb" id="cRst" type="button" style="width:100%;margin-top:10px">${esc(dt("reset"))}</button>`);
   const sync=()=>{
     const a=getComputedStyle($("cS1")),b=getComputedStyle($("cS2"));
     const cur={mebg:a.backgroundColor,mefg:a.color,thbg:b.backgroundColor,thfg:b.color};
     $("shc").querySelectorAll("input[type=color]").forEach(i=>{i.value=toHex(cur[i.dataset.k])});
   };
   sync();
+  $("shc").onclick=e=>{
+    const tb=e.target.closest(".lkseg button");
+    if(tb){
+      switchTheme(tb.dataset.th);
+      $("shc").querySelectorAll(".lkseg button").forEach(z=>z.classList.toggle("on",z===tb));
+      setTimeout(sync,120);return;
+    }
+    const sb=e.target.closest(".stl");
+    if(sb){
+      const x=sb.dataset.s;applyStyle(x);
+      $("shc").querySelectorAll(".stl").forEach(z=>z.classList.toggle("on",z===sb));
+      saveStyle(x);setTimeout(sync,60);return;
+    }
+    if(e.target.closest("#cRst")){clr={};store.set("clr","{}");applyClr();sync()}
+  };
   $("shc").oninput=e=>{const i=e.target.closest("input[type=color]");if(!i)return;clr[i.dataset.k]=i.value;store.set("clr",JSON.stringify(clr));applyClr()};
-  $("cRst").onclick=()=>{clr={};store.set("clr","{}");applyClr();sync()};
 }
-$("mClr").onclick=()=>{$("menu").hidden=true;openClr()};
+$("mLook").onclick=()=>{$("menu").hidden=true;openLook()};
 // ---- stil seçici (seçim Firebase'de users/{uid}.style alanına kaydedilir)
 async function saveStyle(x,quiet){
   if(!me)return;
   try{await setDoc(doc(db,"users",me.uid),{style:x},{merge:true})}
   catch(e){if(!quiet)toast(dt("styleSaveErr"))}
 }
-function openStyle(){
-  const now=document.documentElement.dataset.style||"classic";
-  const card=(id,n,c)=>`<button class="stl${now===id?" on":""}" type="button" data-s="${id}"><div class="stlv ${c}"><i></i><i></i></div><b>${esc(dt(n))}</b></button>`;
-  openSheet("style",dt("style"),`<div class="stlg">${card("classic","styleClassic","c")}${card("aurora","styleAurora","a")}</div>`);
-  $("shc").onclick=e=>{
-    const b=e.target.closest(".stl");if(!b)return;
-    const x=b.dataset.s;applyStyle(x);
-    $("shc").querySelectorAll(".stl").forEach(z=>z.classList.toggle("on",z===b));
-    saveStyle(x);
-  };
-}
-$("mStyle").onclick=()=>{$("menu").hidden=true;openStyle()};
+
 applyClr();
 
 // =====================================================================

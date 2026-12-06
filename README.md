@@ -2,6 +2,8 @@
 
 **v1.56.8 "Shamak"**
 
+Kaynak kod: https://github.com/kayapinardurmusalishorts-byte/Elegan-One
+
 OneM, [Elegan](https://elegan-one.vercel.app) tarafından geliştirilen, tek dosyalı ve bağımlılıksız bir web mesajlaşma uygulamasıdır. Kişi sohbetleri, gruplar, kulüpler, herkese açık **One Chat**, sesli/görüntülü aramalar ve yapay zekâ asistanı **Sirius** içerir.
 
 > English: OneM is a single-file, dependency-free web messenger (DMs, groups, clubs, a public weekly chat, WebRTC calls) with a built-in AI assistant called Sirius. Setup notes are at the bottom of this page.

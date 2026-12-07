@@ -6,7 +6,19 @@ Kaynak kod: https://github.com/kayapinardurmusalishorts-byte/Elegan-One
 
 OneM, [Elegan](https://elegan-one.vercel.app) tarafından geliştirilen, bağımlılıksız bir web mesajlaşma uygulamasıdır. Kişi sohbetleri, gruplar, kulüpler, herkese açık **One Chat**, sesli/görüntülü aramalar, yapay zekâ asistanı **Sirius** ve mesaj API'si **GRapİ** içerir.
 
-> English: OneM is a dependency-free web messenger (DMs, groups, clubs, a public weekly chat, WebRTC calls) with an AI assistant (Sirius) and a message API (GRapİ). Setup notes are at the bottom of this page.
+> English: OneM is a dependency-free web messenger (DMs, groups, clubs, a public weekly chat, WebRTC calls) with an AI assistant (Sirius) and a message API (GRapİ). The GRapİ guide, example and usage policy are below; setup notes are at the bottom of this page.
+
+## İçindekiler
+
+- [Özellikler](#özellikler)
+- [Mimari](#mimari)
+- [Dosyalar](#dosyalar)
+- [GRapİ: kullanım kılavuzu](#grapi-kullanım-kılavuzu)
+- [GRapİ: basit örnek (butonla mesaj)](#grapi-basit-örnek-butonla-mesaj)
+- [GRapİ'nin kodu nerede?](#grapinin-kodu-nerede)
+- [GRapİ API kullanım politikası](#grapi-api-kullanım-politikası)
+- [Kurulum](#kurulum)
+- [Yeni stil eklemek](#yeni-stil-eklemek)
 
 ---
 
@@ -33,7 +45,8 @@ OneM, [Elegan](https://elegan-one.vercel.app) tarafından geliştirilen, bağım
 - Sitenden ya da kodundan OneM'deki bir kişiye veya kulübe mesaj gönderir
 - Gelen mesajlar **BOT** rozetiyle ve ayrı renkli balonla gösterilir; bot sohbetlerine yanıt yazılamaz
 - Kulüp mesajları kulübün adıyla gelir
-- Anahtar Ayarlar > Guite > GRapİ bölümünden alınır ve yalnızca kaydedilen site adresinden çalışır (ayrıntılar aşağıda)
+- Anahtar Ayarlar > Guite > GRapİ bölümünden alınır ve yalnızca kaydedilen site adresinden çalışır
+- Kullanım kılavuzu, kaynak kod bilgisi ve kullanım politikası uygulamanın içinde de (Ayarlar > Guite > GRapİ) bulunur
 
 **Görünüm**
 - Koyu / açık tema
@@ -65,9 +78,10 @@ GRapİ isteği: site → Worker `/grapi/send` (anahtarı ve site adresini doğru
 
 ```
 index.html         Giriş sayfası (Elegan One)
-onem.html          Mesajlaşma uygulaması
+onem.html          Mesajlaşma uygulaması (Guite > GRapİ ekranı dahil)
 workers.js         Sirius ve GRapİ API'si (Cloudflare Worker)
 grapi.js           GRapİ istemci kütüphanesi (isteğe bağlı kısayol)
+grapi-ornek.html   Butonla Elegan News kulübüne deneme mesajı gönderen örnek sayfa
 firestore.rules    Firestore güvenlik kuralları
 logo/sirius.png    Sirius logosu
 README.md
@@ -75,30 +89,46 @@ README.md
 
 ---
 
-## GRapİ: mesaj API'si
+## GRapİ: kullanım kılavuzu
 
-### Anahtar almak
+GRapİ, sitenden ya da kodundan OneM'e mesaj göndermeni sağlayan API'dir. Mesajlar alıcıya **BOT** rozetiyle gelir. İki yere mesaj gönderebilirsin:
+
+- OneM'e kayıtlı bir **kişiye** (e-posta ile)
+- Anahtarına bağladığın **kulübe** (mesaj kulübün adıyla görünür)
+
+### 1. Anahtar almak
 1. OneM'de **Ayarlar > Guite > GRapİ** bölümünü aç.
-2. Bot adını (alıcı bunu görür), **site adresini** (örn. `ornek.com`) ve istersen bağlanacak kulübü seç, **Anahtar al**'a dokun.
-3. Anahtar (`grapi-...`) ve hazır kod örneği listede görünür. En fazla 5 anahtar alınabilir.
+2. **Bot adı** yaz. Alıcı mesajı bu adla görür.
+3. **Site adresini** yaz (örn. `ornek.com`). Anahtar yalnızca bu adresten ve alt alan adlarından çalışır (`shop.ornek.com` gibi).
+4. Kulübe mesaj atacaksan yöneticisi olduğun bir kulüp seç.
+5. **Anahtar al**'a dokun. Anahtar `grapi-` ile başlar (örn. `grapi-Ab3dEf...`). **Kopyala** düğmesi anahtarı panoya alır ve düğmede "Kopyalandı ✓" yazar.
 
-Anahtar kodun içinde herkese görünür durabilir: yalnızca kaydettiğin site adresinden (ve alt alan adlarından) çalışır. Bir kulübe bağlamak için o kulübün yöneticisi olman gerekir.
+En fazla 5 anahtar alınabilir. Anahtar kodun içinde herkese görünür durabilir; güvenlik site adresi kontrolündedir. Anahtarı istediğin an **Sil** ile iptal edebilirsin.
 
-### Mesaj göndermek
+### 2. Mesaj göndermek
+İstek, kayıtlı site adresinden açılan bir sayfadan `POST` ile şu adrese gider:
+
+```
+https://sirius.kayapinardurmusalishorts.workers.dev/grapi/send
+```
+
+**Kişiye:**
 
 ```js
-// Kişiye (e-posta ya da kullanıcı kimliği)
-fetch("https://SIRIUS-WORKER-ADRESI/grapi/send", {
+fetch("https://sirius.kayapinardurmusalishorts.workers.dev/grapi/send", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ key: "grapi-...", to: "kisi@mail.com", text: "Merhaba!" })
 }).then(r => r.json()).then(console.log);
-
-// Anahtara bağlı kulübe
-//   body: { key: "grapi-...", club: true, text: "Duyuru" }
 ```
 
-İstersen `grapi.js` ile kısaca:
+**Anahtara bağlı kulübe:**
+
+```js
+//   body: JSON.stringify({ key: "grapi-...", club: true, text: "Duyuru" })
+```
+
+`grapi.js` ile kısaca:
 
 ```html
 <script src="grapi.js"></script>
@@ -108,24 +138,157 @@ fetch("https://SIRIUS-WORKER-ADRESI/grapi/send", {
 </script>
 ```
 
-### Yanıtlar
+### 3. İstek alanları
+
+| Alan | Zorunlu | Açıklama |
+| --- | --- | --- |
+| `key` | Evet | GRapİ anahtarın (`grapi-...`) |
+| `text` | Evet | Mesaj metni, en fazla 1000 karakter |
+| `to` | Kişiye mesajda | Alıcının OneM'e kayıtlı e-postası |
+| `club` | Kulübe mesajda | `true` yazarsan mesaj anahtarına bağlı kulübe gider |
+
+### 4. Yanıtlar
 
 | Durum | `error` | Anlamı |
 | --- | --- | --- |
-| 200 | (yok) | `{ ok: true }`, kişi mesajında `delivered` alanı da döner |
+| 200 | (yok) | `{ ok: true }`. Kişi mesajında `delivered: false` görürsen alıcı botu engellemiştir |
 | 400 | `bad_json`, `no_text`, `no_target` | Eksik ya da hatalı istek |
-| 401 | `invalid_key` | Anahtar geçersiz |
-| 403 | `domain_mismatch`, `origin_required`, `no_club`, `club_forbidden` | Site adresi eşleşmiyor ya da kulüp yetkisi yok |
-| 404 | `user_not_found`, `no_club` | Alıcı ya da kulüp bulunamadı |
+| 401 | `invalid_key` | Anahtar geçersiz ya da silinmiş |
+| 403 | `domain_mismatch` | İstek kayıtlı site adresinden gelmiyor |
+| 403 | `origin_required` | İstek tarayıcıdan gelmiyor |
+| 403 | `no_club`, `club_forbidden` | Anahtara kulüp bağlı değil ya da kulübün yöneticisi değilsin |
+| 404 | `user_not_found` | Bu e-posta OneM'e kayıtlı değil |
 | 429 | `rate_limited` | Çok sık gönderim |
-| 502 | `upstream_*` | Firestore tarafında hata |
+| 500 | `server_not_configured` | Worker'da `FIREBASE_SA` eksik |
+| 502 | `upstream_*` | Firestore tarafında geçici hata |
 
-Metin en fazla 1000 karakterdir.
+### 5. Sınırlar
+- Anahtar başına dakikada 30 istek
+- Aynı kişiye dakikada 5 mesaj, kulübe dakikada 20 mesaj
+- Mesaj başına en fazla 1000 karakter
 
-### Güvenlik notları
-- Site adresi doğrulaması tarayıcının gönderdiği `Origin` başlığına dayanır. Bu, anahtarın başka sitelerin tarayıcısından kullanılmasını engeller; sunucudan yapılan, başlığı taklit eden isteklere karşı tam koruma sağlamaz. Bu yüzden gönderim sınırları vardır (anahtar başına dakikada 30, aynı kişiye dakikada 5, kulübe dakikada 20).
-- Alıcı botu sohbet ekranındaki **Engelle** düğmesiyle engelleyebilir; engellenen bota mesaj iletilmez.
-- GRapİ mesajları alıcıya her zaman **BOT** rozetiyle gelir.
+### 6. Alıcı ne görür?
+Kişi, bot adının yanında **BOT** rozeti olan ayrı bir sohbet görür; bota yanıt yazamaz ama botu **Engelle** düğmesiyle engelleyebilir. Kulüp üyeleri mesajı kulübün adıyla ve BOT rozetiyle görür.
+
+### 7. Sorun giderme
+- `domain_mismatch`: sayfayı anahtarda yazan adresten açtığından emin ol.
+- `invalid_key`: anahtarı baştan sona, `grapi-` dahil kopyaladığını kontrol et.
+- `user_not_found`: alıcı OneM'e bu e-postayla giriş yapmış olmalı.
+- `server_not_configured`: Cloudflare Worker'a `FIREBASE_SA` secret'ını ekle (aşağıdaki Kurulum bölümü).
+
+---
+
+## GRapİ: basit örnek (butonla mesaj)
+
+Butona basınca **Elegan News** kulübüne **"GRapİ Bot mesaj deneme"** mesajını gönderen en kısa sayfa:
+
+```html
+<button id="gonder">Elegan News'e deneme mesajı gönder</button>
+<p id="durum"></p>
+
+<script>
+  const KEY = "grapi-...";   // Ayarlar > Guite > GRapİ'den aldığın anahtar (Elegan News kulübüne bağlı)
+  const ENDPOINT = "https://sirius.kayapinardurmusalishorts.workers.dev/grapi/send";
+
+  document.getElementById("gonder").onclick = async () => {
+    const durum = document.getElementById("durum");
+    durum.textContent = "Gönderiliyor…";
+    try {
+      const r = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: KEY, club: true, text: "GRapİ Bot mesaj deneme" })
+      });
+      const j = await r.json();
+      durum.textContent = j.ok ? "Gönderildi ✓" : "Hata: " + j.error;
+    } catch (e) {
+      durum.textContent = "Bağlantı hatası";
+    }
+  };
+</script>
+```
+
+Hazır, düzenli bir sürüm için `grapi-ornek.html` dosyasına bak. Sayfayı anahtarı kaydederken yazdığın site adresinde yayınlaman gerekir; başka adreste `domain_mismatch` hatası alırsın.
+
+---
+
+## GRapİ'nin kodu nerede?
+
+GRapİ'nin kodu açıktır ve bu depoda bulunur. Anahtarlar gizli değildir, kodda görünmeleri sorun olmaz.
+
+| Dosya | Ne yapar |
+| --- | --- |
+| `workers.js` | Sunucu tarafı: anahtar ve site adresi doğrulaması, sınırlar, mesajın Firestore'a yazılması (`/grapi/send`) |
+| `grapi.js` | Sayfana ekleyebileceğin küçük istemci kütüphanesi (`GRapI.send`) |
+| `onem.html` | Ayarlar > Guite > GRapİ ekranı (anahtar yönetimi, uygulama içi kılavuz ve politika) ve BOT rozetli mesaj görünümü |
+| `grapi-ornek.html` | Butonla kulübe deneme mesajı gönderen örnek sayfa |
+| `firestore.rules` | `grapi` koleksiyonu kuralları (anahtarı yalnızca sahibi görür) |
+
+Gizli olan tek şey Worker'daki `FIREBASE_SA` (servis hesabı) ve `GROQ_API_KEY` değerleridir; bunlar koda yazılmaz, Cloudflare'de secret olarak durur.
+
+---
+
+## GRapİ API kullanım politikası
+
+*Son güncelleme: 7 Aralık 2026.*
+
+Bu politika, GRapİ'yi kullanarak Elegan OneM'e mesaj gönderen herkes için geçerlidir. GRapİ'yi kullanmaya başlamak bu politikayı kabul etmek anlamına gelir. Aynı metin uygulamada Ayarlar > Guite > GRapİ bölümünde de yer alır.
+
+### 1. Amaç ve kapsam
+GRapİ, site ve uygulama sahiplerinin OneM kullanıcılarına ya da yöneticisi oldukları kulüplere bildirim ve duyuru göndermesi için vardır. Amaç; kullanıcıya fayda sağlayan, beklenen ve şeffaf mesajlaşmayı mümkün kılmak, kötüye kullanımı önlemektir.
+
+### 2. Anahtarlar ve sorumluluk
+- Anahtarı alan hesap, o anahtarla gönderilen her mesajdan sorumludur.
+- Anahtar yalnızca kayıtlı site adresi için verilir. Başkasının sitesi için anahtar alamazsın.
+- Anahtarı satamaz, kiralayamaz ya da başkalarının kullanımına açık bir hizmet olarak sunamazsın.
+- Anahtar kötüye kullanıldıysa ya da sızdıysa hemen sil ve yenisini al.
+- Hesap başına en fazla 5 anahtar alınabilir. Sınırı aşmak için yeni hesap açmak yasaktır.
+
+### 3. İzin verilen kullanım
+- Kendi siten ya da uygulaman için bildirimler (sipariş, durum, hatırlatma, uyarı)
+- Yöneticisi olduğun kulübe duyuru
+- Alıcının beklediği, işe yarar ve ilgili mesajlar
+
+### 4. Yasaklı kullanım
+- İstenmeyen toplu mesaj (spam), reklam yağmuru, zincir mesaj
+- Dolandırıcılık, oltalama (phishing), yanıltıcı ya da sahte mesajlar; şifre, kart numarası ya da doğrulama kodu istemek
+- Kötü amaçlı yazılım ya da zararlı bağlantı göndermek
+- Taciz, tehdit, nefret söylemi, şiddet ya da yasa dışı içerik
+- Cinsel içerik; çocuklara zarar verebilecek her türlü içerik
+- Kendini bir kişi, kurum ya da Elegan'ın resmî hesabı gibi göstermek
+- Başka hizmetleri, kulüpleri ya da kullanıcıları taklit etmek
+- Alıcıların e-posta adreslerini toplamak ya da hangi e-postanın kayıtlı olduğunu tarayarak bulmaya çalışmak
+
+### 5. Alıcı hakları
+- Her GRapİ mesajı **BOT** rozetiyle görünür. Bu rozeti gizlemeye ya da kaldırmaya çalışamazsın.
+- Alıcı botu istediği zaman engelleyebilir. Engellenen bota mesaj iletilmez. Engeli yeni anahtar ya da yeni bot adıyla aşmaya çalışmak ihlaldir.
+
+### 6. Gönderim sınırları
+- Anahtar başına dakikada 30 istek; aynı kişiye dakikada 5, kulübe dakikada 20 mesaj; mesaj başına en fazla 1000 karakter.
+- Sınırlar sistemi korumak için değişebilir. Sınırları aşmak ya da dolanmak yasaktır.
+
+### 7. Kulüp mesajları
+- Yalnızca yöneticisi olduğun kulübe mesaj gönderebilirsin. Yöneticilikten çıkarsan gönderim durur.
+- Kulüp üyelerini rahatsız etmemeye ve kulübün amacına uygun içerik göndermeye özen göster.
+
+### 8. Gizlilik ve veri
+- Gönderdiğin mesajlar OneM'in veritabanında saklanır. Kişi mesajını alıcı, kulüp mesajını kulüp üyeleri görür.
+- Alıcı e-postası yalnızca mesajı doğru kişiye ulaştırmak için kullanılır.
+- Alıcının izni olmadan kişisel veri toplama. Mesajlarda şifre, kart numarası, kimlik numarası gibi hassas bilgi gönderme.
+
+### 9. Güvenlik
+- Site adresi kontrolü tarayıcının gönderdiği bilgiye dayanır. Bu kontrolü atlatmaya, anahtarları tahmin etmeye ya da sistemde açık aramaya çalışmak yasaktır.
+- Bir güvenlik açığı bulursan istismar etme; bu depo üzerinden (GitHub Issues) bildir.
+
+### 10. Hizmet garantisi
+- GRapİ "olduğu gibi" sunulur. Kesinti, gecikme ya da mesaj kaybı olabilir.
+- Acil durum, sağlık, güvenlik alarmı gibi kritik mesajlar için tek başına kullanma.
+
+### 11. Yaptırımlar
+Politikayı ihlal edersen, önceden haber vermeden anahtarların silinebilir, gönderimin kısıtlanabilir ya da hesabın askıya alınabilir. Yasa dışı durumlar yetkili makamlara bildirilebilir.
+
+### 12. Değişiklikler ve iletişim
+Politika zaman zaman güncellenebilir; güncel sürüm bu dosyada ve uygulamada yer alır. Sorular ve bildirimler için bu depoyu kullan.
 
 ---
 
@@ -135,7 +298,7 @@ Metin en fazla 1000 karakterdir.
 1. Bir Firebase projesi oluştur, **Authentication** ve **Cloud Firestore** özelliklerini aç.
 2. `firestore.rules` içeriğini Firebase Konsolu > Firestore Database > **Rules** sekmesine yapıştırıp **Publish** de.
 3. Firebase yapılandırmasını `index.html` ve `onem.html` içindeki ilgili bölüme yaz.
-4. GRapİ için Firebase Konsolu > Proje ayarları > Hizmet hesapları'ndan bir **servis hesabı anahtarı (JSON)** oluştur (aşağıdaki `FIREBASE_SA` için).
+4. GRapİ için Firebase Konsolu > **Project settings** > **Service accounts** > **Generate new private key** ile bir servis hesabı anahtarı (JSON) oluştur (aşağıdaki `FIREBASE_SA` için).
 
 ### 2. Cloudflare Worker (Sirius ve GRapİ)
 1. `workers.js` dosyasını yeni bir Worker olarak yayınla.
@@ -154,7 +317,7 @@ Metin en fazla 1000 karakterdir.
 
 4. Worker adresini `onem.html` içindeki `SIRIUS_URL` sabitine ve `grapi.js` içindeki `ENDPOINT` değerine yaz.
 
-> Anahtarları asla koda yazma. `GROQ_API_KEY` ve `FIREBASE_SA` yalnızca Cloudflare'de secret olarak tutulmalıdır. (GRapİ anahtarları `grapi-...` ise herkese açık olabilir.)
+> Anahtarları asla koda yazma. `GROQ_API_KEY` ve `FIREBASE_SA` yalnızca Cloudflare'de secret olarak tutulmalıdır. Servis hesabı `.json` dosyasını depoya yükleme.
 
 ### 3. Yayınlama
 Tüm dosyaları ve `logo/` klasörünü bir statik barındırmaya (Vercel, Netlify, GitHub Pages) yükle. Yerelde denemek için:

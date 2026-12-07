@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GRapİ örnek: Elegan News'e deneme mesajı</title>
+<style>
+  :root{color-scheme:light dark;--bg:#f5f6fa;--card:#fff;--fg:#10131a;--mut:#667085;--bd:#e3e6ee;--ac:#5b3fd6;--ok:#12906a;--err:#d6303f}
+  @media (prefers-color-scheme:dark){:root{--bg:#0b0d14;--card:#141824;--fg:#f1f3fa;--mut:#99a1b7;--bd:#272d40;--ac:#8f78ff;--ok:#4cd7a0;--err:#ff7b86}}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+  main{width:min(100%,440px);background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:26px;box-shadow:0 30px 70px -40px rgba(60,40,160,.5)}
+  h1{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+  p{margin:0 0 16px;color:var(--mut);font-size:15px}
+  label{display:block;margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
+  input{width:100%;height:46px;padding:0 14px;border-radius:14px;border:1px solid var(--bd);background:transparent;color:var(--fg);font:13px ui-monospace,SFMono-Regular,Menlo,monospace;margin-bottom:16px}
+  input:focus{outline:2px solid var(--ac);outline-offset:1px}
+  button{width:100%;height:52px;border:0;border-radius:26px;background:linear-gradient(135deg,#8f6bff,#2db8e6);color:#fff;font:inherit;font-weight:700;cursor:pointer;transition:transform .15s}
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.6;cursor:wait}
+  #durum{min-height:24px;margin:16px 0 0;font-size:15px;font-weight:600}
+  .ok{color:var(--ok)}.err{color:var(--err)}
+  .uyari{margin:0 0 16px;padding:10px 12px;border-radius:12px;background:rgba(214,48,63,.12);color:var(--err);font-size:14px}
+  small{display:block;margin-top:18px;color:var(--mut);font-size:12px;line-height:1.5}
+  code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+</style>
+</head>
+<body>
+<main>
+  <h1>GRapİ örnek sayfa</h1>
+  <p>Butona basınca GRapİ API'si, Elegan News kulübüne <b>"GRapİ Bot mesaj deneme"</b> mesajını BOT olarak gönderir.</p>
+
+  <div class="uyari" id="uyari" hidden></div>
+
+  <label for="anahtar">GRapİ anahtarı (Ayarlar &gt; Guite &gt; GRapİ)</label>
+  <input id="anahtar" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+
+  <button id="gonder" type="button">Elegan News'e deneme mesajı gönder</button>
+  <div id="durum" role="status" aria-live="polite"></div>
+
+  <small>
+    Anahtar yalnızca kayıtlı site adresinden (<code id="alan"></code>) çalışır, bu yüzden sayfada görünmesi sorun değildir.
+    Bu sayfayı o adreste yayınla; başka adreste açarsan <code>domain_mismatch</code> hatası alırsın.
+    Kod: <code>workers.js</code> (sunucu), <code>grapi.js</code> (istemci).
+  </small>
+</main>
+
+<script>
+  // ---- Ayarlar -------------------------------------------------------------
+  var ENDPOINT = "https://sirius.kayapinardurmusalishorts.workers.dev/grapi/send";
+  var KEY      = "grapi-oSFfuc0THHBcFEqy6V4SDoFA8Gjq";   // Ayarlar > Guite > GRapİ'den kopyaladığın anahtar
+  var ALAN     = "den-elegan.netlify.app";                // anahtarı kaydederken yazdığın site adresi
+  var MESAJ    = "GRapİ Bot mesaj deneme";
+  // --------------------------------------------------------------------------
+
+  var HATALAR = {
+    domain_mismatch: "Bu sayfa anahtarın kayıtlı adresinden (" + ALAN + ") açılmadı.",
+    invalid_key: "Anahtar geçersiz. Anahtarı baştan sona, grapi- dahil kopyaladığından emin ol.",
+    no_club: "Bu anahtara bir kulüp bağlı değil. Anahtarı Elegan News kulübüyle al.",
+    club_forbidden: "Bu kulübün yöneticisi değilsin.",
+    rate_limited: "Çok sık gönderdin. Bir dakika bekleyip tekrar dene.",
+    origin_required: "İstek tarayıcıdan gelmiyor. Sayfayı tarayıcıda aç.",
+    server_not_configured: "Sunucu ayarlı değil (FIREBASE_SA eksik)."
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  $("anahtar").value = KEY;
+  $("alan").textContent = ALAN;
+
+  var h = location.hostname;
+  if (!(h === ALAN || h.endsWith("." + ALAN))) {
+    $("uyari").hidden = false;
+    $("uyari").textContent = "Bu sayfa " + (h || "yerel dosya") + " adresinde açık. Anahtar yalnızca " + ALAN + " adresinden çalışır.";
+  }
+
+  $("gonder").onclick = function () {
+    var btn = $("gonder"), d = $("durum");
+    btn.disabled = true;
+    d.className = ""; d.textContent = "Gönderiliyor…";
+    fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: $("anahtar").value.trim(), club: true, text: MESAJ })
+    })
+    .then(function (r) { return r.json().catch(function () { return {}; }); })
+    .then(function (j) {
+      if (j.ok) { d.className = "ok"; d.textContent = "Gönderildi ✓ Elegan News kulübünde BOT mesajını gör."; }
+      else { d.className = "err"; d.textContent = HATALAR[j.error] || ("Hata: " + (j.error || "bilinmiyor")); }
+    })
+    .catch(function () { d.className = "err"; d.textContent = "Bağlantı hatası. İnternetini ve Worker adresini kontrol et."; })
+    .then(function () { btn.disabled = false; });
+  };
+</script>
+</body>
+</html>

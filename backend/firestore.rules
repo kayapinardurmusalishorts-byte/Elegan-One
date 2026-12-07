@@ -1,0 +1,393 @@
+rules_version = '2';
+
+// OneM için Firestore kuralları.
+// Firebase Konsolu > Firestore Database > Rules sekmesine yapıştırıp "Publish" de.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------
+    // Yardımcılar
+    // ------------------------------------------------------------
+    function signedIn() { return request.auth != null; }
+    function uid()      { return request.auth.uid; }
+
+    function groupData(gid)      { return get(/databases/$(database)/documents/groups/$(gid)).data; }
+    function groupDataAfter(gid) { return getAfter(/databases/$(database)/documents/groups/$(gid)).data; }
+    function clubData(key)       { return get(/databases/$(database)/documents/clubs/$(key)).data; }
+
+    function isGroupMember(gid) {
+      return signedIn() && uid() in groupData(gid).members;
+    }
+    function isGroupAdmin(gid) {
+      return isGroupMember(gid)
+        && (groupData(gid).owner == uid() || uid() in groupData(gid).get('admins', []));
+    }
+    function isClubAdmin(key) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/clubs/$(key))
+        && (clubData(key).owner == uid() || uid() in clubData(key).get('admins', []));
+    }
+    function isClubMember(key) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/clubs/$(key)/members/$(uid()));
+    }
+
+    // Kişi sohbetlerinin kimliği: "uidA_uidB" (sıralı)
+    function dmMember(cid) {
+      return signedIn() && cid.matches('[^_]+_[^_]+') && uid() in cid.split('_');
+    }
+
+    // Mesaj oluşturma (Sirius alanları: ai, sImg, ip)
+    function validMsg() {
+      let d = request.resource.data;
+      return d.from == uid()
+        && d.text is string && d.text.size() <= 4000
+        && d.at == request.time
+        && d.keys().hasOnly(['from','text','at','name','exp','replyTo','type','contact','group','club','fwd','file','ai','sImg','ip'])
+        && (!('name' in d) || (d.name is string && d.name.size() <= 60))
+        && (!('ai' in d) || d.ai == true)
+        && (!('ip' in d) || (d.ip is string && d.ip.size() <= 300))
+        && (!('sImg' in d) || (
+              d.ai == true
+              && d.sImg is string && d.sImg.size() < 400000
+              && d.sImg.matches('^data:image/(jpeg|png|webp);base64,.*')
+        ))
+        && (!('file' in d) || (
+              d.file is map
+              && d.file.keys().hasOnly(['id','name','mime','size','k','dur'])
+              && d.file.id is string && d.file.id.size() <= 100
+              && d.file.name is string && d.file.name.size() <= 250
+              && d.file.mime is string && d.file.mime.size() <= 100
+              && d.file.size is number
+              && d.file.k is string && d.file.k.size() <= 64
+              && (!('dur' in d.file) || d.file.dur is number)
+        ));
+    }
+
+    // Mesaj düzenleme / herkesten silme
+    function validEdit() {
+      return resource.data.from == uid()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','edited','deleted'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 4000;
+    }
+
+    // Tepki
+    function validReact() {
+      let d = request.resource.data;
+      let r = resource.data;
+      return d.diff(r).affectedKeys().hasOnly(['rx'])
+        && d.get('rx', {}).diff(r.get('rx', {})).affectedKeys().hasOnly([uid()])
+        && (!(uid() in d.get('rx', {}))
+            || (d.rx[uid()] is string && d.rx[uid()].size() > 0 && d.rx[uid()].size() <= 16));
+    }
+
+    // ------------------------------------------------------------
+    // Kullanıcılar
+    // ------------------------------------------------------------
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && userId == uid()
+        && request.resource.data.keys().hasOnly(['name','email','online','lastSeen','photo','style'])
+        && (!('style' in request.resource.data)
+            || request.resource.data.style in ['classic','aurora','iznik','cylnt'])
+        && (!('name' in request.resource.data)
+            || (request.resource.data.name is string && request.resource.data.name.size() <= 120))
+        && (!('photo' in request.resource.data)
+            || (request.resource.data.photo is string && request.resource.data.photo.size() < 300000));
+      allow delete: if false;
+
+      match /blocks/{blockId} {
+        allow read, write: if signedIn() && userId == uid();
+      }
+
+      match /chats/{cid} {
+        function ownChat() { return signedIn() && userId == uid(); }
+        function otherMayWrite() {
+          return signedIn() && (
+            (dmMember(cid) && userId in cid.split('_'))
+            || (cid.matches('g-.*')
+                && existsAfter(/databases/$(database)/documents/groups/$(cid))
+                && uid() in groupDataAfter(cid).members
+                && userId in groupDataAfter(cid).members)
+          );
+        }
+
+        allow read: if ownChat();
+        allow create: if (ownChat()
+                           && request.resource.data.keys().hasOnly(['peer','last','updated','unread','group','name','photo','club','key','pin']))
+                      || (otherMayWrite()
+                           && request.resource.data.keys().hasOnly(['peer','last','updated','unread','group','name','photo']));
+        allow update: if (ownChat()
+                           && request.resource.data.keys().hasOnly(['peer','last','updated','unread','group','name','photo','club','key','pin']))
+                      || (otherMayWrite()
+                           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['peer','last','updated','unread','group','name','photo']));
+        allow delete: if ownChat()
+                      || (signedIn() && cid.matches('g-.*')
+                          && exists(/databases/$(database)/documents/groups/$(cid))
+                          && isGroupAdmin(cid));
+      }
+    }
+
+    // ------------------------------------------------------------
+    // E-posta rehberi
+    // ------------------------------------------------------------
+    match /emails/{email} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create, update: if signedIn()
+        && request.auth.token.email != null
+        && email == request.auth.token.email.lower()
+        && request.resource.data.uid == uid()
+        && request.resource.data.keys().hasOnly(['uid','name'])
+        && (!('name' in request.resource.data)
+            || (request.resource.data.name is string && request.resource.data.name.size() <= 120));
+      allow delete: if signedIn() && resource.data.uid == uid();
+    }
+
+    // ------------------------------------------------------------
+    // Kişi sohbetleri
+    // ------------------------------------------------------------
+    match /chats/{cid} {
+      match /messages/{mid} {
+        allow read:   if dmMember(cid);
+        allow create: if dmMember(cid) && validMsg();
+        allow update: if dmMember(cid) && (validEdit() || validReact());
+        allow delete: if false;
+      }
+
+      match /meta/{docId} {
+        allow read:   if dmMember(cid);
+        allow create: if dmMember(cid)
+          && request.resource.data.keys().hasOnly(['r_' + uid(), 'd_' + uid(), 't_' + uid()]);
+        allow update: if dmMember(cid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r_' + uid(), 'd_' + uid(), 't_' + uid()]);
+        allow delete: if false;
+      }
+    }
+
+    // ------------------------------------------------------------
+    // Gruplar
+    // ------------------------------------------------------------
+    match /groups/{gid} {
+
+      function adminEdit() {
+        let d = request.resource.data;
+        let r = resource.data;
+        return uid() in r.members
+          && (r.owner == uid() || uid() in r.get('admins', []))
+          && d.diff(r).affectedKeys().hasOnly(['name','photo','admins','members','memberInfo','inv'])
+          && d.owner == r.owner
+          && d.owner in d.members
+          && d.members.size() <= 15
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+          && (!('photo' in d) || (d.photo is string && d.photo.size() < 300000));
+      }
+
+      function selfLeave() {
+        let d = request.resource.data;
+        let r = resource.data;
+        return uid() in r.members
+          && d.diff(r).affectedKeys().hasOnly(['members','admins','memberInfo','owner'])
+          && !(uid() in d.members)
+          && d.members.size() == r.members.size() - 1
+          && r.members.toSet().difference(d.members.toSet()) == [uid()].toSet()
+          && (d.owner == r.owner || (r.owner == uid() && d.owner in d.members));
+      }
+
+      function inviteJoin() {
+        let d = request.resource.data;
+        let r = resource.data;
+        return !(uid() in r.members)
+          && uid() in d.members
+          && 'joinKey' in d
+          && d.diff(r).affectedKeys().hasOnly(['members','memberInfo','joinKey'])
+          && d.members.size() <= 15
+          && d.members.size() == r.members.size() + 1
+          && d.members.toSet().difference(r.members.toSet()) == [uid()].toSet()
+          && d.memberInfo.diff(r.memberInfo).affectedKeys().hasOnly([uid()])
+          && r.get('inv', '') == d.joinKey
+          && exists(/databases/$(database)/documents/invites/$(d.joinKey))
+          && get(/databases/$(database)/documents/invites/$(d.joinKey)).data.gid == gid;
+      }
+
+      allow read: if signedIn() && uid() in resource.data.members;
+      allow create: if signedIn()
+        && gid.matches('g-.*')
+        && request.resource.data.owner == uid()
+        && uid() in request.resource.data.members
+        && request.resource.data.members.size() <= 15
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.created == request.time
+        && request.resource.data.keys().hasOnly(['name','owner','members','memberInfo','inv','created']);
+      allow update: if signedIn() && (adminEdit() || selfLeave() || inviteJoin());
+      allow delete: if signedIn() && uid() in resource.data.members
+        && (resource.data.owner == uid() || resource.data.members.size() <= 1);
+
+      match /messages/{mid} {
+        allow read:   if isGroupMember(gid);
+        allow create: if isGroupMember(gid) && validMsg();
+        allow update: if isGroupMember(gid) && (validEdit() || validReact());
+        allow delete: if false;
+      }
+    }
+
+    // ------------------------------------------------------------
+    // Davet bağlantıları
+    // ------------------------------------------------------------
+    match /invites/{token} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && token.size() >= 16
+        && request.resource.data.keys().hasOnly(['gid','name','owner'])
+        && request.resource.data.owner == uid()
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && uid() in groupDataAfter(request.resource.data.gid).members
+        && (groupDataAfter(request.resource.data.gid).owner == uid()
+            || uid() in groupDataAfter(request.resource.data.gid).get('admins', []));
+      allow update: if signedIn()
+        && isGroupAdmin(resource.data.gid)
+        && request.resource.data.gid == resource.data.gid
+        && request.resource.data.keys().hasOnly(['gid','name','owner']);
+      allow delete: if signedIn() && isGroupAdmin(resource.data.gid);
+    }
+
+    // ------------------------------------------------------------
+    // Kulüpler
+    // ------------------------------------------------------------
+    match /clubs/{key} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && key.size() >= 2 && key != 'one-chat'
+        && request.resource.data.owner == uid()
+        && request.resource.data.created == request.time
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.keys().hasOnly(['name','owner','created','photo','admins']);
+      allow update: if isClubAdmin(key)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','photo','admins','owner'])
+        && (request.resource.data.owner == resource.data.owner || resource.data.owner == uid())
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && (!('photo' in request.resource.data)
+            || (request.resource.data.photo is string && request.resource.data.photo.size() < 300000));
+      allow delete: if false;
+
+      match /members/{memberId} {
+        allow read: if isClubAdmin(key) || (signedIn() && memberId == uid());
+        allow create: if signedIn() && memberId == uid()
+          && existsAfter(/databases/$(database)/documents/clubs/$(key))
+          && request.resource.data.at == request.time
+          && request.resource.data.keys().hasOnly(['name','email','at']);
+        allow update: if false;
+        allow delete: if signedIn() && memberId == uid();
+      }
+
+      match /messages/{mid} {
+        allow read:   if isClubMember(key) || isClubAdmin(key);
+        allow create: if isClubAdmin(key) && validMsg();
+        allow update: if (isClubAdmin(key) && validEdit())
+                    || ((isClubMember(key) || isClubAdmin(key)) && validReact());
+        allow delete: if false;
+      }
+    }
+
+    // ------------------------------------------------------------
+    // One Chat
+    // ------------------------------------------------------------
+    match /onechat/{week}/m/{mid} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && week.matches('w[0-9]+')
+        && validMsg()
+        && request.resource.data.name is string
+        && request.resource.data.exp is timestamp
+        && request.resource.data.exp > request.time
+        && request.resource.data.exp < request.time + duration.value(14, 'd');
+      allow update: if signedIn() && (validEdit() || validReact());
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------
+    // GRapİ anahtarları (mesaj API'si): sadece sahibi görür ve yönetir.
+    // Mesajları Worker (servis hesabı) yazar, bu kurallara takılmaz.
+    // ------------------------------------------------------------
+    match /grapi/{key} {
+      allow read: if signedIn() && resource.data.owner == uid();
+      allow create: if signedIn()
+        && key.matches('grapi-[A-Za-z0-9]{28}')
+        && request.resource.data.owner == uid()
+        && request.resource.data.keys().hasOnly(['owner','name','domain','club','created'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.domain is string
+        && request.resource.data.domain.size() >= 3 && request.resource.data.domain.size() <= 120
+        && request.resource.data.created == request.time
+        && (!('club' in request.resource.data)
+            || (request.resource.data.club is string && isClubAdmin(request.resource.data.club)));
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.owner == uid();
+    }
+
+    // ------------------------------------------------------------
+    // Arama davetleri
+    // ------------------------------------------------------------
+    match /calls/{callId} {
+      allow read: if signedIn() && (resource.data.from == uid() || resource.data.to == uid());
+      allow create: if signedIn()
+        && request.resource.data.from == uid()
+        && request.resource.data.to is string
+        && request.resource.data.to != uid()
+        && request.resource.data.keys().hasOnly(['from','to','fromName','kind','state','offer','at','room','gname','inv'])
+        && request.resource.data.kind in ['audio','video']
+        && request.resource.data.state == 'ringing'
+        && request.resource.data.room is string
+        && request.resource.data.at == request.time
+        && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 60
+        && (!('gname' in request.resource.data)
+            || (request.resource.data.gname is string && request.resource.data.gname.size() <= 60));
+      allow update: if signedIn()
+        && (resource.data.from == uid() || resource.data.to == uid())
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer','state'])
+        && request.resource.data.state in ['ringing','accepted','declined','ended','missed'];
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------
+    // Arama odaları
+    // ------------------------------------------------------------
+    match /callrooms/{room} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.from == uid()
+        && request.resource.data.keys().hasOnly(['from','fromName','kind','state','gid','gname','at'])
+        && request.resource.data.kind in ['audio','video']
+        && request.resource.data.state == 'active'
+        && request.resource.data.at == request.time;
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state'])
+        && request.resource.data.state == 'ended';
+      allow delete: if false;
+
+      match /peers/{u} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && u == uid()
+          && request.resource.data.keys().hasOnly(['name','sid','joinMs','hb','cam','mic']);
+        allow delete: if signedIn() && u == uid();
+      }
+
+      match /sig/{sid} {
+        allow read, delete: if signedIn() && resource.data.to == uid();
+        allow create: if signedIn()
+          && request.resource.data.from == uid()
+          && request.resource.data.keys().hasOnly(['from','fromSid','to','toSid','k','d','n','name','at'])
+          && request.resource.data.d is string && request.resource.data.d.size() < 30000
+          && request.resource.data.at == request.time;
+        allow update: if false;
+      }
+    }
+  }
+}

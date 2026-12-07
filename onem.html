@@ -703,6 +703,23 @@ html.mb .sh{padding-block-start:10px}html.mb .ch{padding-block-start:8px}
 .ichip{align-self:center;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.1);font-size:13px;font-weight:600}
 .istart{height:52px;border-radius:26px;border:0;background:#f4f5fb;color:#0b0d12;font:inherit;font-weight:700;font-size:16px;cursor:pointer;margin-top:4px}
 @media (prefers-reduced-motion:reduce){.intro,.intro *{animation:none!important}}
+
+/* ===== Bot rozeti ve Guite / GRapİ ===== */
+.botb{display:inline-block;margin-inline-start:6px;padding:1px 6px;border-radius:6px;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;vertical-align:1px;background:#1f9d6a;color:#fff;line-height:1.5}
+.msgs .m.botm:not(.me):not(.typ):not(.blkd){background:rgba(31,157,106,.14);border-color:rgba(31,157,106,.45)}
+.m.botm .who{color:#1f9d6a}
+.grp{margin:0 4px 12px;color:var(--mut);font-size:14px;line-height:1.5}
+.gform{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.gi{width:100%;box-sizing:border-box;height:46px;border-radius:14px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);padding:0 14px;font:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+.gi:focus{border-color:var(--mut);box-shadow:0 0 0 3px var(--glow)}
+.gk{margin-top:10px;padding:12px;border:1px solid var(--bd);border-radius:16px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.gkh{display:flex;flex-direction:column;gap:2px}
+.gkh span{color:var(--mut);font-size:13px}
+.gkc{display:block;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;padding:8px 10px;border-radius:10px;background:var(--fld);user-select:all;-webkit-user-select:all}
+.gka{display:flex;gap:6px;flex-wrap:wrap}
+.gb{height:36px;padding:0 14px;border-radius:12px;border:1px solid var(--bd);background:var(--fld);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}
+.gb.dng{color:var(--err)}
+.gcode{margin:0;padding:10px 12px;border-radius:12px;background:var(--fld);font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;user-select:all;-webkit-user-select:all}
 .sirb{position:absolute;inset-inline-start:10px;top:-20px;z-index:3;width:38px;height:38px;padding:0;border-radius:50%;border:2px solid var(--bd);background:var(--fld);box-shadow:0 2px 10px var(--gls);cursor:pointer;transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
 .sirb img{width:100%;height:100%;object-fit:contain;display:block;padding:4px;box-sizing:border-box;pointer-events:none}
 .sirb:active{transform:scale(.92)}
@@ -721,6 +738,7 @@ html.mb .sh{padding-block-start:10px}html.mb .ch{padding-block-start:8px}
         <button type="button" id="mAcct"><svg class="mic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.8 3.1-6 7-6s7 2.2 7 6"/></svg><span data-t="acct"></span></button>
         <button type="button" id="mBlocked"><svg class="mic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg><span data-t="blockedL"></span></button>
         <button type="button" id="mLook"><svg class="mic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.9-.6-1.3-.6-2.1 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4C21 6.7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7.2" r="1.2"/><circle cx="14.5" cy="7.2" r="1.2"/></svg><span id="mLookT"></span></button>
+        <button type="button" id="mGuite"><svg class="mic" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span id="mGuiteT"></span></button>
         <button type="button" id="mAbout"><svg class="mic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg><span id="mAboutT"></span></button>
         <button type="button" id="mSrc"><svg class="mic" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span id="mSrcT"></span></button>
         <button type="button" id="mNotif"><svg class="mic" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></svg><span data-t="notif"></span><i class="tgl" id="ntfS"></i></button>
@@ -948,7 +966,7 @@ function renderList(){
     const tg=c.group?t("tagG"):c.club?t("tagC"):t("tagP");
     const av=c.group?`<div class="av" ${avS("g:"+c.id,avColor(c.id))}>${PEOPLE}</div>`:c.club?`<div class="av" ${avS("c:"+c.key,avColor(c.id))}>${HASH}</div>`:`<div class="av" ${avS("u:"+p.uid,avColor(p.email||p.name))}>${initial(p.name||p.email)}</div>`;
     const pvH=previewH(c,l);
-    h+=`<button class="row${cur&&cur.id===c.id?" on":""}${u>0?" unr":""}${bl}${c1}"${s1} data-id="${esc(c.id)}">${av}<div class="rc"><div class="r1"><b>${esc(nameOf(c))}</b>${c.pin?PINI:""}<time>${l&&l.at?listTime(ms(l.at)):""}</time></div><div class="r2"><span>${pvH}</span>${u>0?`<i class="bd${bA(c.id,Math.min(u,99))}">${Math.min(u,99)}</i>`:""}</div></div><span class="rt">${esc(tg)}</span></button>`;
+    h+=`<button class="row${cur&&cur.id===c.id?" on":""}${u>0?" unr":""}${bl}${c1}"${s1} data-id="${esc(c.id)}">${av}<div class="rc"><div class="r1"><b>${esc(nameOf(c))}</b>${c.peer&&c.peer.bot&&!c.group&&!c.club?'<em class="botb">BOT</em>':""}${c.pin?PINI:""}<time>${l&&l.at?listTime(ms(l.at)):""}</time></div><div class="r2"><span>${pvH}</span>${u>0?`<i class="bd${bA(c.id,Math.min(u,99))}">${Math.min(u,99)}</i>`:""}</div></div><span class="rt">${esc(tg)}</span></button>`;
   });
   if(q.length>=2&&!EM.test(q)&&clubQ===$("q").value.trim()&&clubHits.length){
     h+=`<div class="hd">${esc(t("clubsH"))}</div>`;
@@ -986,7 +1004,7 @@ function setHead0(){
   if(cur.pub){a.className="av pubav";a.style.background="";a.innerHTML=PEOPLE;$("hnm").textContent="One Chat"}
   else if(cur.club){a.className="av";a.style.background=avColor(cur.id);a.innerHTML=HASH;$("hnm").textContent=cur.name||""}
   else if(cur.group){a.className="av";a.style.background=avColor(cur.id);a.innerHTML=PEOPLE;$("hnm").textContent=cur.name||""}
-  else{a.className="av";a.style.background=avColor(cur.peer.email||cur.peer.name);a.textContent=(cur.peer.name||cur.peer.email||"?").trim()[0].toUpperCase();$("hnm").textContent=cur.peer.name||cur.peer.email}
+  else{a.className="av";a.style.background=avColor(cur.peer.email||cur.peer.name);a.textContent=(cur.peer.name||cur.peer.email||"?").trim()[0].toUpperCase();$("hnm").textContent=cur.peer.name||cur.peer.email;if(cur.peer.bot)$("hnm").insertAdjacentHTML("beforeend",'<em class="botb">BOT</em>')}
 }
 function resetConv(){
   sirOpen=false;$("sir").hidden=true;
@@ -1032,6 +1050,7 @@ function updateStatus(){
   if(cur.pub)s=t("pub")+" · "+t("weekly");
   else if(cur.club)s=t("clubType");
   else if(cur.group)s=grpDoc?Object.values(grpDoc.memberInfo||{}).map(u=>u.name||u.email).join(", "):"";
+  else if(cur.peer&&cur.peer.bot)s=dt("botBy");
   else if(peerDoc){
     const ls=ms(peerDoc.lastSeen);
     if(peerDoc.online&&Date.now()-ls<100000)s=t("online");
@@ -1119,7 +1138,8 @@ function bubble(r,m,sw){
   let inner="";
   if(r.deleted)inner=`<i class="dl">${ICO_DEL}${esc(t("deleted"))}</i>`;
   else{
-    if(r.ai)inner+=`<b class="who"><img src="logo/sirius.png" alt="">Sirius</b>`;
+    if(r.bot)inner+=`<b class="who">${esc(r.name||"GRapİ")}<em class="botb">BOT</em></b>`;
+    else if(r.ai)inner+=`<b class="who"><img src="logo/sirius.png" alt="">Sirius</b>`;
     else if((cur.pub||cur.group||cur.club)&&!mine&&sw!==false)inner+=`<b class="who" style="color:${avColor(r.from)}">${esc(r.name||"")}</b>`;
     if(r.fwd)inner+=`<i class="fw">↪ ${esc(t("fwded"))}</i>`;
     if(r.replyTo)inner+=`<div class="rq" data-go="${esc(r.replyTo.id)}"><b>${esc(r.replyTo.name)}</b><span>${esc(noEmo(r.replyTo.text))}</span></div>`;
@@ -1131,7 +1151,7 @@ function bubble(r,m,sw){
     if(r.ai&&typeof r.sImg==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(r.sImg))inner+=`<img class="sirimg" src="${esc(r.sImg)}" alt="" loading="lazy" draggable="false">`;
   }
   const[ca,sa]=animOf(msgAt,r.id,520);
-  return `<div class="m${mine?" me":""}${!mine&&!r.ai&&blocked.has(r.from)?" blkd":""}${r.ai?" ai"+(r.sImg?" sirim":""):""}${isMedia(r)&&!r.deleted&&(r.type==="image"||r.type==="video")?" mm"+(r.type==="video"?" mv":""):""}${rxHas(r)?" hr":""}${ca}"${sa} data-id="${esc(r.id)}">${inner}${rxHtml(r)}<span class="mt">${r.edited&&!r.deleted?`<em class="ed">${esc(t("edited"))}</em>`:""}${hhmm(m)}${mine&&!cur.pub&&!cur.group&&!cur.club?ticks(r,m):""}</span></div>`;
+  return `<div class="m${mine?" me":""}${!mine&&!r.ai&&blocked.has(r.from)?" blkd":""}${r.ai?" ai"+(r.sImg?" sirim":""):""}${r.bot?" botm":""}${isMedia(r)&&!r.deleted&&(r.type==="image"||r.type==="video")?" mm"+(r.type==="video"?" mv":""):""}${rxHas(r)?" hr":""}${ca}"${sa} data-id="${esc(r.id)}">${inner}${rxHtml(r)}<span class="mt">${r.edited&&!r.deleted?`<em class="ed">${esc(t("edited"))}</em>`:""}${hhmm(m)}${mine&&!cur.pub&&!cur.group&&!cur.club?ticks(r,m):""}</span></div>`;
 }
 function renderMsgs(){
   if(!cur)return;
@@ -1401,13 +1421,17 @@ $("comp").onsubmit=async e=>{
 // ---- engelleme
 const isBlockedPeer=()=>!!(cur&&!cur.pub&&!cur.group&&!cur.club&&blocked.has(cur.peer.uid));
 function syncComp(){
-  const bl=isBlockedPeer(),ro=!!(cur&&cur.club&&clubMeta[cur.key]!==undefined&&!clubAdm(cur.key));
-  $("comp").hidden=bl||ro;$("blkbar").hidden=!(bl||ro);$("blkbar").classList.toggle("ro",ro);$("blkBtn").hidden=ro;
+  const bl=isBlockedPeer(),bot=!!(cur&&!cur.pub&&!cur.group&&!cur.club&&cur.peer&&cur.peer.bot),ro=!!(cur&&cur.club&&clubMeta[cur.key]!==undefined&&!clubAdm(cur.key));
+  $("comp").hidden=bl||ro||bot;$("blkbar").hidden=!(bl||ro||bot);$("blkbar").classList.toggle("ro",ro);$("blkBtn").hidden=ro;
   $("bAtt").hidden=!cur||!!cur.pub;$("bMic").hidden=$("bAtt").hidden;syncCallBtns();$("hnm").classList.toggle("blkd",bl);
   if(bl){$("blkTxt").textContent=t("youBlocked");$("blkBtn").textContent=t("unblock")}
+  else if(bot){$("blkTxt").textContent=dt("botNote");$("blkBtn").textContent=dt("botBlock")}
   else if(ro){$("blkTxt").textContent=t("adminOnly")}
 }
-$("blkBtn").onclick=()=>{if(isBlockedPeer())deleteDoc(doc(db,"users",me.uid,"blocks",cur.peer.uid)).catch(()=>toast(t("err")))};
+$("blkBtn").onclick=()=>{
+  if(isBlockedPeer())deleteDoc(doc(db,"users",me.uid,"blocks",cur.peer.uid)).catch(()=>toast(t("err")));
+  else if(cur&&cur.peer&&cur.peer.bot&&cur.peer.uid)setDoc(doc(db,"users",me.uid,"blocks",cur.peer.uid),{uid:cur.peer.uid,name:cur.peer.name||"",email:"",at:serverTimestamp()}).catch(()=>toast(t("err")));
+};
 
 // ---- pencere (profil, grup bilgisi, yeni grup, paylaşma, engelliler)
 const IC={
@@ -1514,18 +1538,18 @@ const MAXMB=50;
 const DT={
  tr:{attach:"Ekle",mic:"Sesli mesaj kaydet",contact:"Kişi paylaş",file:"Dosya",cam:"Fotoğraf çek",gal:"Galeri",photo:"Fotoğraf",voice:"Sesli mesaj",
   uploading:"Gönderiliyor",noCid:"GCLIENT / GAPIKEY ayarlanmamış (kodun başında)",decrypting:"Çözülüyor…",decErr:"Dosya çözülemedi",noCrypto:"Şifreleme için https gerekli",driveErr:"Google Drive bağlantısı kurulamadı",upErr:"Gönderilemedi",scopeErr:"Google izin ekranında Drive kutusunu işaretlemelisin",
-  micErr:"Mikrofon izni verilmedi",callEnd:"Arama sona erdi",sirSub:"Yapay zekâ asistanı",about:"Hakkında",src:"Kaynak Kod",look:"Görünüm",lookTheme:"Tema",themeDark:"Koyu",themeLight:"Açık",style:"Stil",styleClassic:"Klasik",styleAurora:"Aurora",styleIznik:"İznik",styleCylnt:"Cylnt",styleSaveErr:"Stil kaydedilemedi, bu cihazda saklandı",sirAsk:"Sirius'a sor",sirChatPh:"Sirius'a sor…",sirImgErr:"Görsel yüklenemedi",sirHello:"Merhaba {n}! Ben Sirius, OneM'in yapay zekâ asistanıyım. Ne konuşalım?",sirPh:"Sirius'a yaz…",sirErr:"Sirius şu an cevap veremiyor, tekrar dene",sirNoCfg:"Sirius henüz bağlanmadı: sunucu adresi eklenmemiş",sirClrQ:"Sirius sohbeti silinsin mi?",noAns:"Cevap vermedi",spkOn:"Hoparlör",earOn:"Ahize",minB:"Küçült",backCall:"Aramaya dön",noSink:"Bu cihaz sesi ahizeye vermeyi desteklemiyor, hoparlörde kaldı",noteSpk:"Hoparlör açık",noteEar:"Ahize açık",noteMicOff:"Mikrofon kapalı",noteMicOn:"Mikrofon açık",noteCamOff:"Kamera kapalı",noteCamOn:"Kamera açık",addP:"Kişi davet et",invite:"Davet et",inCallS:"Aramada",ringingS:"Aranıyor…",invited:"Davet gönderildi",full:"Arama dolu (en fazla 8 kişi)",ended:"Arama sona ermiş",ppl:"kişi",gOngoing:"Devam eden grup araması",join:"Katıl",gCallA:"Grup sesli arama",gCallV:"Grup görüntülü arama",incomingGA:"Grup sesli araması",incomingGV:"Grup görüntülü araması",grpMembers:"Grup üyeleri",contacts:"Kişiler",byEmail:"E-posta ile ekle",mbps:"Mb/sn",kbps:"Kb/sn",camErr:"Kamera açılamadı",tooBig:"Dosya çok büyük (en fazla "+MAXMB+" MB)",tooShort:"Kayıt çok kısa",video:"Video",colors:"Mesaj renkleri",cMe:"Benim balonum",cMeT:"Benim yazım",cTh:"Karşı tarafın balonu",cThT:"Karşı tarafın yazısı",reset:"Sıfırla",hello:"Merhaba",hi:"Selam",callA:"Sesli arama",callV:"Görüntülü arama",calling:"Aranıyor…",connecting:"Bağlanıyor…",incomingA:"Gelen sesli arama",incomingV:"Gelen görüntülü arama",accept:"Cevapla",decline:"Reddet",hang:"Kapat",muteB:"Sessiz",camOff:"Kamerayı aç / kapat",inCall:"Zaten bir aramadasın",callNo:"Bu cihaz aramayı desteklemiyor",callFail:"Bağlantı kurulamadı",missedA:"Cevapsız sesli arama",missedV:"Cevapsız görüntülü arama",declined:"Reddedildi",react:"Tepki bırak",reactions:"Tepkiler",undo:"Geri al",someone:"Kullanıcı",recording:"Kaydediliyor…",
+  micErr:"Mikrofon izni verilmedi",callEnd:"Arama sona erdi",sirSub:"Yapay zekâ asistanı",about:"Hakkında",guite:"Guite",grDesc:"GRapİ, sitenden ya da kodundan Elegan OneM'e mesaj göndermeni sağlar. Gelen mesajlar bot olarak işaretlenir. Anahtar yalnızca kaydettiğin site adresinden çalışır, bu yüzden koda yazılması sorun olmaz.",grName:"Bot adı (örn. Siparişler)",grDom:"Site adresi (örn. ornek.com)",grClub:"Kulüp",grNoClub:"Kulüp yok, yalnızca kişiye mesaj",grGet:"Anahtar al",grCopy:"Kopyala",grCode:"Kod",grDel:"Sil",grNone:"Henüz anahtarın yok.",grMax:"En fazla 5 anahtar alabilirsin.",grBad:"Geçerli bir site adresi yaz (örn. ornek.com).",grNm:"Bot adını yaz.",grCopied:"Kopyalandı",grDelQ:"Bu anahtar silinsin mi? Kullanan siteler çalışmayı bırakır.",grToHint:"alıcının e-postası",grClubHint:"Anahtara bağlı kulübe mesaj için:",botNote:"Bu bir bot, yanıt veremezsin.",botBlock:"Engelle",botBy:"GRapİ botu",src:"Kaynak Kod",look:"Görünüm",lookTheme:"Tema",themeDark:"Koyu",themeLight:"Açık",style:"Stil",styleClassic:"Klasik",styleAurora:"Aurora",styleIznik:"İznik",styleCylnt:"Cylnt",styleSaveErr:"Stil kaydedilemedi, bu cihazda saklandı",sirAsk:"Sirius'a sor",sirChatPh:"Sirius'a sor…",sirImgErr:"Görsel yüklenemedi",sirHello:"Merhaba {n}! Ben Sirius, OneM'in yapay zekâ asistanıyım. Ne konuşalım?",sirPh:"Sirius'a yaz…",sirErr:"Sirius şu an cevap veremiyor, tekrar dene",sirNoCfg:"Sirius henüz bağlanmadı: sunucu adresi eklenmemiş",sirClrQ:"Sirius sohbeti silinsin mi?",noAns:"Cevap vermedi",spkOn:"Hoparlör",earOn:"Ahize",minB:"Küçült",backCall:"Aramaya dön",noSink:"Bu cihaz sesi ahizeye vermeyi desteklemiyor, hoparlörde kaldı",noteSpk:"Hoparlör açık",noteEar:"Ahize açık",noteMicOff:"Mikrofon kapalı",noteMicOn:"Mikrofon açık",noteCamOff:"Kamera kapalı",noteCamOn:"Kamera açık",addP:"Kişi davet et",invite:"Davet et",inCallS:"Aramada",ringingS:"Aranıyor…",invited:"Davet gönderildi",full:"Arama dolu (en fazla 8 kişi)",ended:"Arama sona ermiş",ppl:"kişi",gOngoing:"Devam eden grup araması",join:"Katıl",gCallA:"Grup sesli arama",gCallV:"Grup görüntülü arama",incomingGA:"Grup sesli araması",incomingGV:"Grup görüntülü araması",grpMembers:"Grup üyeleri",contacts:"Kişiler",byEmail:"E-posta ile ekle",mbps:"Mb/sn",kbps:"Kb/sn",camErr:"Kamera açılamadı",tooBig:"Dosya çok büyük (en fazla "+MAXMB+" MB)",tooShort:"Kayıt çok kısa",video:"Video",colors:"Mesaj renkleri",cMe:"Benim balonum",cMeT:"Benim yazım",cTh:"Karşı tarafın balonu",cThT:"Karşı tarafın yazısı",reset:"Sıfırla",hello:"Merhaba",hi:"Selam",callA:"Sesli arama",callV:"Görüntülü arama",calling:"Aranıyor…",connecting:"Bağlanıyor…",incomingA:"Gelen sesli arama",incomingV:"Gelen görüntülü arama",accept:"Cevapla",decline:"Reddet",hang:"Kapat",muteB:"Sessiz",camOff:"Kamerayı aç / kapat",inCall:"Zaten bir aramadasın",callNo:"Bu cihaz aramayı desteklemiyor",callFail:"Bağlantı kurulamadı",missedA:"Cevapsız sesli arama",missedV:"Cevapsız görüntülü arama",declined:"Reddedildi",react:"Tepki bırak",reactions:"Tepkiler",undo:"Geri al",someone:"Kullanıcı",recording:"Kaydediliyor…",
   open:"Aç",dl:"İndir",retake:"Tekrar çek",send:"Gönder",cancel:"İptal",flip:"Kamerayı çevir",close:"Kapat",driveOk:"Drive bağlandı, tekrar dokun",inDrive:"Drive'da aç"},
  en:{attach:"Attach",mic:"Record voice message",contact:"Share contact",file:"File",cam:"Take photo",gal:"Gallery",photo:"Photo",voice:"Voice message",
   uploading:"Sending",noCid:"GCLIENT / GAPIKEY not set (top of the code)",decrypting:"Decrypting…",decErr:"Could not decrypt file",noCrypto:"https is required for encryption",driveErr:"Could not connect to Google Drive",upErr:"Could not send",scopeErr:"Tick the Drive checkbox on the Google permission screen",
-  micErr:"Microphone permission denied",callEnd:"Call ended",sirSub:"AI assistant",about:"About",src:"Source Code",look:"Appearance",lookTheme:"Theme",themeDark:"Dark",themeLight:"Light",style:"Style",styleClassic:"Classic",styleAurora:"Aurora",styleIznik:"Iznik",styleCylnt:"Cylnt",styleSaveErr:"Could not save style, kept on this device",sirAsk:"Ask Sirius",sirChatPh:"Ask Sirius…",sirImgErr:"Image failed to load",sirHello:"Hi {n}! I'm Sirius, the AI assistant of OneM. What shall we talk about?",sirPh:"Message Sirius…",sirErr:"Sirius can't answer right now, try again",sirNoCfg:"Sirius is not connected yet: server URL missing",sirClrQ:"Clear the Sirius chat?",noAns:"No answer",spkOn:"Speaker",earOn:"Earpiece",minB:"Minimize",backCall:"Return to call",noSink:"This device cannot route audio to the earpiece, staying on speaker",noteSpk:"Speaker on",noteEar:"Earpiece on",noteMicOff:"Microphone off",noteMicOn:"Microphone on",noteCamOff:"Camera off",noteCamOn:"Camera on",addP:"Invite people",invite:"Invite",inCallS:"In call",ringingS:"Calling…",invited:"Invite sent",full:"Call is full (max 8 people)",ended:"This call has ended",ppl:"people",gOngoing:"Ongoing group call",join:"Join",gCallA:"Group voice call",gCallV:"Group video call",incomingGA:"Group voice call",incomingGV:"Group video call",grpMembers:"Group members",contacts:"Contacts",byEmail:"Add by email",mbps:"Mbps",kbps:"Kbps",camErr:"Could not open camera",tooBig:"File too large (max "+MAXMB+" MB)",tooShort:"Recording too short",video:"Video",colors:"Message colors",cMe:"My bubble",cMeT:"My text",cTh:"Their bubble",cThT:"Their text",reset:"Reset",hello:"Hello",hi:"Hi",callA:"Voice call",callV:"Video call",calling:"Calling…",connecting:"Connecting…",incomingA:"Incoming voice call",incomingV:"Incoming video call",accept:"Answer",decline:"Decline",hang:"End call",muteB:"Mute",camOff:"Camera on / off",inCall:"You are already in a call",callNo:"This device does not support calls",callFail:"Could not connect",missedA:"Missed voice call",missedV:"Missed video call",declined:"Declined",react:"React",reactions:"Reactions",undo:"Undo",someone:"User",recording:"Recording…",
+  micErr:"Microphone permission denied",callEnd:"Call ended",sirSub:"AI assistant",about:"About",guite:"Guite",grDesc:"GRapİ lets your site or code send messages to Elegan OneM. Messages are marked as bot. A key only works from the site address you register, so it is safe to put it in code.",grName:"Bot name (e.g. Orders)",grDom:"Site address (e.g. example.com)",grClub:"Club",grNoClub:"No club, direct messages only",grGet:"Get key",grCopy:"Copy",grCode:"Code",grDel:"Delete",grNone:"You have no keys yet.",grMax:"You can have up to 5 keys.",grBad:"Enter a valid site address (e.g. example.com).",grNm:"Enter a bot name.",grCopied:"Copied",grDelQ:"Delete this key? Sites using it will stop working.",grToHint:"recipient's email",grClubHint:"To post to the club linked to this key:",botNote:"This is a bot, you can't reply.",botBlock:"Block",botBy:"GRapİ bot",src:"Source Code",look:"Appearance",lookTheme:"Theme",themeDark:"Dark",themeLight:"Light",style:"Style",styleClassic:"Classic",styleAurora:"Aurora",styleIznik:"Iznik",styleCylnt:"Cylnt",styleSaveErr:"Could not save style, kept on this device",sirAsk:"Ask Sirius",sirChatPh:"Ask Sirius…",sirImgErr:"Image failed to load",sirHello:"Hi {n}! I'm Sirius, the AI assistant of OneM. What shall we talk about?",sirPh:"Message Sirius…",sirErr:"Sirius can't answer right now, try again",sirNoCfg:"Sirius is not connected yet: server URL missing",sirClrQ:"Clear the Sirius chat?",noAns:"No answer",spkOn:"Speaker",earOn:"Earpiece",minB:"Minimize",backCall:"Return to call",noSink:"This device cannot route audio to the earpiece, staying on speaker",noteSpk:"Speaker on",noteEar:"Earpiece on",noteMicOff:"Microphone off",noteMicOn:"Microphone on",noteCamOff:"Camera off",noteCamOn:"Camera on",addP:"Invite people",invite:"Invite",inCallS:"In call",ringingS:"Calling…",invited:"Invite sent",full:"Call is full (max 8 people)",ended:"This call has ended",ppl:"people",gOngoing:"Ongoing group call",join:"Join",gCallA:"Group voice call",gCallV:"Group video call",incomingGA:"Group voice call",incomingGV:"Group video call",grpMembers:"Group members",contacts:"Contacts",byEmail:"Add by email",mbps:"Mbps",kbps:"Kbps",camErr:"Could not open camera",tooBig:"File too large (max "+MAXMB+" MB)",tooShort:"Recording too short",video:"Video",colors:"Message colors",cMe:"My bubble",cMeT:"My text",cTh:"Their bubble",cThT:"Their text",reset:"Reset",hello:"Hello",hi:"Hi",callA:"Voice call",callV:"Video call",calling:"Calling…",connecting:"Connecting…",incomingA:"Incoming voice call",incomingV:"Incoming video call",accept:"Answer",decline:"Decline",hang:"End call",muteB:"Mute",camOff:"Camera on / off",inCall:"You are already in a call",callNo:"This device does not support calls",callFail:"Could not connect",missedA:"Missed voice call",missedV:"Missed video call",declined:"Declined",react:"React",reactions:"Reactions",undo:"Undo",someone:"User",recording:"Recording…",
   open:"Open",dl:"Download",retake:"Retake",send:"Send",cancel:"Cancel",flip:"Flip camera",close:"Close",driveOk:"Drive connected, tap again",inDrive:"Open in Drive"}
 };
 const dt=k=>{const d=DT[lang]||DT.en;return d[k]!==undefined?d[k]:DT.en[k]};
 function dtApply(){
   const s=(id,k)=>{const e=$(id);if(e){e.title=dt(k);e.setAttribute("aria-label",dt(k))}};
   s("bAtt","attach");s("bMic","mic");s("recX","cancel");s("recS","send");s("camX","close");s("camShot","cam");s("camFlip","flip");s("camSend","send");s("lbX","close");s("bCallA","callA");s("bCallV","callV");s("cMute","muteB");s("cCam","camOff");s("cFlip","flip");s("cHang","hang");s("incA","accept");s("incD","decline");
-  const r=$("camRe");if(r)r.textContent=dt("retake");const q=(id,k)=>{const e=$(id);if(e)e.textContent=dt(k)};q("mLookT","look");q("mAboutT","about");q("mSrcT","src");q("camMP","photo");q("camMV","video");const l=$("recL");if(l)l.textContent=dt("recording");const a=$("lbA");if(a)a.textContent=dt("inDrive");
+  const r=$("camRe");if(r)r.textContent=dt("retake");const q=(id,k)=>{const e=$(id);if(e)e.textContent=dt(k)};q("mLookT","look");q("mAboutT","about");q("mGuiteT","guite");q("mSrcT","src");q("camMP","photo");q("camMV","video");const l=$("recL");if(l)l.textContent=dt("recording");const a=$("lbA");if(a)a.textContent=dt("inDrive");
 }
 
 // ---- yardımcılar
@@ -2139,6 +2163,68 @@ function openIntro(){
 }
 //INTRO_END
 $("mAbout").onclick=()=>{$("menu").hidden=true;openIntro()};
+// ---- Guite > GRapİ: mesaj API'si anahtarları (site adresine bağlı)
+//GUITE_START
+const GR_MAX=5;
+function grDomain(v){v=String(v||"").trim().toLowerCase().replace(/^[a-z]+:\/\//,"").replace(/[\/?#].*$/,"").replace(/:\d+$/,"").replace(/^www\./,"");return /^(localhost|([a-z0-9-]+\.)+[a-z]{2,})$/.test(v)?v:""}
+function grKey(){const A="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",b=crypto.getRandomValues(new Uint8Array(28));return"grapi-"+[...b].map(x=>A[x%62]).join("")}
+const grEnd=()=>SIRIUS_URL.replace(/\/+$/,"")+"/grapi/send";
+let grKeys=[],grShow="";
+function grClubs(){return chats.filter(c=>c.club&&clubAdm(c.key)).map(c=>({key:c.key,name:cName(c)}))}
+function grCode(k){
+  let c=`fetch("${grEnd()}",{\n  method:"POST",\n  headers:{"Content-Type":"application/json"},\n  body:JSON.stringify({\n    key:"${k.id}",\n    to:"kisi@mail.com", // ${dt("grToHint")}\n    text:"Merhaba!"\n  })\n}).then(r=>r.json()).then(console.log);`;
+  if(k.club)c+=`\n\n// ${dt("grClubHint")}\n// body: {key:"${k.id}", club:true, text:"Duyuru"}`;
+  return c;
+}
+function grRender(){
+  const box=$("grBox");if(!box)return;
+  const cl=grClubs(),nm=k=>(cl.find(c=>c.key===k)||{}).name||k;
+  let h=`<div class="gform"><input class="gi" id="grName" maxlength="40" placeholder="${esc(dt("grName"))}"><input class="gi" id="grDom" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(dt("grDom"))}"><select class="gi" id="grClub"><option value="">${esc(dt("grNoClub"))}</option>${cl.map(c=>`<option value="${esc(c.key)}">${esc(c.name)}</option>`).join("")}</select><button class="pb" id="grNew" type="button">${esc(dt("grGet"))}</button></div>`;
+  if(!grKeys.length)h+=`<p class="grp" style="margin-top:12px">${esc(dt("grNone"))}</p>`;
+  grKeys.forEach(k=>{
+    h+=`<div class="gk"><div class="gkh"><b>${esc(k.name||"")}<em class="botb">BOT</em></b><span>${esc(k.domain||"")}${k.club?" · "+esc(dt("grClub"))+": "+esc(nm(k.club)):""}</span></div><code class="gkc">${esc(k.id)}</code><div class="gka"><button class="gb" type="button" data-gc="${esc(k.id)}">${esc(dt("grCopy"))}</button><button class="gb" type="button" data-gs="${esc(k.id)}">${esc(dt("grCode"))}</button><button class="gb dng" type="button" data-gd="${esc(k.id)}">${esc(dt("grDel"))}</button></div>`;
+    if(grShow===k.id)h+=`<pre class="gcode">${esc(grCode(k))}</pre><div class="gka"><button class="gb" type="button" data-gcc="${esc(k.id)}">${esc(dt("grCopy"))}</button></div>`;
+    h+=`</div>`;
+  });
+  box.innerHTML=h;
+}
+async function grCopy(txt){
+  try{await navigator.clipboard.writeText(txt)}
+  catch(e){const a=document.createElement("textarea");a.value=txt;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}
+  toast(dt("grCopied"));
+}
+async function grClick(e){
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="grNew"){
+    const name=($("grName").value||"").trim().slice(0,40),dom=grDomain($("grDom").value),club=$("grClub").value;
+    if(!name)return toast(dt("grNm"));
+    if(!dom)return toast(dt("grBad"));
+    if(grKeys.length>=GR_MAX)return toast(dt("grMax"));
+    const key=grKey();
+    try{
+      await setDoc(doc(db,"grapi",key),{owner:me.uid,name,domain:dom,created:serverTimestamp(),...(club?{club}:{})});
+      grKeys.unshift({id:key,owner:me.uid,name,domain:dom,...(club?{club}:{})});grShow=key;grRender();
+    }catch(err){toast(t("err"))}
+  }else if(b.dataset.gc)grCopy(b.dataset.gc);
+  else if(b.dataset.gs){grShow=grShow===b.dataset.gs?"":b.dataset.gs;grRender()}
+  else if(b.dataset.gcc){const k=grKeys.find(x=>x.id===b.dataset.gcc);if(k)grCopy(grCode(k))}
+  else if(b.dataset.gd){
+    if(!confirm(dt("grDelQ")))return;
+    try{await deleteDoc(doc(db,"grapi",b.dataset.gd));grKeys=grKeys.filter(x=>x.id!==b.dataset.gd);if(grShow===b.dataset.gd)grShow="";grRender()}catch(err){toast(t("err"))}
+  }
+}
+async function openGuite(){
+  openSheet("guite","Guite",`<div class="lkh">GRapİ</div><p class="grp">${esc(dt("grDesc"))}</p><div id="grBox"></div>`);
+  $("shc").onclick=grClick;
+  try{
+    const sn=await getDocs(query(collection(db,"grapi"),where("owner","==",me.uid)));
+    grKeys=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ms(b.created)-ms(a.created));
+  }catch(err){grKeys=[];toast(t("err"))}
+  if(sheetKind==="guite")grRender();
+}
+//GUITE_END
+$("mGuite").onclick=()=>{$("menu").hidden=true;openGuite()};
+
 $("mSrc").onclick=()=>{$("menu").hidden=true;window.open("https://github.com/kayapinardurmusalishorts-byte/Elegan-One","_blank","noopener")};
 // ---- stil seçici (seçim Firebase'de users/{uid}.style alanına kaydedilir)
 async function saveStyle(x,quiet){

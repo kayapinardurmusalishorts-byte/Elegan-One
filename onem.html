@@ -734,6 +734,22 @@ html.mb .sh{padding-block-start:10px}html.mb .ch{padding-block-start:8px}
 .gdb .gcode{margin:6px 0}
 .gdb .gcode,.gdb .gcode *{color:var(--fg)}
 .gdb a{color:var(--fg);text-decoration:underline;word-break:break-all}
+.grfull{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);animation:fadeIn .2s ease}
+.grfull[hidden]{display:none}
+.grf-h{flex:none;display:flex;align-items:center;justify-content:space-between;padding-block:calc(env(safe-area-inset-top,0px) + 10px) 10px;padding-inline:20px 12px;border-bottom:1px solid var(--bd);background:var(--fld)}
+.grf-h b{font-size:18px}
+.grf-b{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.grf-l{overflow-y:auto;padding:14px 20px calc(env(safe-area-inset-bottom,0px) + 20px)}
+.grf-r{display:flex;flex-direction:column;min-height:0;border-inline-start:1px solid var(--bd)}
+.grf-t{flex:3 1 0;min-height:0;display:flex;flex-direction:column}
+.grtabs{flex:none;display:flex;gap:6px;padding:14px 16px 8px;overflow-x:auto}
+.grtabs .gb{flex:none;white-space:nowrap}
+.grtabs .gb.on{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.grtab{flex:1;min-height:0;overflow-y:auto;padding:0 6px 12px}
+.grf-a{flex:2 1 0;min-height:0;overflow-y:auto;border-top:1px solid var(--bd);padding:16px 20px calc(env(safe-area-inset-bottom,0px) + 18px)}
+.grf-a .lkh{margin:0 4px 6px}
+.grf-a .gka .pb{width:auto;padding:0 16px;height:36px}
+@media(max-width:800px){.grf-b{display:block;overflow-y:auto}.grf-l{overflow:visible}.grf-r{display:block;border-inline-start:0;border-top:1px solid var(--bd)}.grf-t,.grf-a{display:block;overflow:visible}.grtab{overflow:visible}}
 .sirb{position:absolute;inset-inline-start:10px;top:-20px;z-index:3;width:38px;height:38px;padding:0;border-radius:50%;border:2px solid var(--bd);background:var(--fld);box-shadow:0 2px 10px var(--gls);cursor:pointer;transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
 .sirb img{width:100%;height:100%;object-fit:contain;display:block;padding:4px;box-sizing:border-box;pointer-events:none}
 .sirb:active{transform:scale(.92)}
@@ -1552,11 +1568,11 @@ const MAXMB=50;
 const DT={
  tr:{attach:"Ekle",mic:"Sesli mesaj kaydet",contact:"Kişi paylaş",file:"Dosya",cam:"Fotoğraf çek",gal:"Galeri",photo:"Fotoğraf",voice:"Sesli mesaj",
   uploading:"Gönderiliyor",noCid:"GCLIENT / GAPIKEY ayarlanmamış (kodun başında)",decrypting:"Çözülüyor…",decErr:"Dosya çözülemedi",noCrypto:"Şifreleme için https gerekli",driveErr:"Google Drive bağlantısı kurulamadı",upErr:"Gönderilemedi",scopeErr:"Google izin ekranında Drive kutusunu işaretlemelisin",
-  micErr:"Mikrofon izni verilmedi",callEnd:"Arama sona erdi",sirSub:"Yapay zekâ asistanı",about:"Hakkında",guite:"Guite",grDesc:"GRapİ, sitenden ya da kodundan Elegan OneM'e mesaj göndermeni sağlar. Gelen mesajlar bot olarak işaretlenir. Anahtar yalnızca kaydettiğin site adresinden çalışır, bu yüzden koda yazılması sorun olmaz.",grName:"Bot adı (örn. Siparişler)",grDom:"Site adresi (örn. ornek.com)",grClub:"Kulüp",grNoClub:"Kulüp yok, yalnızca kişiye mesaj",grGet:"Anahtar al",grCopy:"Kopyala",grCode:"Kod",grDel:"Sil",grNone:"Henüz anahtarın yok.",grMax:"En fazla 5 anahtar alabilirsin.",grBad:"Geçerli bir site adresi yaz (örn. ornek.com).",grNm:"Bot adını yaz.",grCopied:"Kopyalandı",grDelQ:"Bu anahtar silinsin mi? Kullanan siteler çalışmayı bırakır.",grToHint:"alıcının e-postası",grClubHint:"Anahtara bağlı kulübe mesaj için:",botNote:"Bu bir bot, yanıt veremezsin.",botBlock:"Engelle",botBy:"GRapİ botu",grGuide:"Kullanım kılavuzu",grSrc:"API kodu (kaynak kod)",grPol:"API kullanım politikası",src:"Kaynak Kod",look:"Görünüm",lookTheme:"Tema",themeDark:"Koyu",themeLight:"Açık",style:"Stil",styleClassic:"Klasik",styleAurora:"Aurora",styleIznik:"İznik",styleCylnt:"Cylnt",styleSaveErr:"Stil kaydedilemedi, bu cihazda saklandı",sirAsk:"Sirius'a sor",sirChatPh:"Sirius'a sor…",sirImgErr:"Görsel yüklenemedi",sirHello:"Merhaba {n}! Ben Sirius, OneM'in yapay zekâ asistanıyım. Ne konuşalım?",sirPh:"Sirius'a yaz…",sirErr:"Sirius şu an cevap veremiyor, tekrar dene",sirNoCfg:"Sirius henüz bağlanmadı: sunucu adresi eklenmemiş",sirClrQ:"Sirius sohbeti silinsin mi?",noAns:"Cevap vermedi",spkOn:"Hoparlör",earOn:"Ahize",minB:"Küçült",backCall:"Aramaya dön",noSink:"Bu cihaz sesi ahizeye vermeyi desteklemiyor, hoparlörde kaldı",noteSpk:"Hoparlör açık",noteEar:"Ahize açık",noteMicOff:"Mikrofon kapalı",noteMicOn:"Mikrofon açık",noteCamOff:"Kamera kapalı",noteCamOn:"Kamera açık",addP:"Kişi davet et",invite:"Davet et",inCallS:"Aramada",ringingS:"Aranıyor…",invited:"Davet gönderildi",full:"Arama dolu (en fazla 8 kişi)",ended:"Arama sona ermiş",ppl:"kişi",gOngoing:"Devam eden grup araması",join:"Katıl",gCallA:"Grup sesli arama",gCallV:"Grup görüntülü arama",incomingGA:"Grup sesli araması",incomingGV:"Grup görüntülü araması",grpMembers:"Grup üyeleri",contacts:"Kişiler",byEmail:"E-posta ile ekle",mbps:"Mb/sn",kbps:"Kb/sn",camErr:"Kamera açılamadı",tooBig:"Dosya çok büyük (en fazla "+MAXMB+" MB)",tooShort:"Kayıt çok kısa",video:"Video",colors:"Mesaj renkleri",cMe:"Benim balonum",cMeT:"Benim yazım",cTh:"Karşı tarafın balonu",cThT:"Karşı tarafın yazısı",reset:"Sıfırla",hello:"Merhaba",hi:"Selam",callA:"Sesli arama",callV:"Görüntülü arama",calling:"Aranıyor…",connecting:"Bağlanıyor…",incomingA:"Gelen sesli arama",incomingV:"Gelen görüntülü arama",accept:"Cevapla",decline:"Reddet",hang:"Kapat",muteB:"Sessiz",camOff:"Kamerayı aç / kapat",inCall:"Zaten bir aramadasın",callNo:"Bu cihaz aramayı desteklemiyor",callFail:"Bağlantı kurulamadı",missedA:"Cevapsız sesli arama",missedV:"Cevapsız görüntülü arama",declined:"Reddedildi",react:"Tepki bırak",reactions:"Tepkiler",undo:"Geri al",someone:"Kullanıcı",recording:"Kaydediliyor…",
+  micErr:"Mikrofon izni verilmedi",callEnd:"Arama sona erdi",sirSub:"Yapay zekâ asistanı",about:"Hakkında",guite:"Guite",grDesc:"GRapİ, sitenden ya da kodundan Elegan OneM'e mesaj göndermeni sağlar. Gelen mesajlar bot olarak işaretlenir. Anahtar yalnızca kaydettiğin site adresinden çalışır, bu yüzden koda yazılması sorun olmaz.",grName:"Bot adı (örn. Siparişler)",grDom:"Site adresi (örn. ornek.com)",grClub:"Kulüp",grNoClub:"Kulüp yok, yalnızca kişiye mesaj",grGet:"Anahtar al",grCopy:"Kopyala",grCode:"Kod",grDel:"Sil",grNone:"Henüz anahtarın yok.",grMax:"En fazla 5 anahtar alabilirsin.",grBad:"Geçerli bir site adresi yaz (örn. ornek.com).",grNm:"Bot adını yaz.",grCopied:"Kopyalandı",grDelQ:"Bu anahtar silinsin mi? Kullanan siteler çalışmayı bırakır.",grToHint:"alıcının e-postası ya da #kimlik",grClubHint:"Anahtara bağlı kulübe mesaj için:",botNote:"Bu bir bot, yanıt veremezsin.",botBlock:"Engelle",botBy:"GRapİ botu",grGuide:"Kullanım kılavuzu",grSrc:"API kodu (kaynak kod)",grPol:"API kullanım politikası",src:"Kaynak Kod",look:"Görünüm",lookTheme:"Tema",themeDark:"Koyu",themeLight:"Açık",style:"Stil",styleClassic:"Klasik",styleAurora:"Aurora",styleIznik:"İznik",styleCylnt:"Cylnt",styleSaveErr:"Stil kaydedilemedi, bu cihazda saklandı",sirAsk:"Sirius'a sor",sirChatPh:"Sirius'a sor…",sirImgErr:"Görsel yüklenemedi",sirHello:"Merhaba {n}! Ben Sirius, OneM'in yapay zekâ asistanıyım. Ne konuşalım?",sirPh:"Sirius'a yaz…",sirErr:"Sirius şu an cevap veremiyor, tekrar dene",sirNoCfg:"Sirius henüz bağlanmadı: sunucu adresi eklenmemiş",sirClrQ:"Sirius sohbeti silinsin mi?",noAns:"Cevap vermedi",spkOn:"Hoparlör",earOn:"Ahize",minB:"Küçült",backCall:"Aramaya dön",noSink:"Bu cihaz sesi ahizeye vermeyi desteklemiyor, hoparlörde kaldı",noteSpk:"Hoparlör açık",noteEar:"Ahize açık",noteMicOff:"Mikrofon kapalı",noteMicOn:"Mikrofon açık",noteCamOff:"Kamera kapalı",noteCamOn:"Kamera açık",addP:"Kişi davet et",invite:"Davet et",inCallS:"Aramada",ringingS:"Aranıyor…",invited:"Davet gönderildi",full:"Arama dolu (en fazla 8 kişi)",ended:"Arama sona ermiş",ppl:"kişi",gOngoing:"Devam eden grup araması",join:"Katıl",gCallA:"Grup sesli arama",gCallV:"Grup görüntülü arama",incomingGA:"Grup sesli araması",incomingGV:"Grup görüntülü araması",grpMembers:"Grup üyeleri",grIdH:"Kimlikler",grAgH:"AI ajan mı kullanıyordunuz?",grAgD:"Yapay zeka ajanına (ChatGPT, Claude, Cursor vb.) tüm kuralları, sınırları ve nasıl kullanılacağını anlatan bir .endat dosyası ver; GRapİ'yi senin yerine doğru kullansın.",grAgDl:"İndir (.endat)",grAgCp:"Metni kopyala",grSnP:"Kişiye (e-posta ile)",grSnC:"Anahtara bağlı kulübe",grSnI:"Kimlikle (kişi, grup ya da kulüp)",grEp:"Uç nokta",grIdDesc:"Her kişi, grup ve kulübün rastgele ve sabit bir kimliği vardır (#xxxxxx). Kimlik bir kez atanır, hiç değişmez. API'de hedefi kimlikle ya da e-postayla seçersin.",grMe:"Ben",grTUser:"Kişi",grTClub:"Kulüp",grTGroup:"Grup",contacts:"Kişiler",byEmail:"E-posta ile ekle",mbps:"Mb/sn",kbps:"Kb/sn",camErr:"Kamera açılamadı",tooBig:"Dosya çok büyük (en fazla "+MAXMB+" MB)",tooShort:"Kayıt çok kısa",video:"Video",colors:"Mesaj renkleri",cMe:"Benim balonum",cMeT:"Benim yazım",cTh:"Karşı tarafın balonu",cThT:"Karşı tarafın yazısı",reset:"Sıfırla",hello:"Merhaba",hi:"Selam",callA:"Sesli arama",callV:"Görüntülü arama",calling:"Aranıyor…",connecting:"Bağlanıyor…",incomingA:"Gelen sesli arama",incomingV:"Gelen görüntülü arama",accept:"Cevapla",decline:"Reddet",hang:"Kapat",muteB:"Sessiz",camOff:"Kamerayı aç / kapat",inCall:"Zaten bir aramadasın",callNo:"Bu cihaz aramayı desteklemiyor",callFail:"Bağlantı kurulamadı",missedA:"Cevapsız sesli arama",missedV:"Cevapsız görüntülü arama",declined:"Reddedildi",react:"Tepki bırak",reactions:"Tepkiler",undo:"Geri al",someone:"Kullanıcı",recording:"Kaydediliyor…",
   open:"Aç",dl:"İndir",retake:"Tekrar çek",send:"Gönder",cancel:"İptal",flip:"Kamerayı çevir",close:"Kapat",driveOk:"Drive bağlandı, tekrar dokun",inDrive:"Drive'da aç"},
  en:{attach:"Attach",mic:"Record voice message",contact:"Share contact",file:"File",cam:"Take photo",gal:"Gallery",photo:"Photo",voice:"Voice message",
   uploading:"Sending",noCid:"GCLIENT / GAPIKEY not set (top of the code)",decrypting:"Decrypting…",decErr:"Could not decrypt file",noCrypto:"https is required for encryption",driveErr:"Could not connect to Google Drive",upErr:"Could not send",scopeErr:"Tick the Drive checkbox on the Google permission screen",
-  micErr:"Microphone permission denied",callEnd:"Call ended",sirSub:"AI assistant",about:"About",guite:"Guite",grDesc:"GRapİ lets your site or code send messages to Elegan OneM. Messages are marked as bot. A key only works from the site address you register, so it is safe to put it in code.",grName:"Bot name (e.g. Orders)",grDom:"Site address (e.g. example.com)",grClub:"Club",grNoClub:"No club, direct messages only",grGet:"Get key",grCopy:"Copy",grCode:"Code",grDel:"Delete",grNone:"You have no keys yet.",grMax:"You can have up to 5 keys.",grBad:"Enter a valid site address (e.g. example.com).",grNm:"Enter a bot name.",grCopied:"Copied",grDelQ:"Delete this key? Sites using it will stop working.",grToHint:"recipient's email",grClubHint:"To post to the club linked to this key:",botNote:"This is a bot, you can't reply.",botBlock:"Block",botBy:"GRapİ bot",grGuide:"User guide",grSrc:"API code (source)",grPol:"API usage policy",src:"Source Code",look:"Appearance",lookTheme:"Theme",themeDark:"Dark",themeLight:"Light",style:"Style",styleClassic:"Classic",styleAurora:"Aurora",styleIznik:"Iznik",styleCylnt:"Cylnt",styleSaveErr:"Could not save style, kept on this device",sirAsk:"Ask Sirius",sirChatPh:"Ask Sirius…",sirImgErr:"Image failed to load",sirHello:"Hi {n}! I'm Sirius, the AI assistant of OneM. What shall we talk about?",sirPh:"Message Sirius…",sirErr:"Sirius can't answer right now, try again",sirNoCfg:"Sirius is not connected yet: server URL missing",sirClrQ:"Clear the Sirius chat?",noAns:"No answer",spkOn:"Speaker",earOn:"Earpiece",minB:"Minimize",backCall:"Return to call",noSink:"This device cannot route audio to the earpiece, staying on speaker",noteSpk:"Speaker on",noteEar:"Earpiece on",noteMicOff:"Microphone off",noteMicOn:"Microphone on",noteCamOff:"Camera off",noteCamOn:"Camera on",addP:"Invite people",invite:"Invite",inCallS:"In call",ringingS:"Calling…",invited:"Invite sent",full:"Call is full (max 8 people)",ended:"This call has ended",ppl:"people",gOngoing:"Ongoing group call",join:"Join",gCallA:"Group voice call",gCallV:"Group video call",incomingGA:"Group voice call",incomingGV:"Group video call",grpMembers:"Group members",contacts:"Contacts",byEmail:"Add by email",mbps:"Mbps",kbps:"Kbps",camErr:"Could not open camera",tooBig:"File too large (max "+MAXMB+" MB)",tooShort:"Recording too short",video:"Video",colors:"Message colors",cMe:"My bubble",cMeT:"My text",cTh:"Their bubble",cThT:"Their text",reset:"Reset",hello:"Hello",hi:"Hi",callA:"Voice call",callV:"Video call",calling:"Calling…",connecting:"Connecting…",incomingA:"Incoming voice call",incomingV:"Incoming video call",accept:"Answer",decline:"Decline",hang:"End call",muteB:"Mute",camOff:"Camera on / off",inCall:"You are already in a call",callNo:"This device does not support calls",callFail:"Could not connect",missedA:"Missed voice call",missedV:"Missed video call",declined:"Declined",react:"React",reactions:"Reactions",undo:"Undo",someone:"User",recording:"Recording…",
+  micErr:"Microphone permission denied",callEnd:"Call ended",sirSub:"AI assistant",about:"About",guite:"Guite",grDesc:"GRapİ lets your site or code send messages to Elegan OneM. Messages are marked as bot. A key only works from the site address you register, so it is safe to put it in code.",grName:"Bot name (e.g. Orders)",grDom:"Site address (e.g. example.com)",grClub:"Club",grNoClub:"No club, direct messages only",grGet:"Get key",grCopy:"Copy",grCode:"Code",grDel:"Delete",grNone:"You have no keys yet.",grMax:"You can have up to 5 keys.",grBad:"Enter a valid site address (e.g. example.com).",grNm:"Enter a bot name.",grCopied:"Copied",grDelQ:"Delete this key? Sites using it will stop working.",grToHint:"recipient's email or #id",grClubHint:"To post to the club linked to this key:",botNote:"This is a bot, you can't reply.",botBlock:"Block",botBy:"GRapİ bot",grGuide:"User guide",grSrc:"API code (source)",grPol:"API usage policy",src:"Source Code",look:"Appearance",lookTheme:"Theme",themeDark:"Dark",themeLight:"Light",style:"Style",styleClassic:"Classic",styleAurora:"Aurora",styleIznik:"Iznik",styleCylnt:"Cylnt",styleSaveErr:"Could not save style, kept on this device",sirAsk:"Ask Sirius",sirChatPh:"Ask Sirius…",sirImgErr:"Image failed to load",sirHello:"Hi {n}! I'm Sirius, the AI assistant of OneM. What shall we talk about?",sirPh:"Message Sirius…",sirErr:"Sirius can't answer right now, try again",sirNoCfg:"Sirius is not connected yet: server URL missing",sirClrQ:"Clear the Sirius chat?",noAns:"No answer",spkOn:"Speaker",earOn:"Earpiece",minB:"Minimize",backCall:"Return to call",noSink:"This device cannot route audio to the earpiece, staying on speaker",noteSpk:"Speaker on",noteEar:"Earpiece on",noteMicOff:"Microphone off",noteMicOn:"Microphone on",noteCamOff:"Camera off",noteCamOn:"Camera on",addP:"Invite people",invite:"Invite",inCallS:"In call",ringingS:"Calling…",invited:"Invite sent",full:"Call is full (max 8 people)",ended:"This call has ended",ppl:"people",gOngoing:"Ongoing group call",join:"Join",gCallA:"Group voice call",gCallV:"Group video call",incomingGA:"Group voice call",incomingGV:"Group video call",grpMembers:"Group members",grIdH:"IDs",grAgH:"Are you using an AI agent?",grAgD:"Give your AI agent (ChatGPT, Claude, Cursor, etc.) an .endat file that explains all the rules, limits and how to use GRapİ, so it can use it correctly for you.",grAgDl:"Download (.endat)",grAgCp:"Copy text",grSnP:"To a person (by email)",grSnC:"To the club linked to your key",grSnI:"By ID (person, group or club)",grEp:"Endpoint",grIdDesc:"Every person, group and club has a random, permanent ID (#xxxxxx). It is assigned once and never changes. In the API you pick the target by ID or by email.",grMe:"Me",grTUser:"Person",grTClub:"Club",grTGroup:"Group",contacts:"Contacts",byEmail:"Add by email",mbps:"Mbps",kbps:"Kbps",camErr:"Could not open camera",tooBig:"File too large (max "+MAXMB+" MB)",tooShort:"Recording too short",video:"Video",colors:"Message colors",cMe:"My bubble",cMeT:"My text",cTh:"Their bubble",cThT:"Their text",reset:"Reset",hello:"Hello",hi:"Hi",callA:"Voice call",callV:"Video call",calling:"Calling…",connecting:"Connecting…",incomingA:"Incoming voice call",incomingV:"Incoming video call",accept:"Answer",decline:"Decline",hang:"End call",muteB:"Mute",camOff:"Camera on / off",inCall:"You are already in a call",callNo:"This device does not support calls",callFail:"Could not connect",missedA:"Missed voice call",missedV:"Missed video call",declined:"Declined",react:"React",reactions:"Reactions",undo:"Undo",someone:"User",recording:"Recording…",
   open:"Open",dl:"Download",retake:"Retake",send:"Send",cancel:"Cancel",flip:"Flip camera",close:"Close",driveOk:"Drive connected, tap again",inDrive:"Open in Drive"}
 };
 const dt=k=>{const d=DT[lang]||DT.en;return d[k]!==undefined?d[k]:DT.en[k]};
@@ -2180,6 +2196,76 @@ $("mAbout").onclick=()=>{$("menu").hidden=true;openIntro()};
 // ---- Guite > GRapİ: mesaj API'si anahtarları (site adresine bağlı)
 //GUITE_START
 const GR_MAX=5;
+// ---- Sabit kimlikler (#xxxxxx): kişi, grup, kulüp. Bir kez atanır, asla değişmez.
+//PID_START
+const PID_RE=/^#[a-z0-9]{6}$/;
+function pidGen(){
+  const A="abcdefghijklmnopqrstuvwxyz0123456789";let o="";
+  while(o.length<6){for(const x of crypto.getRandomValues(new Uint8Array(12))){if(x<252&&o.length<6)o+=A[x%36]}}   // 252 = 7*36: modül yanlılığını önler
+  return "#"+o;
+}
+// ids/{kod} belgesi yalnızca bir kez yazılabilir. Çakışırsa kural reddeder, en fazla 8 kez yeni kod denenir.
+async function pidClaim(type,ref,target,exists){
+  let lastErr=null;
+  for(let i=0;i<8;i++){
+    const p=pidGen();
+    try{await setDoc(doc(db,"ids",p),{type,ref,created:serverTimestamp()})}
+    catch(e){lastErr=e;if(e&&e.code==="permission-denied")continue;throw e}   // çakışma: yeni kod dene; başka hata: bırak
+    try{
+      if(type==="user")await setDoc(target,{pid:p},{merge:true});else await updateDoc(target,{pid:p});
+    }catch(e){
+      // Başka cihaz aynı anda atamış olabilir: hedefte pid varsa onu kullan
+      const sn=await getDoc(target).catch(()=>null),d=sn&&sn.exists()?sn.data():null;
+      if(d&&PID_RE.test(d.pid||""))return d.pid;
+      throw e;
+    }
+    return p;
+  }
+  throw lastErr||new Error("pid_failed");
+}
+let myPid="";
+async function pidMine(){
+  if(myPid)return myPid;
+  const ref=doc(db,"users",me.uid),sn=await getDoc(ref),d=sn.exists()?sn.data():{};
+  myPid=PID_RE.test(d.pid||"")?d.pid:await pidClaim("user",me.uid,ref);
+  return myPid;
+}
+const pidJobs=new Map();
+function pidEnsure(it){
+  if(it.pid)return Promise.resolve(it.pid);
+  const k=it.kind+":"+it.ref;
+  if(!pidJobs.has(k)){
+    const job=(it.kind==="user"?pidMine():pidClaim(it.kind,it.ref,doc(db,it.kind==="club"?"clubs":"groups",it.ref)))
+      .finally(()=>pidJobs.delete(k));
+    pidJobs.set(k,job);
+  }
+  return pidJobs.get(k);
+}
+let grIds=[];
+function grIdRender(){
+  const box=$("grIdBox");if(!box)return;
+  const tl={user:dt("grTUser"),club:dt("grTClub"),group:dt("grTGroup")};
+  box.innerHTML=grIds.map((it,i)=>`<div class="gk"><div class="gkh"><b>${esc(it.name||"")}</b><span>${esc(tl[it.kind])}</span></div><code class="gkc">${it.pid?esc(it.pid):"…"}</code><div class="gka"><button class="gb" type="button" ${it.pid?`data-pc="${esc(it.pid)}"`:"disabled"}>${esc(dt("grCopy"))}</button></div></div>`).join("");
+}
+async function grIdLoad(){
+  const items=[{kind:"user",ref:me.uid,name:dt("grMe"),pid:myPid||""}];
+  grClubs().forEach(c=>items.push({kind:"club",ref:c.key,name:c.name,pid:((clubMeta[c.key]||{}).pid)||""}));
+  grIds=items;grIdRender();
+  // Yöneticisi olduğum gruplar
+  const gs=chats.filter(c=>c.group);
+  const docs=await Promise.all(gs.map(c=>getDoc(doc(db,"groups",c.id)).then(x=>x.exists()?{id:c.id,...x.data()}:null).catch(()=>null)));
+  if(!grOpen)return;
+  docs.filter(g=>g&&isAdm(g,me.uid)&&(g.members||[]).includes(me.uid)).forEach(g=>items.push({kind:"group",ref:g.id,name:g.name||"",pid:PID_RE.test(g.pid||"")?g.pid:""}));
+  grIdRender();
+  // Kimliği olmayanlara sırayla üret
+  for(const it of items){
+    if(it.pid)continue;
+    try{it.pid=await pidEnsure(it)}catch(e){continue}
+    if(!grOpen)return;
+    grIdRender();
+  }
+}
+//PID_END
 function grDomain(v){v=String(v||"").trim().toLowerCase().replace(/^[a-z]+:\/\//,"").replace(/[\/?#].*$/,"").replace(/:\d+$/,"").replace(/^www\./,"");return /^(localhost|([a-z0-9-]+\.)+[a-z]{2,})$/.test(v)?v:""}
 function grKey(){const A="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",b=crypto.getRandomValues(new Uint8Array(28));return"grapi-"+[...b].map(x=>A[x%62]).join("")}
 const grEnd=()=>SIRIUS_URL.replace(/\/+$/,"")+"/grapi/send";
@@ -2213,6 +2299,11 @@ async function grCopy(txt,btn){
 }
 async function grClick(e){
   const b=e.target.closest("button");if(!b)return;
+  if(b.id==="grfx")return closeGuite();
+  if(b.dataset.gt){grTab=b.dataset.gt;return grTabRender()}
+  if(b.dataset.gsn)return grCopy(grSnip[b.dataset.gsn]||"",b);
+  if(b.id==="grAgDl")return grAgentDl();
+  if(b.id==="grAgCp")return grCopy(grAgentText(),b);
   if(b.id==="grNew"){
     const name=($("grName").value||"").trim().slice(0,40),dom=grDomain($("grDom").value),club=$("grClub").value;
     if(!name)return toast(dt("grNm"));
@@ -2223,7 +2314,8 @@ async function grClick(e){
       await setDoc(doc(db,"grapi",key),{owner:me.uid,name,domain:dom,created:serverTimestamp(),...(club?{club}:{})});
       grKeys.unshift({id:key,owner:me.uid,name,domain:dom,...(club?{club}:{})});grShow=key;grRender();
     }catch(err){toast(t("err"))}
-  }else if(b.dataset.gc)grCopy(b.dataset.gc,b);
+  }else if(b.dataset.pc)grCopy(b.dataset.pc,b);
+  else if(b.dataset.gc)grCopy(b.dataset.gc,b);
   else if(b.dataset.gs){grShow=grShow===b.dataset.gs?"":b.dataset.gs;grRender()}
   else if(b.dataset.gcc){const k=grKeys.find(x=>x.id===b.dataset.gcc);if(k)grCopy(grCode(k),b)}
   else if(b.dataset.gd){
@@ -2231,14 +2323,200 @@ async function grClick(e){
     try{await deleteDoc(doc(db,"grapi",b.dataset.gd));grKeys=grKeys.filter(x=>x.id!==b.dataset.gd);if(grShow===b.dataset.gd)grShow="";grRender()}catch(err){toast(t("err"))}
   }
 }
+let grOpen=false,grTab="guide",grDocsO=null,grSnip={};
+function grFullEl(){
+  let e=$("grFull");
+  if(!e){e=document.createElement("div");e.id="grFull";e.className="grfull";e.hidden=true;e.onclick=grClick;document.body.appendChild(e)}
+  return e;
+}
+function grTabRender(){
+  const el=$("grTabIn");if(!el||!grDocsO)return;
+  el.innerHTML=grDocsO[grTab];
+  document.querySelectorAll("#grFull [data-gt]").forEach(b=>b.classList.toggle("on",b.dataset.gt===grTab));
+  const w=$("grTabW");if(w)w.scrollTop=0;
+}
+function closeGuite(){const e=$("grFull");if(e)e.hidden=true;grOpen=false}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&grOpen)closeGuite()});
+// Yapay zeka ajanı için düz metin kılavuz (.endat)
+function grAgentText(){
+  const tr=lang==="tr",ep=grEnd(),L=[];
+  if(tr){
+    L.push("# GRapİ: Elegan OneM mesaj API'si. Yapay zeka ajanı için kılavuz (.endat)",
+    "# Bu dosya, GRapİ'yi kullanacak bir yapay zeka ajanına verilmek üzere hazırlandı. Biçim: düz metin.",
+    "# Sürüm: 10 Aralık 2026","",
+    "[ÖZET]","GRapİ, bir web sayfasından OneM'e BOT rozetli mesaj gönderir. Hedef bir kişi, grup ya da kulüp olabilir.","",
+    "[UÇ NOKTA]","POST "+ep,"Content-Type: application/json","",
+    "[ANAHTAR]",
+    "- Biçim: \"grapi-\" + 28 harf/rakam. Örnek: grapi-AbC...",
+    "- Kullanıcı OneM > Ayarlar > Guite > GRapİ ekranından alır. En fazla 5 anahtar.",
+    "- Anahtar bir site adresine (Origin) bağlıdır; yalnızca o alan adından ve alt alan adlarından çalışır.",
+    "- İstek tarayıcıdaki bir sayfadan gelmelidir. Origin başlığı yoksa origin_required, alan adı farklıysa domain_mismatch döner. Sunucu tarafı (Node, curl) isteği çalışmaz.",
+    "- Anahtarı ya da kimliği ASLA uydurma. Kullanıcıdan iste.","",
+    "[İSTEK ALANLARI] (JSON gövde)",
+    "key   : zorunlu. \"grapi-...\" anahtarı",
+    "text  : zorunlu. En fazla 1000 karakter",
+    "to    : hedef. \"#k7m2xq\" (kişi, grup ya da kulüp kimliği) VEYA \"kisi@mail.com\" (OneM'e kayıtlı e-posta)",
+    "club  : to yoksa ve true ise mesaj anahtara bağlı kulübe gider",
+    "(to ile club birlikte gelirse to geçerlidir.)","",
+    "[HEDEF ÇÖZÜMLEME SIRASI]",
+    "1. to boşsa: club:true ise anahtara bağlı kulüp, değilse no_target (400).",
+    "2. to \"#\" ile başlıyorsa kimliktir: küçük harfe çevrilir, biçim doğrulanır (hatalıysa bad_target 400), kayıt bulunamazsa target_not_found (404).",
+    "3. to \"@\" içeriyorsa e-postadır; kayıtlı değilse user_not_found (404).",
+    "4. 20-40 karakterlik düz uid de kabul edilir (eski davranış).","",
+    "[KİMLİKLER (#xxxxxx)]",
+    "- Biçim: # + 6 küçük harf/rakam. Regex: ^#[a-z0-9]{6}$ (örn. #k7m2xq).",
+    "- Her kişi, grup ve kulübün rastgele ve SABİT bir kimliği vardır. Bir kez atanır, hiç değişmez.",
+    "- Kullanıcı kimlikleri OneM > Ayarlar > Guite > GRapİ ekranının Kimlikler bölümünde görür ve kopyalar.",
+    "- Kimlik tahmin etmek ya da taramak YASAKTIR.","",
+    "[KİM KİME GÖNDEREBİLİR]",
+    "- Kişi (kimlik ya da e-posta): herkes gönderebilir. Alıcı botu engellemişse yanıt ok:true, delivered:false olur.",
+    "- Kulüp: yalnızca anahtar sahibi kulübün sahibi ya da yöneticisiyse. Değilse club_forbidden (403). Mesaj kulübün adıyla görünür.",
+    "- Grup: yalnızca anahtar sahibi grubun sahibi ya da yöneticisiyse VE grubun üyesiyse. Değilse group_forbidden (403). Mesaj anahtardaki bot adıyla görünür.","",
+    "[BAŞARILI YANIT] 200",
+    "{ \"ok\": true, \"id\": \"...\", \"target\": \"user|club|group\", \"delivered\": true }  (delivered yalnızca kişi hedefinde)","",
+    "[HATA KODLARI]",
+    "400 bad_json, no_text, no_target : eksik ya da hatalı istek",
+    "400 bad_target                   : # ile başlayan hedefin biçimi hatalı",
+    "401 invalid_key                  : anahtar geçersiz ya da silinmiş",
+    "403 domain_mismatch              : istek kayıtlı site adresinden gelmiyor",
+    "403 origin_required              : istek tarayıcıdan gelmiyor (Origin yok)",
+    "403 no_club, club_forbidden      : anahtara kulüp bağlı değil ya da kulübün yöneticisi değilsin",
+    "403 group_forbidden              : grubun yöneticisi ya da üyesi değilsin",
+    "404 user_not_found               : e-posta OneM'e kayıtlı değil",
+    "404 target_not_found             : bu kimlikte kişi, grup ya da kulüp yok",
+    "429 rate_limited                 : çok sık gönderim ya da çok fazla bulunamayan hedef denemesi",
+    "5xx                              : sunucu sorunu; kısa süre sonra tekrar dene","",
+    "[SINIRLAR]",
+    "- Anahtar başına dakikada 30 istek",
+    "- Aynı kişiye dakikada 5 mesaj; aynı kulübe ya da gruba dakikada 20 mesaj",
+    "- Bulunamayan hedef denemeleri (user_not_found, target_not_found) anahtar başına dakikada 10; aşılırsa rate_limited (429)",
+    "- Mesaj en fazla 1000 karakter","",
+    "[KULLANIM POLİTİKASI ÖZETİ]",
+    "- İZİNLİ: bildirim, sipariş/durum mesajı, yöneticisi olduğun kulübe ya da gruba duyuru, alıcının beklediği içerik.",
+    "- YASAK: spam, toplu istenmeyen mesaj, dolandırıcılık, kimlik avı, zararlı bağlantı, taciz, nefret, yasa dışı içerik, kişisel verilerin izinsiz toplanması.",
+    "- YASAK: e-posta adreslerini ya da kimlikleri tahmin ederek/tarayarak hedef bulmak.",
+    "- YASAK: yöneticisi olmadığın gruba ya da kulübe mesaj göndermeye çalışmak.",
+    "- YASAK: sınırları aşmaya, anahtarı başkasının alan adında kullanmaya çalışmak.",
+    "- Acil durum, sağlık ya da güvenlik alarmı gibi kritik mesajlar için tek başına GRapİ'ye güvenme.",
+    "- Kurallar ihlal edilirse anahtarlar silinebilir, hesap askıya alınabilir.","",
+    "[AJAN İÇİN KURALLAR]",
+    "1. Kullanıcı açıkça istemedikçe mesaj gönderme; göndermeden önce hedefi ve metni kullanıcıya göster.",
+    "2. Gerçek anahtar ve kimlik yoksa örnek kodda \"grapi-...\" ve \"#k7m2xq\" yer tutucularını kullan, uydurma.",
+    "3. Kodu bir web sayfasında (kayıtlı alan adından) çalışacak şekilde yaz; fetch kullan.",
+    "4. Hedefi kodun başında tek bir değişkende tut (kimlik ya da e-posta), böylece kolay değişir.",
+    "5. rate_limited alırsan en az 60 saniye bekle; döngüyle tekrar deneme.",
+    "6. Hata kodunu kullanıcıya anlaşılır biçimde açıkla (yukarıdaki listeye göre).","",
+    "[ÖRNEK 1: kimlikle kişi/grup/kulüp]",
+    "const HEDEF = \"#k7m2xq\";",
+    "fetch(\""+ep+"\", {",
+    "  method: \"POST\",",
+    "  headers: { \"Content-Type\": \"application/json\" },",
+    "  body: JSON.stringify({ key: \"grapi-...\", to: HEDEF, text: \"Merhaba!\" })",
+    "}).then(r => r.json()).then(console.log);","",
+    "[ÖRNEK 2: e-posta]","  body: JSON.stringify({ key: \"grapi-...\", to: \"kisi@mail.com\", text: \"Merhaba!\" })","",
+    "[ÖRNEK 3: anahtara bağlı kulüp]","  body: JSON.stringify({ key: \"grapi-...\", club: true, text: \"Duyuru\" })","");
+  }else{
+    L.push("# GRapİ: Elegan OneM message API. Guide for AI agents (.endat)",
+    "# This file is meant to be given to an AI agent that will use GRapİ. Format: plain text.",
+    "# Version: 10 December 2026","",
+    "[SUMMARY]","GRapİ sends BOT-badged messages from a web page to OneM. The target can be a person, a group or a club.","",
+    "[ENDPOINT]","POST "+ep,"Content-Type: application/json","",
+    "[KEY]",
+    "- Format: \"grapi-\" + 28 letters/digits. Example: grapi-AbC...",
+    "- The user gets it in OneM > Settings > Guite > GRapİ. Up to 5 keys.",
+    "- A key is bound to a site address (Origin); it only works from that domain and its subdomains.",
+    "- The request must come from a page in a browser. No Origin header gives origin_required, a different domain gives domain_mismatch. Server-side requests (Node, curl) do not work.",
+    "- NEVER invent a key or an ID. Ask the user.","",
+    "[REQUEST FIELDS] (JSON body)",
+    "key   : required. The \"grapi-...\" key",
+    "text  : required. Up to 1000 characters",
+    "to    : the target. \"#k7m2xq\" (person, group or club ID) OR \"kisi@mail.com\" (a registered OneM email)",
+    "club  : if to is missing and this is true, the message goes to the club linked to the key",
+    "(If both to and club are sent, to wins.)","",
+    "[TARGET RESOLUTION ORDER]",
+    "1. to empty: club:true means the club linked to the key, otherwise no_target (400).",
+    "2. to starts with \"#\": it is an ID. It is lowercased and validated (bad_target 400 if wrong); no record gives target_not_found (404).",
+    "3. to contains \"@\": it is an email; not registered gives user_not_found (404).",
+    "4. A plain 20-40 character uid is also accepted (legacy).","",
+    "[IDS (#xxxxxx)]",
+    "- Format: # + 6 lowercase letters/digits. Regex: ^#[a-z0-9]{6}$ (e.g. #k7m2xq).",
+    "- Every person, group and club has a random, PERMANENT ID. It is assigned once and never changes.",
+    "- The user sees and copies IDs in the IDs section of OneM > Settings > Guite > GRapİ.",
+    "- Guessing or scanning IDs is PROHIBITED.","",
+    "[WHO CAN POST WHERE]",
+    "- Person (ID or email): anyone. If the recipient blocked the bot, the reply is ok:true, delivered:false.",
+    "- Club: only if the key owner is the club's owner or an admin. Otherwise club_forbidden (403). The message shows under the club's name.",
+    "- Group: only if the key owner is the group's owner or an admin AND a member. Otherwise group_forbidden (403). The message shows under the bot name set on the key.","",
+    "[SUCCESS RESPONSE] 200",
+    "{ \"ok\": true, \"id\": \"...\", \"target\": \"user|club|group\", \"delivered\": true }  (delivered only for person targets)","",
+    "[ERROR CODES]",
+    "400 bad_json, no_text, no_target : missing or invalid request",
+    "400 bad_target                   : a target starting with # has a bad format",
+    "401 invalid_key                  : key is invalid or deleted",
+    "403 domain_mismatch              : request does not come from the registered address",
+    "403 origin_required              : request is not from a browser (no Origin)",
+    "403 no_club, club_forbidden      : no club linked to the key, or you are not an admin of the club",
+    "403 group_forbidden              : you are not an admin or member of the group",
+    "404 user_not_found               : email is not registered on OneM",
+    "404 target_not_found             : no person, group or club has this ID",
+    "429 rate_limited                 : too many requests or too many unknown targets",
+    "5xx                              : server problem; retry shortly","",
+    "[LIMITS]",
+    "- 30 requests per minute per key",
+    "- 5 messages per minute to the same person; 20 per minute to the same club or group",
+    "- Attempts at targets that are not found (user_not_found, target_not_found): 10 per minute per key; beyond that rate_limited (429)",
+    "- Messages up to 1000 characters","",
+    "[USAGE POLICY SUMMARY]",
+    "- ALLOWED: notifications, order/status messages, announcements to a club or group you administer, content the recipient expects.",
+    "- PROHIBITED: spam, bulk unsolicited messages, fraud, phishing, harmful links, harassment, hate, illegal content, collecting personal data without consent.",
+    "- PROHIBITED: guessing or scanning emails or IDs to find targets.",
+    "- PROHIBITED: trying to post to groups or clubs you do not administer.",
+    "- PROHIBITED: bypassing limits or using a key on someone else's domain.",
+    "- Do not rely on GRapİ alone for critical messages such as emergencies, health or security alarms.",
+    "- Violations can lead to deleted keys or a suspended account.","",
+    "[RULES FOR THE AGENT]",
+    "1. Do not send messages unless the user clearly asks; show the target and text to the user first.",
+    "2. Without a real key or ID, use the placeholders \"grapi-...\" and \"#k7m2xq\" in sample code. Do not invent values.",
+    "3. Write code that runs in a web page (from the registered domain); use fetch.",
+    "4. Keep the target in a single variable at the top of the code (ID or email) so it is easy to change.",
+    "5. On rate_limited wait at least 60 seconds; never retry in a loop.",
+    "6. Explain the error code to the user in plain words (use the list above).","",
+    "[EXAMPLE 1: person/group/club by ID]",
+    "const TARGET = \"#k7m2xq\";",
+    "fetch(\""+ep+"\", {",
+    "  method: \"POST\",",
+    "  headers: { \"Content-Type\": \"application/json\" },",
+    "  body: JSON.stringify({ key: \"grapi-...\", to: TARGET, text: \"Hello!\" })",
+    "}).then(r => r.json()).then(console.log);","",
+    "[EXAMPLE 2: email]","  body: JSON.stringify({ key: \"grapi-...\", to: \"kisi@mail.com\", text: \"Hello!\" })","",
+    "[EXAMPLE 3: the club linked to the key]","  body: JSON.stringify({ key: \"grapi-...\", club: true, text: \"Announcement\" })","");
+  }
+  return L.join("\n");
+}
+function grAgentDl(){
+  const b=new Blob([grAgentText()],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(b);a.download="grapi.endat";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("grapi.endat ✓");
+}
 async function openGuite(){
-  openSheet("guite","Guite",`<div class="lkh">GRapİ</div><p class="grp">${esc(dt("grDesc"))}</p><div id="grBox"></div><div id="grDocs">${grDocsHtml()}</div>`);
-  $("shc").onclick=grClick;
+  const e=grFullEl();grOpen=true;grTab="guide";grDocsO=grDocsHtml();
+  const tb=(k,l)=>`<button class="gb" type="button" data-gt="${k}">${esc(l)}</button>`;
+  e.innerHTML=`<div class="grf-h"><b>GRapİ</b><button class="ib" id="grfx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="grf-b">
+<section class="grf-l"><div class="lkh">GRapİ</div><p class="grp">${esc(dt("grDesc"))}</p><div id="grBox"></div><div class="lkh" style="margin-top:18px">${esc(dt("grIdH"))}</div><p class="grp">${esc(dt("grIdDesc"))}</p><div id="grIdBox"></div></section>
+<div class="grf-r">
+<section class="grf-t"><div class="grtabs">${tb("guide",dt("grGuide"))}${tb("code",dt("grSrc"))}${tb("pol",dt("grPol"))}</div><div class="grtab" id="grTabW"><div class="gdb" id="grTabIn"></div></div></section>
+<section class="grf-a"><div class="lkh">${esc(dt("grAgH"))}</div><p class="grp">${esc(dt("grAgD"))}</p><div class="gka"><button class="pb" id="grAgDl" type="button">${esc(dt("grAgDl"))}</button><button class="gb" id="grAgCp" type="button">${esc(dt("grAgCp"))}</button></div></section>
+</div></div>`;
+  e.hidden=false;
+  grTabRender();grRender();
+  grIdLoad().catch(()=>{});
   try{
     const sn=await getDocs(query(collection(db,"grapi"),where("owner","==",me.uid)));
     grKeys=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ms(b.created)-ms(a.created));
   }catch(err){grKeys=[];toast(t("err"))}
-  if(sheetKind==="guite")grRender();
+  if(grOpen)grRender();
 }
 //GUITE_END
 // ---- GRapİ: uygulama içi kullanım kılavuzu, kaynak kod bilgisi ve kullanım politikası
@@ -2249,107 +2527,116 @@ function grDocsHtml(){
   const pre=c=>`<pre class="gcode">${esc(c)}</pre>`;
   const codeP=`fetch("${grEnd()}", {\n  method: "POST",\n  headers: { "Content-Type": "application/json" },\n  body: JSON.stringify({ key: "grapi-...", to: "kisi@mail.com", text: "Merhaba!" })\n});`;
   const codeC=`fetch("${grEnd()}", {\n  method: "POST",\n  headers: { "Content-Type": "application/json" },\n  body: JSON.stringify({ key: "grapi-...", club: true, text: "Duyuru" })\n});`;
+  const codeI=`fetch("${grEnd()}", {\n  method: "POST",\n  headers: { "Content-Type": "application/json" },\n  body: JSON.stringify({ key: "grapi-...", to: "#k7m2xq", text: "Duyuru" })\n});`;
   const guide=tr?`
 <h4>GRapİ nedir?</h4>
-<p>Sitenden ya da kodundan OneM'e mesaj göndermeni sağlayan API'dir. Mesajlar alıcıya <b>BOT</b> rozetiyle gelir. İki yere mesaj gönderebilirsin: OneM'e kayıtlı bir kişiye (e-posta ile) ya da anahtarına bağladığın kulübe. Kulüp mesajları kulübün adıyla görünür.</p>
+<p>Sitenden ya da kodundan OneM'e mesaj göndermeni sağlayan API'dir. Mesajlar alıcıya <b>BOT</b> rozetiyle gelir. Hedefi kodda serbestçe değiştirebilirsin: kimliği (<code>#xxxxxx</code>) bilinen bir kişi, grup ya da kulüp; e-postası bilinen bir kişi; ya da anahtarına bağladığın kulüp. Kulüp mesajları kulübün adıyla, grup mesajları bot adınla görünür.</p>
 <h4>1. Anahtar al</h4>
 <ul><li>Yukarıdaki forma bir <b>bot adı</b> yaz. Alıcı mesajı bu adla görür.</li><li><b>Site adresini</b> yaz (örn. <code>ornek.com</code>). Anahtar yalnızca bu adresten ve alt alan adlarından çalışır.</li><li>Kulübe mesaj atacaksan yöneticisi olduğun bir kulüp seç.</li><li><b>Anahtar al</b>'a dokun. Anahtar <code>grapi-</code> ile başlar. En fazla 5 anahtar alabilirsin.</li></ul>
 <h4>2. Mesaj gönder</h4>
 <p>İstek, kayıtlı site adresinden açılan bir sayfadan <code>POST</code> ile şu adrese gider:</p>
 <p><code>${ep}</code></p>
-<p>Kişiye mesaj:</p>${pre(codeP)}<p>Kulübe mesaj:</p>${pre(codeC)}
+<p>Kişiye mesaj (e-posta ile):</p>${pre(codeP)}<p>Anahtara bağlı kulübe mesaj:</p>${pre(codeC)}
+<h4>Kimlikler (#xxxxxx)</h4>
+<p>Her kişi, grup ve kulübün rastgele ve sabit bir kimliği vardır: <code>#</code> ve 6 küçük harf ya da rakam (örn. <code>#k7m2xq</code>). Kimlik bir kez atanır, hiç değişmez. Kendi kimliklerini yukarıdaki <b>Kimlikler</b> bölümünde görür ve kopyalarsın. <code>to</code> alanına kimlik yazarak hedefi değiştirirsin:</p>${pre(codeI)}
+<ul><li>Kimlik bir <b>kişiyse</b> mesaj o kişiye gider (alıcı botu engelleyebilir).</li><li>Kimlik bir <b>kulüpse</b> ve kulübün sahibi ya da yöneticisiysen mesaj kulübe, kulübün adıyla gider.</li><li>Kimlik bir <b>grupsa</b>, grubun sahibi ya da yöneticisiysen ve grubun üyesiysen mesaj gruba, bot adınla gider.</li></ul>
 <h4>İstek alanları</h4>
-<ul><li><code>key</code> (zorunlu): anahtarın.</li><li><code>text</code> (zorunlu): en fazla 1000 karakter.</li><li><code>to</code>: alıcının OneM'e kayıtlı e-postası. Kişiye mesajda zorunlu.</li><li><code>club</code>: <code>true</code> yazarsan mesaj anahtarına bağlı kulübe gider.</li></ul>
+<ul><li><code>key</code> (zorunlu): anahtarın.</li><li><code>text</code> (zorunlu): en fazla 1000 karakter.</li><li><code>to</code>: hedef. <code>"#k7m2xq"</code> (kişi, grup ya da kulüp kimliği) veya <code>"kisi@mail.com"</code> (OneM'e kayıtlı e-posta).</li><li><code>club</code>: <code>to</code> yazmazsan ve <code>true</code> yazarsan mesaj anahtarına bağlı kulübe gider.</li></ul>
 <h4>Yanıtlar</h4>
-<ul><li><code>200</code> <code>ok: true</code>: gönderildi. Kişiye mesajda <code>delivered: false</code> görürsen alıcı botu engellemiştir.</li><li><code>400</code> <code>bad_json</code>, <code>no_text</code>, <code>no_target</code>: eksik ya da hatalı istek.</li><li><code>401</code> <code>invalid_key</code>: anahtar geçersiz ya da silinmiş.</li><li><code>403</code> <code>domain_mismatch</code>: istek kayıtlı site adresinden gelmiyor. <code>origin_required</code>: istek tarayıcıdan gelmiyor. <code>no_club</code>, <code>club_forbidden</code>: kulüp bağlı değil ya da yönetici değilsin.</li><li><code>404</code> <code>user_not_found</code>: bu e-posta OneM'e kayıtlı değil.</li><li><code>429</code> <code>rate_limited</code>: çok sık gönderdin, bir dakika bekle.</li><li><code>502</code>: sunucu tarafında geçici hata.</li></ul>
+<ul><li><code>200</code> <code>ok: true</code>: gönderildi. Kişiye mesajda <code>delivered: false</code> görürsen alıcı botu engellemiştir.</li><li><code>400</code> <code>bad_json</code>, <code>no_text</code>, <code>no_target</code>: eksik ya da hatalı istek. <code>bad_target</code>: <code>#</code> ile başlayan hedefin biçimi hatalı (<code>#</code> + 6 küçük harf/rakam olmalı).</li><li><code>401</code> <code>invalid_key</code>: anahtar geçersiz ya da silinmiş.</li><li><code>403</code> <code>domain_mismatch</code>: istek kayıtlı site adresinden gelmiyor. <code>origin_required</code>: istek tarayıcıdan gelmiyor. <code>no_club</code>, <code>club_forbidden</code>: kulüp bağlı değil ya da kulübün yöneticisi değilsin. <code>group_forbidden</code>: grubun yöneticisi ya da üyesi değilsin.</li><li><code>404</code> <code>user_not_found</code>: bu e-posta OneM'e kayıtlı değil. <code>target_not_found</code>: bu kimlikte kimse ya da hiçbir yer yok.</li><li><code>429</code> <code>rate_limited</code>: çok sık gönderdin ya da çok fazla bulunamayan hedef denedin, bir dakika bekle.</li><li><code>502</code>: sunucu tarafında geçici hata.</li></ul>
 <h4>Sınırlar</h4>
-<ul><li>Anahtar başına dakikada 30 istek.</li><li>Aynı kişiye dakikada 5 mesaj, kulübe dakikada 20 mesaj.</li><li>Mesaj en fazla 1000 karakter.</li></ul>
+<ul><li>Anahtar başına dakikada 30 istek.</li><li>Aynı kişiye dakikada 5 mesaj, aynı kulübe ya da gruba dakikada 20 mesaj.</li><li>Bulunamayan hedef denemeleri (<code>user_not_found</code>, <code>target_not_found</code>) anahtar başına dakikada 10 ile sınırlıdır; aşılırsa <code>rate_limited</code> döner.</li><li>Mesaj en fazla 1000 karakter.</li></ul>
 <h4>Alıcı ne görür?</h4>
-<p>Kişi, bot adının yanında <b>BOT</b> rozeti olan ayrı bir sohbet görür; bota yanıt yazamaz ama botu engelleyebilir. Kulüp üyeleri mesajı kulübün adıyla ve BOT rozetiyle görür.</p>
+<p>Kişi, bot adının yanında <b>BOT</b> rozeti olan ayrı bir sohbet görür; bota yanıt yazamaz ama botu engelleyebilir. Kulüp üyeleri mesajı kulübün adıyla, grup üyeleri bot adınla ve BOT rozetiyle görür.</p>
 <h4>Sorun giderme</h4>
-<ul><li><code>domain_mismatch</code>: sayfayı anahtarda yazan adresten açtığından emin ol.</li><li><code>invalid_key</code>: anahtarı baştan sona, <code>grapi-</code> dahil kopyaladığını kontrol et.</li><li><code>user_not_found</code>: alıcı OneM'e bu e-postayla giriş yapmış olmalı.</li></ul>
+<ul><li><code>domain_mismatch</code>: sayfayı anahtarda yazan adresten açtığından emin ol.</li><li><code>invalid_key</code>: anahtarı baştan sona, <code>grapi-</code> dahil kopyaladığını kontrol et.</li><li><code>user_not_found</code>: alıcı OneM'e bu e-postayla giriş yapmış olmalı.</li><li><code>target_not_found</code>: kimliği Kimlikler bölümünden kopyaladığını kontrol et.</li><li><code>group_forbidden</code> / <code>club_forbidden</code>: yalnızca yöneticisi olduğun yere (grup için ayrıca üyesi olduğun yere) gönderebilirsin.</li></ul>
 <p>Çalışan basit bir örnek sayfa için depodaki <code>grapi-ornek.html</code> dosyasına bak.</p>`:`
 <h4>What is GRapİ?</h4>
-<p>GRapİ is an API that lets your site or code send messages to OneM. Messages reach the recipient with a <b>BOT</b> badge. You can message a registered OneM user (by email) or the club linked to your key. Club messages appear under the club's name.</p>
+<p>GRapİ is an API that lets your site or code send messages to OneM. Messages reach the recipient with a <b>BOT</b> badge. You can change the target freely in code: a person, group or club by its ID (<code>#xxxxxx</code>); a person by their email; or the club linked to your key. Club messages appear under the club's name, group messages under your bot name.</p>
 <h4>1. Get a key</h4>
 <ul><li>Enter a <b>bot name</b> in the form above. Recipients see messages under this name.</li><li>Enter your <b>site address</b> (e.g. <code>example.com</code>). The key only works from this address and its subdomains.</li><li>To post to a club, pick a club you administer.</li><li>Tap <b>Get key</b>. Keys start with <code>grapi-</code>. You can have up to 5 keys.</li></ul>
 <h4>2. Send a message</h4>
 <p>Send a <code>POST</code> request from a page opened on your registered site address to:</p>
 <p><code>${ep}</code></p>
-<p>To a person:</p>${pre(codeP)}<p>To a club:</p>${pre(codeC)}
+<p>To a person (by email):</p>${pre(codeP)}<p>To the club linked to your key:</p>${pre(codeC)}
+<h4>IDs (#xxxxxx)</h4>
+<p>Every person, group and club has a random, permanent ID: <code>#</code> plus 6 lowercase letters or digits (e.g. <code>#k7m2xq</code>). An ID is assigned once and never changes. You can see and copy your own IDs in the <b>IDs</b> section above. Put an ID in the <code>to</code> field to change the target:</p>${pre(codeI)}
+<ul><li>If the ID belongs to a <b>person</b>, the message goes to them (they can block the bot).</li><li>If it belongs to a <b>club</b> and you are its owner or admin, the message goes to the club under the club's name.</li><li>If it belongs to a <b>group</b> and you are its owner or admin and a member, the message goes to the group under your bot name.</li></ul>
 <h4>Request fields</h4>
-<ul><li><code>key</code> (required): your key.</li><li><code>text</code> (required): up to 1000 characters.</li><li><code>to</code>: the recipient's registered OneM email. Required for direct messages.</li><li><code>club</code>: set to <code>true</code> to post to the club linked to your key.</li></ul>
+<ul><li><code>key</code> (required): your key.</li><li><code>text</code> (required): up to 1000 characters.</li><li><code>to</code>: the target. <code>"#k7m2xq"</code> (person, group or club ID) or <code>"kisi@mail.com"</code> (a registered OneM email).</li><li><code>club</code>: if you leave <code>to</code> out and set this to <code>true</code>, the message goes to the club linked to your key.</li></ul>
 <h4>Responses</h4>
-<ul><li><code>200</code> <code>ok: true</code>: sent. If a direct message returns <code>delivered: false</code>, the recipient has blocked the bot.</li><li><code>400</code> <code>bad_json</code>, <code>no_text</code>, <code>no_target</code>: missing or invalid request.</li><li><code>401</code> <code>invalid_key</code>: key is invalid or deleted.</li><li><code>403</code> <code>domain_mismatch</code>: request does not come from the registered address. <code>origin_required</code>: request is not from a browser. <code>no_club</code>, <code>club_forbidden</code>: no club linked or you are not an admin.</li><li><code>404</code> <code>user_not_found</code>: this email is not registered on OneM.</li><li><code>429</code> <code>rate_limited</code>: too many requests, wait a minute.</li><li><code>502</code>: temporary server-side error.</li></ul>
+<ul><li><code>200</code> <code>ok: true</code>: sent. If a direct message returns <code>delivered: false</code>, the recipient has blocked the bot.</li><li><code>400</code> <code>bad_json</code>, <code>no_text</code>, <code>no_target</code>: missing or invalid request. <code>bad_target</code>: a target starting with <code>#</code> has a bad format (must be <code>#</code> + 6 lowercase letters/digits).</li><li><code>401</code> <code>invalid_key</code>: key is invalid or deleted.</li><li><code>403</code> <code>domain_mismatch</code>: request does not come from the registered address. <code>origin_required</code>: request is not from a browser. <code>no_club</code>, <code>club_forbidden</code>: no club linked or you are not an admin of the club. <code>group_forbidden</code>: you are not an admin or member of the group.</li><li><code>404</code> <code>user_not_found</code>: this email is not registered on OneM. <code>target_not_found</code>: no person, group or club has this ID.</li><li><code>429</code> <code>rate_limited</code>: too many requests or too many unknown targets, wait a minute.</li><li><code>502</code>: temporary server-side error.</li></ul>
 <h4>Limits</h4>
-<ul><li>30 requests per minute per key.</li><li>5 messages per minute to the same person, 20 per minute to a club.</li><li>Messages are limited to 1000 characters.</li></ul>
+<ul><li>30 requests per minute per key.</li><li>5 messages per minute to the same person, 20 per minute to the same club or group.</li><li>Attempts at targets that are not found (<code>user_not_found</code>, <code>target_not_found</code>) are limited to 10 per minute per key; beyond that you get <code>rate_limited</code>.</li><li>Messages are limited to 1000 characters.</li></ul>
 <h4>What does the recipient see?</h4>
-<p>A person sees a separate chat with the bot name and a <b>BOT</b> badge; they cannot reply but can block the bot. Club members see the message under the club's name with a BOT badge.</p>
+<p>A person sees a separate chat with the bot name and a <b>BOT</b> badge; they cannot reply but can block the bot. Club members see the message under the club's name, group members under your bot name, both with a BOT badge.</p>
 <h4>Troubleshooting</h4>
-<ul><li><code>domain_mismatch</code>: make sure the page is opened from the address saved with the key.</li><li><code>invalid_key</code>: check that you copied the whole key, including <code>grapi-</code>.</li><li><code>user_not_found</code>: the recipient must have signed in to OneM with that email.</li></ul>
+<ul><li><code>domain_mismatch</code>: make sure the page is opened from the address saved with the key.</li><li><code>invalid_key</code>: check that you copied the whole key, including <code>grapi-</code>.</li><li><code>user_not_found</code>: the recipient must have signed in to OneM with that email.</li><li><code>target_not_found</code>: check that you copied the ID from the IDs section.</li><li><code>group_forbidden</code> / <code>club_forbidden</code>: you can only post to places you administer (and, for groups, are a member of).</li></ul>
 <p>For a working minimal example page, see <code>grapi-ornek.html</code> in the repository.</p>`;
   const src=tr?`
 <p>GRapİ'nin kodu açıktır ve bu projenin içinde bulunur:</p>
-<ul><li><code>workers.js</code>: sunucu tarafı (anahtar ve site adresi doğrulaması, mesaj yazma).</li><li><code>grapi.js</code>: sayfana ekleyebileceğin küçük istemci kütüphanesi.</li><li><code>onem.html</code>: bu Guite ekranı ve BOT rozetli mesaj görünümü.</li><li><code>grapi-ornek.html</code>: butonla Elegan News kulübüne deneme mesajı gönderen örnek sayfa.</li></ul>
+<ul><li><code>workers.js</code>: sunucu tarafı (anahtar, site adresi ve hedef doğrulaması, mesaj yazma).</li><li><code>grapi.js</code>: sayfana ekleyebileceğin küçük istemci kütüphanesi.</li><li><code>onem.html</code>: bu Guite ekranı, Kimlikler bölümü ve BOT rozetli mesaj görünümü.</li><li><code>grapi-ornek.html</code>: hedefi (kimlik, e-posta ya da kulüp) değiştirilebilen, butonla deneme mesajı gönderen örnek sayfa.</li><li><code>firestore.rules</code>: <code>ids</code> kimlik kayıtları ve <code>grapi</code> anahtarı kuralları.</li></ul>
 <p>Hepsini Kaynak Kod sayfasında bulabilirsin:</p><p><a href="${GR_REPO}" target="_blank" rel="noopener">${GR_REPO}</a></p>
 <p>Anahtarlar (<code>grapi-...</code>) herkese açık olabilir, çünkü yalnızca kayıtlı site adresinden çalışır. Servis hesabı anahtarı ise gizlidir ve kodda yer almaz.</p>`:`
 <p>GRapİ's code is open and lives inside this project:</p>
-<ul><li><code>workers.js</code>: server side (key and site address checks, writing messages).</li><li><code>grapi.js</code>: a tiny client library you can add to your page.</li><li><code>onem.html</code>: this Guite screen and the BOT-badged message view.</li><li><code>grapi-ornek.html</code>: an example page that posts a test message to the Elegan News club with a button.</li></ul>
+<ul><li><code>workers.js</code>: server side (key, site address and target checks, writing messages).</li><li><code>grapi.js</code>: a tiny client library you can add to your page.</li><li><code>onem.html</code>: this Guite screen, the IDs section and the BOT-badged message view.</li><li><code>grapi-ornek.html</code>: an example page with an editable target (ID, email or club) that posts a test message with a button.</li><li><code>firestore.rules</code>: rules for the <code>ids</code> records and the <code>grapi</code> keys.</li></ul>
 <p>You can find all of it on the Source Code page:</p><p><a href="${GR_REPO}" target="_blank" rel="noopener">${GR_REPO}</a></p>
 <p>Keys (<code>grapi-...</code>) can be public because they only work from the registered site address. The service account key is secret and is never part of the code.</p>`;
   const policy=tr?`
-<p><i>GRapİ API Kullanım Politikası. Son güncelleme: 7 Aralık 2026.</i></p>
+<p><i>GRapİ API Kullanım Politikası. Son güncelleme: 10 Aralık 2026.</i></p>
 <h4>1. Amaç ve kapsam</h4>
 <p>Bu politika, GRapİ'yi kullanarak Elegan OneM'e mesaj gönderen herkes için geçerlidir. GRapİ'yi kullanmaya başlamak, bu politikayı kabul etmek anlamına gelir.</p>
 <h4>2. Anahtarlar ve sorumluluk</h4>
 <ul><li>Anahtarı alan hesap, o anahtarla gönderilen her mesajdan sorumludur.</li><li>Anahtar yalnızca kayıtlı site adresi için verilir. Başkasının sitesi için anahtar alamazsın.</li><li>Anahtarı satamaz, kiralayamaz ya da başkalarının kullanımına açık bir hizmet olarak sunamazsın.</li><li>Anahtar kötüye kullanıldıysa ya da sızdıysa hemen sil ve yenisini al.</li><li>Hesap başına en fazla 5 anahtar alınabilir. Sınırı aşmak için yeni hesap açmak yasaktır.</li></ul>
 <h4>3. İzin verilen kullanım</h4>
-<ul><li>Kendi siten ya da uygulaman için bildirimler (sipariş, durum, hatırlatma, uyarı).</li><li>Yöneticisi olduğun kulübe duyuru.</li><li>Alıcının beklediği, işe yarar ve ilgili mesajlar.</li></ul>
+<ul><li>Kendi siten ya da uygulaman için bildirimler (sipariş, durum, hatırlatma, uyarı).</li><li>Yöneticisi olduğun kulübe ya da gruba duyuru.</li><li>Alıcının beklediği, işe yarar ve ilgili mesajlar.</li></ul>
 <h4>4. Yasaklı kullanım</h4>
-<ul><li>İstenmeyen toplu mesaj (spam), reklam yağmuru, zincir mesaj.</li><li>Dolandırıcılık, oltalama (phishing), yanıltıcı ya da sahte mesajlar; şifre, kart numarası ya da doğrulama kodu istemek.</li><li>Kötü amaçlı yazılım ya da zararlı bağlantı göndermek.</li><li>Taciz, tehdit, nefret söylemi, şiddet ya da yasa dışı içerik.</li><li>Cinsel içerik; çocuklara zarar verebilecek her türlü içerik.</li><li>Kendini bir kişi, kurum ya da Elegan'ın resmî hesabı gibi göstermek.</li><li>Başka hizmetleri, kulüpleri ya da kullanıcıları taklit etmek.</li><li>Alıcıların e-posta adreslerini toplamak ya da hangi e-postanın kayıtlı olduğunu tarayarak bulmaya çalışmak.</li></ul>
+<ul><li>İstenmeyen toplu mesaj (spam), reklam yağmuru, zincir mesaj.</li><li>Dolandırıcılık, oltalama (phishing), yanıltıcı ya da sahte mesajlar; şifre, kart numarası ya da doğrulama kodu istemek.</li><li>Kötü amaçlı yazılım ya da zararlı bağlantı göndermek.</li><li>Taciz, tehdit, nefret söylemi, şiddet ya da yasa dışı içerik.</li><li>Cinsel içerik; çocuklara zarar verebilecek her türlü içerik.</li><li>Kendini bir kişi, kurum ya da Elegan'ın resmî hesabı gibi göstermek.</li><li>Başka hizmetleri, kulüpleri ya da kullanıcıları taklit etmek.</li><li>Alıcıların e-posta adreslerini toplamak ya da hangi e-postanın kayıtlı olduğunu tarayarak bulmaya çalışmak.</li><li>Kimlikleri (#xxxxxx) tahmin ederek ya da tarayarak hedef bulmaya çalışmak.</li><li>Gruba ya da kulübe, yöneticisi olmadığın yerlere mesaj göndermeye çalışmak.</li></ul>
 <h4>5. Alıcı hakları</h4>
 <ul><li>Her GRapİ mesajı <b>BOT</b> rozetiyle görünür. Bu rozeti gizlemeye ya da kaldırmaya çalışamazsın.</li><li>Alıcı botu istediği zaman engelleyebilir. Engellenen bota mesaj iletilmez. Engeli yeni anahtar ya da yeni bot adıyla aşmaya çalışmak ihlaldir.</li></ul>
 <h4>6. Gönderim sınırları</h4>
-<ul><li>Anahtar başına dakikada 30 istek; aynı kişiye dakikada 5, kulübe dakikada 20 mesaj; mesaj başına en fazla 1000 karakter.</li><li>Sınırlar sistemi korumak için değişebilir. Sınırları aşmak ya da dolanmak yasaktır.</li></ul>
-<h4>7. Kulüp mesajları</h4>
-<ul><li>Yalnızca yöneticisi olduğun kulübe mesaj gönderebilirsin. Yöneticilikten çıkarsan gönderim durur.</li><li>Kulüp üyelerini rahatsız etmemeye ve kulübün amacına uygun içerik göndermeye özen göster.</li></ul>
+<ul><li>Anahtar başına dakikada 30 istek; aynı kişiye dakikada 5, aynı kulübe ya da gruba dakikada 20 mesaj; mesaj başına en fazla 1000 karakter.</li><li>Bulunamayan hedef denemeleri anahtar başına dakikada 10 ile sınırlıdır.</li><li>Sınırlar sistemi korumak için değişebilir. Sınırları aşmak ya da dolanmak yasaktır.</li></ul>
+<h4>7. Kulüp ve grup mesajları</h4>
+<ul><li>Yalnızca yöneticisi olduğun kulübe ve grubuna (grup için ayrıca üyesi olmalısın) mesaj gönderebilirsin. Yöneticilikten ya da üyelikten çıkarsan gönderim durur.</li><li>Kulüp ve grup üyelerini rahatsız etmemeye ve amaca uygun içerik göndermeye özen göster.</li></ul>
 <h4>8. Gizlilik ve veri</h4>
-<ul><li>Gönderdiğin mesajlar OneM'in veritabanında saklanır. Kişi mesajını alıcı, kulüp mesajını kulüp üyeleri görür.</li><li>Alıcı e-postası yalnızca mesajı doğru kişiye ulaştırmak için kullanılır.</li><li>Alıcının izni olmadan kişisel veri toplama. Mesajlarda şifre, kart numarası, kimlik numarası gibi hassas bilgi gönderme.</li></ul>
+<ul><li>Gönderdiğin mesajlar OneM'in veritabanında saklanır. Kişi mesajını alıcı, kulüp mesajını kulüp üyeleri, grup mesajını grup üyeleri görür.</li><li>Alıcının e-postası ya da kimliği yalnızca mesajı doğru yere ulaştırmak için kullanılır.</li><li>Alıcının izni olmadan kişisel veri toplama. Mesajlarda şifre, kart numarası, kimlik numarası gibi hassas bilgi gönderme.</li></ul>
 <h4>9. Güvenlik</h4>
-<ul><li>Site adresi kontrolü tarayıcının gönderdiği bilgiye dayanır. Bu kontrolü atlatmaya, anahtarları tahmin etmeye ya da sistemde açık aramaya çalışmak yasaktır.</li><li>Bir güvenlik açığı bulursan istismar etme; Kaynak Kod sayfasındaki depo üzerinden bildir.</li></ul>
+<ul><li>Site adresi kontrolü tarayıcının gönderdiği bilgiye dayanır. Bu kontrolü atlatmaya, anahtarları ya da kimlikleri tahmin etmeye ya da sistemde açık aramaya çalışmak yasaktır.</li><li>Bir güvenlik açığı bulursan istismar etme; Kaynak Kod sayfasındaki depo üzerinden bildir.</li></ul>
 <h4>10. Hizmet garantisi</h4>
 <ul><li>GRapİ "olduğu gibi" sunulur. Kesinti, gecikme ya da mesaj kaybı olabilir.</li><li>Acil durum, sağlık, güvenlik alarmı gibi kritik mesajlar için tek başına kullanma.</li></ul>
 <h4>11. Yaptırımlar</h4>
 <p>Politikayı ihlal edersen, önceden haber vermeden anahtarların silinebilir, gönderimin kısıtlanabilir ya da hesabın askıya alınabilir. Yasa dışı durumlar yetkili makamlara bildirilebilir.</p>
 <h4>12. Değişiklikler ve iletişim</h4>
 <p>Politika zaman zaman güncellenebilir; güncel sürüm bu ekranda ve depodaki README'de yer alır. Sorular ve bildirimler için Kaynak Kod sayfasındaki depoyu kullan.</p>`:`
-<p><i>GRapİ API Usage Policy. Last updated: 7 December 2026.</i></p>
+<p><i>GRapİ API Usage Policy. Last updated: 10 December 2026.</i></p>
 <h4>1. Purpose and scope</h4>
 <p>This policy applies to everyone who sends messages to Elegan OneM through GRapİ. Using GRapİ means you accept this policy.</p>
 <h4>2. Keys and responsibility</h4>
 <ul><li>The account that created a key is responsible for every message sent with it.</li><li>A key is issued only for the registered site address. You cannot create a key for someone else's site.</li><li>You may not sell or rent a key, or offer it as a service for others.</li><li>If a key is abused or leaked, delete it right away and create a new one.</li><li>Each account can have up to 5 keys. Opening new accounts to get around the limit is prohibited.</li></ul>
 <h4>3. Permitted use</h4>
-<ul><li>Notifications for your own site or app (orders, status, reminders, alerts).</li><li>Announcements to a club you administer.</li><li>Useful, relevant messages the recipient would expect.</li></ul>
+<ul><li>Notifications for your own site or app (orders, status, reminders, alerts).</li><li>Announcements to a club or group you administer.</li><li>Useful, relevant messages the recipient would expect.</li></ul>
 <h4>4. Prohibited use</h4>
-<ul><li>Unsolicited bulk messages (spam), ad floods, chain messages.</li><li>Fraud, phishing, deceptive or fake messages; asking for passwords, card numbers or verification codes.</li><li>Sending malware or harmful links.</li><li>Harassment, threats, hate speech, violence or illegal content.</li><li>Sexual content; any content that could harm children.</li><li>Pretending to be a person, an organization or an official Elegan account.</li><li>Impersonating other services, clubs or users.</li><li>Collecting recipients' email addresses or probing which emails are registered.</li></ul>
+<ul><li>Unsolicited bulk messages (spam), ad floods, chain messages.</li><li>Fraud, phishing, deceptive or fake messages; asking for passwords, card numbers or verification codes.</li><li>Sending malware or harmful links.</li><li>Harassment, threats, hate speech, violence or illegal content.</li><li>Sexual content; any content that could harm children.</li><li>Pretending to be a person, an organization or an official Elegan account.</li><li>Impersonating other services, clubs or users.</li><li>Collecting recipients' email addresses or probing which emails are registered.</li><li>Guessing or scanning IDs (#xxxxxx) to find targets.</li><li>Trying to post to groups or clubs you do not administer.</li></ul>
 <h4>5. Recipient rights</h4>
 <ul><li>Every GRapİ message shows a <b>BOT</b> badge. You may not try to hide or remove it.</li><li>Recipients can block the bot at any time. Messages to a blocked bot are not delivered. Evading a block with a new key or bot name is a violation.</li></ul>
 <h4>6. Sending limits</h4>
-<ul><li>30 requests per minute per key; 5 messages per minute to the same person and 20 to a club; up to 1000 characters per message.</li><li>Limits may change to protect the system. Exceeding or circumventing them is prohibited.</li></ul>
-<h4>7. Club messages</h4>
-<ul><li>You can only post to clubs you administer. Sending stops if you stop being an admin.</li><li>Respect club members and post content that fits the club's purpose.</li></ul>
+<ul><li>30 requests per minute per key; 5 messages per minute to the same person and 20 to the same club or group; up to 1000 characters per message.</li><li>Attempts at targets that are not found are limited to 10 per minute per key.</li><li>Limits may change to protect the system. Exceeding or circumventing them is prohibited.</li></ul>
+<h4>7. Club and group messages</h4>
+<ul><li>You can only post to clubs and groups you administer (for groups you must also be a member). Sending stops if you stop being an admin or member.</li><li>Respect club and group members and post content that fits their purpose.</li></ul>
 <h4>8. Privacy and data</h4>
-<ul><li>Messages you send are stored in OneM's database. A direct message is visible to its recipient; a club message to the club's members.</li><li>A recipient's email is used only to deliver the message to the right person.</li><li>Do not collect personal data without consent. Do not send sensitive data such as passwords, card numbers or ID numbers.</li></ul>
+<ul><li>Messages you send are stored in OneM's database. A direct message is visible to its recipient; a club message to the club's members; a group message to the group's members.</li><li>A recipient's email or ID is used only to deliver the message to the right place.</li><li>Do not collect personal data without consent. Do not send sensitive data such as passwords, card numbers or ID numbers.</li></ul>
 <h4>9. Security</h4>
-<ul><li>The site address check relies on information sent by the browser. Bypassing it, guessing keys or probing the system for weaknesses is prohibited.</li><li>If you find a vulnerability, do not exploit it; report it through the repository linked on the Source Code page.</li></ul>
+<ul><li>The site address check relies on information sent by the browser. Bypassing it, guessing keys or IDs or probing the system for weaknesses is prohibited.</li><li>If you find a vulnerability, do not exploit it; report it through the repository linked on the Source Code page.</li></ul>
 <h4>10. No guarantee of service</h4>
 <ul><li>GRapİ is provided "as is". Outages, delays or lost messages can happen.</li><li>Do not rely on it alone for critical messages such as emergencies, health or security alarms.</li></ul>
 <h4>11. Enforcement</h4>
 <p>If you violate this policy, your keys may be deleted, your sending restricted or your account suspended without prior notice. Illegal activity may be reported to the authorities.</p>
 <h4>12. Changes and contact</h4>
 <p>This policy may be updated from time to time; the current version is on this screen and in the repository README. Use the repository for questions and reports.</p>`;
-  const sec=(t,b)=>`<details class="gdoc"><summary>${esc(t)}</summary><div class="gdb">${b}</div></details>`;
-  return sec(dt("grGuide"),guide)+sec(dt("grSrc"),src)+sec(dt("grPol"),policy);
+  grSnip={P:codeP,C:codeC,I:codeI};
+  const snip=(k,l,c)=>`<h4>${esc(l)}</h4>${pre(c)}<div class="gka"><button class="gb" type="button" data-gsn="${k}">${esc(dt("grCopy"))}</button></div>`;
+  const code=`<h4>${esc(dt("grEp"))}</h4><p><code>${ep}</code></p>`+snip("P",dt("grSnP"),codeP)+snip("C",dt("grSnC"),codeC)+snip("I",dt("grSnI"),codeI)+src;
+  return {guide,code,pol:policy};
 }
 //GRDOCS_END
 $("mGuite").onclick=()=>{$("menu").hidden=true;openGuite()};
@@ -3989,6 +4276,7 @@ function init(){
   if(inited)return;inited=true;
   if(me.email)setDoc(doc(db,"emails",me.email.toLowerCase()),{uid:me.uid,name:myName()},{merge:true}).catch(()=>{});
   ping(true);
+  pidMine().catch(()=>{});
   if(store.get("introSeen")!=="1")setTimeout(openIntro,350);
   getDoc(doc(db,"users",me.uid)).then(sn=>{
     const x=sn.exists()?sn.data().style:null,loc=document.documentElement.dataset.style||"classic";

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GRapİ örnek: Elegan News'e deneme mesajı</title>
+<title>GRapİ örnek: deneme mesajı</title>
 <style>
   :root{color-scheme:light dark;--bg:#f5f6fa;--card:#fff;--fg:#10131a;--mut:#667085;--bd:#e3e6ee;--ac:#5b3fd6;--ok:#12906a;--err:#d6303f}
   @media (prefers-color-scheme:dark){:root{--bg:#0b0d14;--card:#141824;--fg:#f1f3fa;--mut:#99a1b7;--bd:#272d40;--ac:#8f78ff;--ok:#4cd7a0;--err:#ff7b86}}
@@ -28,14 +28,17 @@
 <body>
 <main>
   <h1>GRapİ örnek sayfa</h1>
-  <p>Butona basınca GRapİ API'si, Elegan News kulübüne <b>"GRapİ Bot mesaj deneme"</b> mesajını BOT olarak gönderir.</p>
+  <p>Butona basınca GRapİ API'si, aşağıdaki <b>Hedef</b>'e <b>"GRapİ Bot mesaj deneme"</b> mesajını BOT olarak gönderir.</p>
 
   <div class="uyari" id="uyari" hidden></div>
 
   <label for="anahtar">GRapİ anahtarı (Ayarlar &gt; Guite &gt; GRapİ)</label>
   <input id="anahtar" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
 
-  <button id="gonder" type="button">Elegan News'e deneme mesajı gönder</button>
+  <label for="hedef">Hedef: <code>club</code>, <code>#kimlik</code> ya da e-posta</label>
+  <input id="hedef" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="club | #k7m2xq | kisi@mail.com">
+
+  <button id="gonder" type="button">Deneme mesajı gönder</button>
   <div id="durum" role="status" aria-live="polite"></div>
 
   <small>
@@ -47,6 +50,8 @@
 
 <script>
   // ---- Ayarlar -------------------------------------------------------------
+  // HEDEF: "club" (anahtara bağlı kulüp) | "#kimlik" (kişi, grup ya da kulüp) | "e-posta" (kişi)
+  var HEDEF    = "club";
   var ENDPOINT = "https://sirius.kayapinardurmusalishorts.workers.dev/grapi/send";
   var KEY      = "grapi-oSFfuc0THHBcFEqy6V4SDoFA8Gjq";   // Ayarlar > Guite > GRapİ'den kopyaladığın anahtar
   var ALAN     = "den-elegan.netlify.app";                // anahtarı kaydederken yazdığın site adresi
@@ -56,15 +61,22 @@
   var HATALAR = {
     domain_mismatch: "Bu sayfa anahtarın kayıtlı adresinden (" + ALAN + ") açılmadı.",
     invalid_key: "Anahtar geçersiz. Anahtarı baştan sona, grapi- dahil kopyaladığından emin ol.",
-    no_club: "Bu anahtara bir kulüp bağlı değil. Anahtarı Elegan News kulübüyle al.",
+    no_club: "Bu anahtara bir kulüp bağlı değil. Anahtarı kulüple birlikte al ya da Hedef'e #kimlik yaz.",
     club_forbidden: "Bu kulübün yöneticisi değilsin.",
-    rate_limited: "Çok sık gönderdin. Bir dakika bekleyip tekrar dene.",
+    group_forbidden: "Bu grubun yöneticisi ya da üyesi değilsin. Yalnızca yöneticisi olduğun gruba gönderebilirsin.",
+    bad_target: "Hedef biçimi hatalı. Kimlik # ile başlar ve 6 küçük harf/rakamdır (örn. #k7m2xq).",
+    target_not_found: "Bu kimlikte kişi, grup ya da kulüp bulunamadı. Kimliği Kimlikler bölümünden kopyala.",
+    user_not_found: "Bu e-posta OneM'e kayıtlı değil.",
+    no_target: "Hedef yok. Hedef kutusuna club, #kimlik ya da e-posta yaz.",
+    no_text: "Mesaj boş.",
+    rate_limited: "Çok sık gönderdin ya da çok fazla bulunamayan hedef denedin. Bir dakika bekleyip tekrar dene.",
     origin_required: "İstek tarayıcıdan gelmiyor. Sayfayı tarayıcıda aç.",
     server_not_configured: "Sunucu ayarlı değil (FIREBASE_SA eksik)."
   };
 
   var $ = function (id) { return document.getElementById(id); };
   $("anahtar").value = KEY;
+  $("hedef").value = HEDEF;
   $("alan").textContent = ALAN;
 
   var h = location.hostname;
@@ -75,16 +87,20 @@
 
   $("gonder").onclick = function () {
     var btn = $("gonder"), d = $("durum");
+    // Hedef kutusu boşsa ya da "club" ise anahtara bağlı kulübe (club:true), aksi halde to:HEDEF gönderilir
+    var hedef = $("hedef").value.trim();
+    var govde = { key: $("anahtar").value.trim(), text: MESAJ };
+    if (!hedef || hedef.toLowerCase() === "club") govde.club = true; else govde.to = hedef;
     btn.disabled = true;
     d.className = ""; d.textContent = "Gönderiliyor…";
     fetch(ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key: $("anahtar").value.trim(), club: true, text: MESAJ })
+      body: JSON.stringify(govde)
     })
     .then(function (r) { return r.json().catch(function () { return {}; }); })
     .then(function (j) {
-      if (j.ok) { d.className = "ok"; d.textContent = "Gönderildi ✓ Elegan News kulübünde BOT mesajını gör."; }
+      if (j.ok) { d.className = "ok"; d.textContent = j.delivered === false ? "İletilmedi: alıcı bu botu engellemiş." : "Gönderildi ✓ OneM'de BOT mesajını gör."; }
       else { d.className = "err"; d.textContent = HATALAR[j.error] || ("Hata: " + (j.error || "bilinmiyor")); }
     })
     .catch(function () { d.className = "err"; d.textContent = "Bağlantı hatası. İnternetini ve Worker adresini kontrol et."; })

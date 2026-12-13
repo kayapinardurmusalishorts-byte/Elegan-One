@@ -3082,9 +3082,6 @@ async function onSig(P,k,d){
     try{await P.pc.setRemoteDescription({type:"answer",sdp:d.sdp});flushPend(P)}catch(e){}
   }
 }
-// ElAni (elani.js): yüklenemezse uygulama onsuz çalışır
-let EA=null;
-import("./elani.js").then(m=>{EA=m.init({getCall:()=>call,send:o=>call&&call.peers.forEach(P=>dcSend(P,o))})}).catch(()=>{});
 // ---- veri kanalı: kamera/mikrofon durumu + internet kalitesi
 function setDc(P){
   const dc=P.dc;if(!dc)return;
@@ -3094,7 +3091,6 @@ function setDc(P){
     P.seen=Date.now();
     if(m.t==="n"){P.net=m;P.netAt=Date.now();paintNet()}
     else if(m.t==="s"){P.cam=!!m.cam;P.mic=m.mic!==false;paint()}
-    else if(m.t==="el"){EA&&call&&EA.recv(m,P.uid)}
     else if(m.t==="b"){const c=call;if(c&&c.peers.get(P.uid)===P){dropPeer(P.uid);if(c.t0&&!c.peers.size)endCall("remote")}}
   };
 }
@@ -3352,7 +3348,6 @@ function selfSync(){
   paint();
 }
 function resetCallUI(){
-  EA&&EA.reset();
   $("cMini").hidden=true;$("call").classList.remove("min");setMb(0);
   $("call").hidden=true;$("cStrip").innerHTML="";$("cAud").innerHTML="";$("cSv").srcObject=null;$("cPv").srcObject=null;$("cStg")._u="";$("cPick").hidden=true;
 }

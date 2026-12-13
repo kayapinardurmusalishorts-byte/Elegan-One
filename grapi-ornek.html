@@ -35,11 +35,15 @@
   <label for="anahtar">GRapİ anahtarı (Ayarlar &gt; Guite &gt; GRapİ)</label>
   <input id="anahtar" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
 
-  <label for="hedef">Hedef: <code>club</code>, <code>#kimlik</code> ya da e-posta</label>
-  <input id="hedef" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="club | #k7m2xq | kisi@mail.com">
+  <label for="hedef">Hedef: <code>club</code>, <code>#kimlik</code>, e-posta ya da <code>#sirius</code></label>
+  <input id="hedef" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="club | #k7m2xq | kisi@mail.com | #sirius">
+
+  <label for="soru">Mesaj (boşsa: "GRapİ Bot mesaj deneme"). #sirius için "bana bir kedi çiz" gibi yazabilirsin</label>
+  <input id="soru" autocomplete="off" placeholder="GRapİ Bot mesaj deneme">
 
   <button id="gonder" type="button">Deneme mesajı gönder</button>
   <div id="durum" role="status" aria-live="polite"></div>
+  <img id="gorsel" alt="" style="display:none;max-width:100%;border-radius:14px;margin-top:12px">
 
   <small>
     Anahtar yalnızca kayıtlı site adresinden (<code id="alan"></code>) çalışır, bu yüzden sayfada görünmesi sorun değildir.
@@ -50,7 +54,7 @@
 
 <script>
   // ---- Ayarlar -------------------------------------------------------------
-  // HEDEF: "club" (anahtara bağlı kulüp) | "#kimlik" (kişi, grup ya da kulüp) | "e-posta" (kişi)
+  // HEDEF: "club" (anahtara bağlı kulüp) | "#kimlik" (kişi, grup ya da kulüp) | "e-posta" (kişi) | "#sirius" (yapay zekâ: sohbet ya da görsel)
   var HEDEF    = "club";
   var ENDPOINT = "https://sirius.kayapinardurmusalishorts.workers.dev/grapi/send";
   var KEY      = "grapi-oSFfuc0THHBcFEqy6V4SDoFA8Gjq";   // Ayarlar > Guite > GRapİ'den kopyaladığın anahtar
@@ -63,6 +67,11 @@
     invalid_key: "Anahtar geçersiz. Anahtarı baştan sona, grapi- dahil kopyaladığından emin ol.",
     no_club: "Bu anahtara bir kulüp bağlı değil. Anahtarı kulüple birlikte al ya da Hedef'e #kimlik yaz.",
     club_forbidden: "Bu kulübün yöneticisi değilsin.",
+    open_key_scope: "Site adresi olmayan (herkese açık) anahtar yalnızca #sirius kullanabilir.",
+    no_message: "Son mesaj kullanıcıdan olmalı.",
+    server_not_configured: "Sunucuda yapay zekâ ayarlı değil.",
+    image_not_configured: "Görsel servisi ayarlı değil (Workers AI bağlantısı).",
+    image_failed: "Görsel üretilemedi. Biraz sonra tekrar dene.",
     group_forbidden: "Bu grubun yöneticisi ya da üyesi değilsin. Yalnızca yöneticisi olduğun gruba gönderebilirsin.",
     bad_target: "Hedef biçimi hatalı. Kimlik # ile başlar ve 6 küçük harf/rakamdır (örn. #k7m2xq).",
     target_not_found: "Bu kimlikte kişi, grup ya da kulüp bulunamadı. Kimliği Kimlikler bölümünden kopyala.",
@@ -86,10 +95,11 @@
   }
 
   $("gonder").onclick = function () {
-    var btn = $("gonder"), d = $("durum");
+    var btn = $("gonder"), d = $("durum"), im = $("gorsel");
+    im.style.display = "none";
     // Hedef kutusu boşsa ya da "club" ise anahtara bağlı kulübe (club:true), aksi halde to:HEDEF gönderilir
     var hedef = $("hedef").value.trim();
-    var govde = { key: $("anahtar").value.trim(), text: MESAJ };
+    var govde = { key: $("anahtar").value.trim(), text: $("soru").value.trim() || MESAJ };
     if (!hedef || hedef.toLowerCase() === "club") govde.club = true; else govde.to = hedef;
     btn.disabled = true;
     d.className = ""; d.textContent = "Gönderiliyor…";
@@ -100,7 +110,11 @@
     })
     .then(function (r) { return r.json().catch(function () { return {}; }); })
     .then(function (j) {
-      if (j.ok) { d.className = "ok"; d.textContent = j.delivered === false ? "İletilmedi: alıcı bu botu engellemiş." : "Gönderildi ✓ OneM'de BOT mesajını gör."; }
+      if (j.ok && j.target === "sirius") {
+        d.className = "ok"; d.textContent = j.reply || "Sirius cevap verdi.";
+        if (j.image) { im.src = j.image; im.style.display = "block"; }
+      }
+      else if (j.ok) { d.className = "ok"; d.textContent = j.delivered === false ? "İletilmedi: alıcı bu botu engellemiş." : "Gönderildi ✓ OneM'de BOT mesajını gör."; }
       else { d.className = "err"; d.textContent = HATALAR[j.error] || ("Hata: " + (j.error || "bilinmiyor")); }
     })
     .catch(function () { d.className = "err"; d.textContent = "Bağlantı hatası. İnternetini ve Worker adresini kontrol et."; })

@@ -82,7 +82,8 @@ GRapİ isteği: site → Worker `/grapi/send` (anahtarı ve site adresini doğru
 ```
 index.html         Giriş sayfası (Elegan One)
 onem.html          Mesajlaşma uygulaması (Guite > GRapİ ekranı dahil)
-workers.js         Sirius ve GRapİ API'si (Cloudflare Worker; kimlik / e-posta hedef çözümleme dahil)
+workers.js         Sirius, GRapİ API'si ve Web Push (Cloudflare Worker; kimlik / e-posta hedef çözümleme dahil)
+sw.js              Service worker: uygulama kapalıyken bildirim (onem.html ile aynı klasöre koy)
 grapi.js           GRapİ istemci kütüphanesi (isteğe bağlı kısayol)
 grapi-ornek.html   Hedefi (kulüp, #kimlik ya da e-posta) değiştirilebilen, butonla deneme mesajı gönderen örnek sayfa
 firestore.rules    Firestore güvenlik kuralları (ids kimlik kayıtları dahil)
@@ -92,20 +93,39 @@ README.md
 
 ---
 
+## Bildirimler (arka plan, Web Push)
+
+Mesaj bildirimi uygulama kapalıyken de gelir. Akış: mesajı gönderen uygulama Worker'a `POST /push/send` ile haber verir, Worker alıcının tarayıcı aboneliklerine şifreli bildirim yollar, `sw.js` bildirimi gösterir.
+
+- Uygulama açık ve ekrandaysa bildirimi sayfa kendisi yönetir (ses, rozet). Arka plandaysa `sw.js` gösterir; push gelmezse sayfa yedek olarak kendisi gösterir.
+- Bildirime dokununca ilgili sohbet açılır. Okunan sohbetlerin bildirimleri kaldırılır.
+- Okunmamış sayısı sekme başlığında, sekme simgesinde ve (destekleyen cihazlarda) uygulama simgesinde görünür.
+- Sohbet listesinde izin verilmemişse "Mesajları kaçırma" şeridi çıkar; Ayarlar menüsündeki Bildirimler düğmesi aynı işi yapar. Çıkış yapınca bu cihazın aboneliği silinir.
+- Abonelikler `users/{uid}/push/{id}` altında tutulur (kurallar yalnızca sahibine açar). GRapİ ile kişiye ya da gruba giden mesajlar da bildirim üretir.
+- Sınırlar: gönderen başına dakikada 60 bildirim isteği, grupta en fazla 12 alıcı, alıcı başına en fazla 3 cihaz. Kulüp mesajları bildirim üretmez.
+- iPhone/iPad'de Web Push yalnızca ana ekrana eklenmiş (PWA) uygulamada çalışır.
+
+**Kurulum:** `sw.js` dosyasını `onem.html` ile aynı klasöre yükle. Worker'a şu gizli değişkenleri ekle: `VAPID_PUBLIC`, `VAPID_PRIVATE`, istersen `VAPID_SUBJECT` (örn. `mailto:sen@site.com`). `onem.html` içindeki `VAPID_PUB` sabiti `VAPID_PUBLIC` ile aynı olmalı. Yeni bir anahtar çifti üretmek için:
+
+```bash
+node -e 'const c=require("crypto"),k=c.generateKeyPairSync("ec",{namedCurve:"prime256v1"}).privateKey.export({format:"jwk"}),b=s=>Buffer.from(s,"base64url");console.log("public",Buffer.concat([Buffer.from([4]),b(k.x),b(k.y)]).toString("base64url"));console.log("private",k.d)'
+```
+
 ## GRapİ: kullanım kılavuzu
 
 GRapİ, sitenden ya da kodundan OneM'e mesaj göndermeni sağlayan API'dir. Mesajlar alıcıya **BOT** rozetiyle gelir. Hedefi kodda serbestçe değiştirebilirsin (`to` alanı):
 
 - Kimliği (`#xxxxxx`) bilinen bir **kişi, grup ya da kulüp**
 - E-postası bilinen bir **kişi**
+- `to: "#sirius"` ile **Sirius yapay zekâsı**: mesaj yazılmaz, sohbet ya da görsel cevabı doğrudan yanıtta döner
 - `to` yazmazsan ve `club: true` yazarsan anahtarına bağladığın **kulüp** (mesaj kulübün adıyla görünür)
 
 ### 1. Anahtar almak
 1. OneM'de **Ayarlar > Guite > GRapİ** bölümünü aç.
 2. **Bot adı** yaz. Alıcı mesajı bu adla görür.
-3. **Site adresini** yaz (örn. `ornek.com`). Anahtar yalnızca bu adresten ve alt alan adlarından çalışır (`shop.ornek.com` gibi).
+3. **Site adresini** yaz (örn. `ornek.com`). Anahtar yalnızca bu adresten ve alt alan adlarından çalışır (`shop.ornek.com` gibi). Boş bırakırsan anahtar her yerden çalışır ama yalnızca `#sirius` kullanabilir (aşağıdaki "Anahtar türleri").
 4. Anahtara bağlı kulübe `club: true` ile mesaj atacaksan yöneticisi olduğun bir kulüp seç. Kimlikle hedeflemek için kulüp seçmen gerekmez.
-5. **Anahtar al**'a dokun. Anahtar `grapi-` ile başlar (örn. `grapi-Ab3dEf...`). **Kopyala** düğmesi anahtarı panoya alır ve düğmede "Kopyalandı ✓" yazar.
+5. **Herkese açık anahtar al**'a dokun. Anahtar `grapi-` ile başlar (örn. `grapi-Ab3dEf...`). **Kopyala** düğmesi anahtarı panoya alır ve düğmede "Kopyalandı ✓" yazar. Sunucu için **Gizli anahtar al**'a dokun: `grapi-sk-` ile başlar ve yalnızca bir kez gösterilir.
 
 En fazla 5 anahtar alınabilir. Anahtar kodun içinde herkese görünür durabilir; güvenlik site adresi kontrolündedir. Anahtarı istediğin an **Sil** ile iptal edebilirsin.
 
@@ -149,6 +169,56 @@ fetch("https://sirius.kayapinardurmusalishorts.workers.dev/grapi/send", {
 </script>
 ```
 
+### Anahtar türleri (herkese açık ve gizli)
+
+| | Herkese açık anahtar | Gizli anahtar |
+| --- | --- | --- |
+| Biçim | `grapi-` + 28 harf/rakam | `grapi-sk-` + 40 harf/rakam |
+| Nereye konur | Frontend (tarayıcı) kodu | Yalnızca sunucu (backend), ortam değişkeni |
+| Site adresi kontrolü | Adres yazılıysa var (`domain_mismatch`, `origin_required`). Adres boşsa yok, ama yalnızca `#sirius` kullanabilir (`open_key_scope`) | Yok, `Origin` aranmaz |
+| Hedefler | Kişi, grup, kulüp, e-posta, `#sirius` (adres yazılıysa) | Hepsi |
+| Genel sınır | Dakikada 30 istek | Dakikada 120 istek |
+| Saklama | Anahtarın kendisi `grapi/{anahtar}` | Yalnızca SHA-256 özeti `grapi/sk_{özet}`; ham anahtar hiçbir yerde saklanmaz, oluşturulurken bir kez gösterilir |
+
+Gizli anahtarı asla frontend koduna, herkese açık depoya ya da istemciye koyma; sızarsa sil ve yenisini al. Sunucudan örnek:
+
+```js
+// Node.js 18+: Origin gerekmez
+const r = await fetch("https://sirius.kayapinardurmusalishorts.workers.dev/grapi/send", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ key: process.env.GRAPI_SECRET, to: "#k7m2xq", text: "Siparişin hazır" })
+});
+console.log(await r.json());
+```
+
+### Sirius (#sirius): sohbet ve görsel
+
+`to` alanına `"#sirius"` yazarsan mesaj OneM'e yazılmaz; Sirius'un cevabı doğrudan yanıt olarak döner. `#sirius` ayrılmış bir kimliktir, kimseye atanmaz.
+
+```js
+// Herkese açık anahtarla, frontend'den
+fetch("https://sirius.kayapinardurmusalishorts.workers.dev/grapi/send", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ key: "grapi-...", to: "#sirius", text: "Pembe bir kedi çiz" })
+}).then(r => r.json()).then(d => {
+  if (d.image) document.querySelector("img").src = d.image;   // data:image/jpeg;base64,...
+  else console.log(d.reply);
+});
+```
+
+| Alan | Açıklama |
+| --- | --- |
+| `text` | Tek mesaj (en fazla 1000 karakter) |
+| `messages` | Geçmişli sohbet: `[{ role: "user" \| "assistant", content }]`, en fazla 20, sonuncusu `user` olmalı (`text` yerine) |
+| `mode` | `"auto"` (varsayılan: "çiz", "draw", "resim yap" gibi istekler görsel olur), `"chat"` (hep metin), `"image"` (hep görsel) |
+| `name` | İsteğe bağlı kullanıcı adı |
+
+Yanıt: sohbette `{ ok: true, target: "sirius", type: "chat", reply }`, görselde `{ ok: true, target: "sirius", type: "image", reply, image, prompt }`. `image`, doğrudan `img.src` olarak kullanılan bir `data:image/jpeg;base64,...` adresidir. Görselin devamı için ("pembe olsun") `messages` içine önceki yanıtı asistan mesajı olarak `"İşte çizimin. [Görsel çizildi: " + prompt + "]"` biçiminde ekle. Sirius siyaset, cinsellik ve din konularında konuşmaz, uygunsuz görselleri çizmez. Sirius için Worker'da `GROQ_API_KEY` ve görsel için `AI` (Workers AI) bağlantısı gerekir.
+
+Sınırlar: herkese açık anahtarda dakikada 20 sohbet + 5 görsel (adresi olmayan anahtarda ayrıca IP başına dakikada 20 istek + 5 görsel); gizli anahtarda dakikada 60 sohbet + 20 görsel. Hata kodları: `no_message` (400), `server_not_configured` (500), `image_not_configured`, `image_failed`, `image_prompt_failed`, `empty`, `upstream_*` (502).
+
 ### Kimlikler (#xxxxxx)
 
 Her kişi, grup ve kulübün rastgele ve **sabit** bir kimliği vardır. Kimlik bir kez atanır, hiçbir zaman değişmez ve silinemez.
@@ -181,6 +251,7 @@ GRapI.send({ key: "grapi-...", to: "#c8h2nb", text: "Yeni duyuru var" });
 | `key` | Evet | GRapİ anahtarın (`grapi-...`) |
 | `text` | Evet | Mesaj metni, en fazla 1000 karakter |
 | `to` | Hedef için (yoksa `club: true` gerekir) | `"#k7m2xq"` (kişi, grup ya da kulüp kimliği) **veya** `"kisi@mail.com"` (OneM'e kayıtlı e-posta) |
+| `messages`, `mode`, `name` | Yalnızca `#sirius` için (yukarıya bak) |
 | `club` | `to` yoksa | `to` yazmazsan ve `true` yazarsan mesaj anahtarına bağlı kulübe gider (eski davranış) |
 
 ### 4. Yanıtlar
@@ -193,10 +264,13 @@ GRapI.send({ key: "grapi-...", to: "#c8h2nb", text: "Yeni duyuru var" });
 | 401 | `invalid_key` | Anahtar geçersiz ya da silinmiş |
 | 403 | `domain_mismatch` | İstek kayıtlı site adresinden gelmiyor |
 | 403 | `origin_required` | İstek tarayıcıdan gelmiyor |
+| 403 | `open_key_scope` | Site adresi olmayan herkese açık anahtar yalnızca `#sirius` kullanabilir |
 | 403 | `no_club`, `club_forbidden` | Anahtara kulüp bağlı değil ya da kulübün sahibi/yöneticisi değilsin |
 | 403 | `group_forbidden` | Grubun sahibi/yöneticisi ya da üyesi değilsin |
 | 404 | `user_not_found` | Bu e-posta OneM'e kayıtlı değil |
 | 404 | `target_not_found` | Bu kimlikte kişi, grup ya da kulüp yok |
+| 400 | `no_message` | `#sirius` için son mesaj `user` olmalı |
+| 502 | `image_not_configured`, `image_failed`, `image_prompt_failed`, `empty`, `upstream_*` | `#sirius`: yapay zekâ ya da görsel servisi yanıt vermedi |
 | 429 | `rate_limited` | Çok sık gönderim ya da çok fazla bulunamayan hedef denemesi |
 | 500 | `server_not_configured` | Worker'da `FIREBASE_SA` eksik |
 | 502 | `upstream_*` | Firestore tarafında geçici hata |
@@ -205,6 +279,8 @@ GRapI.send({ key: "grapi-...", to: "#c8h2nb", text: "Yeni duyuru var" });
 - Anahtar başına dakikada 30 istek
 - Aynı kişiye dakikada 5 mesaj, aynı kulübe ya da gruba dakikada 20 mesaj
 - Bulunamayan hedef denemeleri (`user_not_found`, `target_not_found`) anahtar başına dakikada 10 (kimlik/e-posta taramasını zorlaştırmak için)
+- `#sirius`: herkese açık anahtarda dakikada 20 sohbet + 5 görsel; gizli anahtarda dakikada 60 sohbet + 20 görsel
+- Genel istek sınırı: herkese açık anahtarda dakikada 30, gizli anahtarda dakikada 120
 - Mesaj başına en fazla 1000 karakter
 
 ### 6. Alıcı ne görür?
@@ -273,7 +349,7 @@ Gizli olan tek şey Worker'daki `FIREBASE_SA` (servis hesabı) ve `GROQ_API_KEY`
 
 ## GRapİ API kullanım politikası
 
-*Son güncelleme: 10 Aralık 2026.*
+*Son güncelleme: 13 Aralık 2026.*
 
 Bu politika, GRapİ'yi kullanarak Elegan OneM'e mesaj gönderen herkes için geçerlidir. GRapİ'yi kullanmaya başlamak bu politikayı kabul etmek anlamına gelir. Aynı metin uygulamada Ayarlar > Guite > GRapİ bölümünde de yer alır.
 
@@ -303,6 +379,8 @@ GRapİ, site ve uygulama sahiplerinin OneM kullanıcılarına ya da yöneticisi 
 - Alıcıların e-posta adreslerini toplamak ya da hangi e-postanın kayıtlı olduğunu tarayarak bulmaya çalışmak
 - Kimlikleri (`#xxxxxx`) tahmin ederek ya da tarayarak hedef bulmaya çalışmak
 - Gruba ya da kulübe, yöneticisi olmadığın yerlere mesaj göndermeye çalışmak
+- Gizli anahtarı (`grapi-sk-`) frontend koduna, herkese açık depoya ya da istemciye koymak
+- Sirius'u (`#sirius`) toplu ya da otomatik içerik üretmek, başkalarını rahatsız etmek veya yasaklı konularda içerik almak için kullanmak
 
 ### 5. Alıcı hakları
 - Her GRapİ mesajı **BOT** rozetiyle görünür. Bu rozeti gizlemeye ya da kaldırmaya çalışamazsın.
@@ -384,7 +462,9 @@ Stiller `<html>` etiketindeki `data-style` özelliğiyle seçilir ve yalnızca C
 
 ## Sürüm
 
-Sürüm bilgisi `onem.html` içindeki `APP_FULL`, `APP_VER` ve `APP_MODEL` sabitlerinde tutulur.
+Güncel sürüm: **2.15.2, "Ryoiki Tenkai"**. Sürüm bilgisi `onem.html` içindeki `APP_FULL`, `APP_VER` ve `APP_MODEL` sabitlerinde tutulur.
+
+Bu sürümde: GRapİ'de `#sirius` (sohbet ve görsel), herkese açık ve gizli anahtar türleri, sabit kimlikler (`#xxxxxx`), tam ekran GRapİ ekranı, arka plan bildirimleri (Web Push) ve yeni okunmamış rozetleri.
 
 ## Lisans
 

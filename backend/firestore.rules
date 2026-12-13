@@ -33,6 +33,23 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/clubs/$(key)/members/$(uid()));
     }
 
+    // Sabit kimlikler (#xxxxxx): "#" + 6 küçük harf/rakam
+    function pidFormat(p) { return p is string && p.matches('^#[a-z0-9]{6}$'); }
+    function idRef(p)     { return /databases/$(database)/documents/ids/$(p); }
+
+    // Kimlik kaydı (create'ten sonraki durum: aynı işlemdeki yazımı da görür)
+    function idIs(p, kind, ref) {
+      return pidFormat(p)
+        && existsAfter(idRef(p))
+        && getAfter(idRef(p)).data.type == kind
+        && getAfter(idRef(p)).data.ref == ref;
+    }
+    // pid bir kez yazılır; sonra değiştirilemez ve silinemez
+    function pidLocked() {
+      return !('pid' in resource.data)
+        || request.resource.data.get('pid', null) == resource.data.pid;
+    }
+
     // Kişi sohbetlerinin kimliği: "uidA_uidB" (sıralı)
     function dmMember(cid) {
       return signedIn() && cid.matches('[^_]+_[^_]+') && uid() in cid.split('_');
@@ -88,18 +105,35 @@ service cloud.firestore {
     // ------------------------------------------------------------
     match /users/{userId} {
       allow read: if signedIn();
-      allow create, update: if signedIn() && userId == uid()
-        && request.resource.data.keys().hasOnly(['name','email','online','lastSeen','photo','style'])
+      function userOk() {
+        return signedIn() && userId == uid()
+        && request.resource.data.keys().hasOnly(['name','email','online','lastSeen','photo','style','pid'])
+        && (!('pid' in request.resource.data) || idIs(request.resource.data.pid, 'user', uid()))
         && (!('style' in request.resource.data)
             || request.resource.data.style in ['classic','aurora','iznik','cylnt'])
         && (!('name' in request.resource.data)
             || (request.resource.data.name is string && request.resource.data.name.size() <= 120))
         && (!('photo' in request.resource.data)
             || (request.resource.data.photo is string && request.resource.data.photo.size() < 300000));
+      }
+      allow create: if userOk();
+      allow update: if userOk() && pidLocked();
       allow delete: if false;
 
       match /blocks/{blockId} {
         allow read, write: if signedIn() && userId == uid();
+      }
+
+      // Web Push abonelikleri (bildirim): yalnızca sahibi okur ve yazar. Worker servis hesabıyla okur.
+      match /push/{sid} {
+        allow read, delete: if signedIn() && userId == uid();
+        allow create, update: if signedIn() && userId == uid()
+          && request.resource.data.keys().hasOnly(['endpoint','p256dh','auth','ua','created'])
+          && request.resource.data.endpoint is string && request.resource.data.endpoint.matches('^https://.*')
+          && request.resource.data.endpoint.size() < 1000
+          && request.resource.data.p256dh is string && request.resource.data.p256dh.size() < 200
+          && request.resource.data.auth is string && request.resource.data.auth.size() < 100
+          && (!('ua' in request.resource.data) || (request.resource.data.ua is string && request.resource.data.ua.size() < 200));
       }
 
       match /chats/{cid} {
@@ -177,7 +211,9 @@ service cloud.firestore {
         let r = resource.data;
         return uid() in r.members
           && (r.owner == uid() || uid() in r.get('admins', []))
-          && d.diff(r).affectedKeys().hasOnly(['name','photo','admins','members','memberInfo','inv'])
+          && d.diff(r).affectedKeys().hasOnly(['name','photo','admins','members','memberInfo','inv','pid'])
+          && pidLocked()
+          && (!('pid' in d) || idIs(d.pid, 'group', gid))
           && d.owner == r.owner
           && d.owner in d.members
           && d.members.size() <= 15
@@ -268,7 +304,9 @@ service cloud.firestore {
         && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
         && request.resource.data.keys().hasOnly(['name','owner','created','photo','admins']);
       allow update: if isClubAdmin(key)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','photo','admins','owner'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','photo','admins','owner','pid'])
+        && pidLocked()
+        && (!('pid' in request.resource.data) || idIs(request.resource.data.pid, 'club', key))
         && (request.resource.data.owner == resource.data.owner || resource.data.owner == uid())
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
@@ -312,22 +350,63 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------
+    // Sabit kimlikler (#xxxxxx): kişi, kulüp ve grup için bir kez atanır, asla değişmez.
+    // get herkese (girişli), list kapalı; update/delete yok. Kimlik, hedefte henüz pid yokken
+    // ve yalnızca kendi kişi kaydın / yöneticisi olduğun kulüp ya da grup için oluşturulur.
+    // Çakışırsa (belge zaten varsa) create update sayılır ve reddedilir; istemci yeni kod dener.
+    // ------------------------------------------------------------
+    match /ids/{pid} {
+      allow get: if signedIn() && pidFormat(pid);
+      allow list: if false;
+      allow create: if signedIn() && pidFormat(pid)
+        && pid != '#sirius'     // #sirius ayrılmıştır: GRapİ'de yapay zekâ (Sirius) hedefidir
+        && request.resource.data.keys().hasOnly(['type','ref','created'])
+        && request.resource.data.type in ['user','club','group']
+        && request.resource.data.ref is string
+        && request.resource.data.created == request.time
+        && (
+          (request.resource.data.type == 'user'
+            && request.resource.data.ref == uid()
+            && (!exists(/databases/$(database)/documents/users/$(uid()))
+                || !('pid' in get(/databases/$(database)/documents/users/$(uid())).data)))
+          || (request.resource.data.type == 'club'
+            && isClubAdmin(request.resource.data.ref)
+            && !('pid' in clubData(request.resource.data.ref)))
+          || (request.resource.data.type == 'group'
+            && isGroupAdmin(request.resource.data.ref)
+            && !('pid' in groupData(request.resource.data.ref)))
+        );
+      allow update, delete: if false;
+    }
+
+    // ------------------------------------------------------------
     // GRapİ anahtarları (mesaj API'si): sadece sahibi görür ve yönetir.
     // Mesajları Worker (servis hesabı) yazar, bu kurallara takılmaz.
     // ------------------------------------------------------------
     match /grapi/{key} {
       allow read: if signedIn() && resource.data.owner == uid();
+      // İki tür anahtar:
+      //  - Herkese açık: grapi-<28>. Alan adı yazılıysa yalnızca o adresten çalışır; boşsa her yerden çalışır ama yalnızca #sirius'a erişir.
+      //  - Gizli: belge kimliği anahtarın SHA-256 özeti ("sk_" + 64 onaltılık). Ham anahtar hiçbir yerde saklanmaz.
       allow create: if signedIn()
-        && key.matches('grapi-[A-Za-z0-9]{28}')
         && request.resource.data.owner == uid()
-        && request.resource.data.keys().hasOnly(['owner','name','domain','club','created'])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
-        && request.resource.data.domain is string
-        && request.resource.data.domain.size() >= 3 && request.resource.data.domain.size() <= 120
         && request.resource.data.created == request.time
         && (!('club' in request.resource.data)
-            || (request.resource.data.club is string && isClubAdmin(request.resource.data.club)));
+            || (request.resource.data.club is string && isClubAdmin(request.resource.data.club)))
+        && (
+          (key.matches('grapi-[A-Za-z0-9]{28}')
+            && request.resource.data.keys().hasOnly(['owner','name','domain','club','created'])
+            && request.resource.data.domain is string
+            && (request.resource.data.domain == ''
+                || (request.resource.data.domain.size() >= 3 && request.resource.data.domain.size() <= 120)))
+          ||
+          (key.matches('sk_[a-f0-9]{64}')
+            && request.resource.data.keys().hasOnly(['owner','name','club','created','kind','hint'])
+            && request.resource.data.kind == 'private'
+            && request.resource.data.hint is string && request.resource.data.hint.size() <= 24)
+        );
       allow update: if false;
       allow delete: if signedIn() && resource.data.owner == uid();
     }

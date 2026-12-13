@@ -9,6 +9,7 @@ export default {
   async fetch(req, env) {
     const reqUrl = new URL(req.url);
     if (reqUrl.pathname.startsWith("/grapi/")) return handleGrapi(req, env, reqUrl);
+    if (reqUrl.pathname.startsWith("/push/")) return handlePush(req, env, reqUrl);
     const origin = req.headers.get("Origin") || "";
     const cors = corsHeaders(origin, env);
 
@@ -29,8 +30,6 @@ export default {
     let body;
     try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400, cors); }
 
-    const model = env.MODEL || DEFAULT_MODEL;
-    const appName = env.APP_NAME || "OneM";
     const userName = String(user.name || body.name || "").replace(/[\r\n]+/g, " ").slice(0, 60) || "Kullanıcı";
 
     // Sohbet modu: body.chat varsa Sirius bir grup / kişi / kulüp / One Chat sohbetinin içindedir.
@@ -75,25 +74,40 @@ export default {
       last = msgs[msgs.length - 1].content;
     }
 
+    const r = await siriusCore(env, { groupMode, msgs, last, prevG, userName, mode: "auto" });
+    return json(r.data, r.status, cors);
+  },
+};
+
+// ---- Sirius çekirdeği: hem OneM uygulaması hem GRapİ (#sirius) kullanır
+// c: { groupMode, msgs, last, prevG, userName, mode: "auto" | "chat" | "image", gate(kind) -> bool }
+// Dönüş: { status, data }   data: { reply, type: "chat" | "image", image?, prompt? } ya da { error }
+async function siriusCore(env, c) {
+  const { groupMode, msgs, last, prevG, userName } = c;
+  const mode = ["chat", "image"].includes(c.mode) ? c.mode : "auto";
+  const gate = c.gate || (() => true);
+  const model = env.MODEL || DEFAULT_MODEL;
+  const appName = env.APP_NAME || "OneM";
     try {
       // 3) Çizim isteği mi? -> Workers AI ile görsel üret
-      const explicit = wantsImage(last);
+      const explicit = mode === "image" ? true : mode === "chat" ? false : wantsImage(last);
       const prev = groupMode ? prevG : lastImagePrompt(msgs);
       // Bir görselden hemen sonra gelen kısa, soru olmayan mesaj, görselin devamı olabilir ("pembe olsun", "ağaçta asılı dursun").
       // Sohbet modunda devam, sadece açıkça çizim istenince yapılır.
-      const maybeEdit = !groupMode && !explicit && prev !== null && last.length <= 140 && !/\?\s*$/.test(last);
+      const maybeEdit = mode === "auto" && !groupMode && !explicit && prev !== null && last.length <= 140 && !/\?\s*$/.test(last);
       if (explicit || maybeEdit) {
+        if (!gate("image")) return { status: 429, data: { error: "rate_limited" } };
         const ip = await imagePrompt(env, model, last, prev, explicit, groupMode ? msgs[0].content : "");
-        if (!ip) return json({ error: "image_prompt_failed" }, 502, cors);
+        if (!ip) return { status: 502, data: { error: "image_prompt_failed" } };
         if (ip === "REFUSE") {
-          return json({ reply: "Bu tür bir görsel çizmiyorum. Başka bir şey çizmemi ister misin?" }, 200, cors);
+          return { status: 200, data: { reply: "Bu tür bir görsel çizmiyorum. Başka bir şey çizmemi ister misin?" } };
         }
         if (ip !== "NOT_IMAGE") {
           const image = await makeImage(env, ip);
           if (image === "NSFW") {
-            return json({ reply: "Bu tür bir görsel çizmiyorum. Başka bir şey çizmemi ister misin?" }, 200, cors);
+            return { status: 200, data: { reply: "Bu tür bir görsel çizmiyorum. Başka bir şey çizmemi ister misin?" } };
           }
-          return json({ reply: explicit ? (groupMode ? "İşte çizim." : "İşte çizimin.") : "Güncelledim.", image, prompt: ip }, 200, cors);
+          return { status: 200, data: { reply: explicit ? (groupMode ? "İşte çizim." : "İşte çizimin.") : "Güncelledim.", type: "image", image, prompt: ip } };
         }
         // NOT_IMAGE: görselle ilgisi yok, aşağıda normal sohbet olarak devam eder
       }
@@ -131,15 +145,15 @@ export default {
           `Kimsenin kişisel bilgisini (telefon, adres, şifre vb.) tekrar etme ya da öne çıkarma. Kişileri aşağılama, alay etme.`;
       }
 
+      if (!gate("chat")) return { status: 429, data: { error: "rate_limited" } };
       const raw = await groq(env, buildBody(model, [{ role: "system", content: system }, ...msgs], 1500));
       const reply = cleanReply(raw);
-      if (!reply) return json({ error: "empty" }, 502, cors);
-      return json({ reply }, 200, cors);
-    } catch (e) {
-      return json({ error: e.code || "upstream_unreachable", detail: e.detail || "" }, 502, cors);
-    }
-  },
-};
+      if (!reply) return { status: 502, data: { error: "empty" } };
+      return { status: 200, data: { reply, type: "chat" } };
+  } catch (e) {
+    return { status: 502, data: { error: e.code || "upstream_unreachable", detail: e.detail || "" } };
+  }
+}
 
 // ---- Groq
 function buildBody(model, messages, maxTokens) {
@@ -321,9 +335,142 @@ async function verifyFirebase(token, projectId) {
 }
 
 // ============================================================
+// Web Push: uygulama kapalıyken de mesaj bildirimi (RFC 8030 + RFC 8291 aes128gcm + RFC 8292 VAPID)
+// POST /push/send  { chat, kind: "dm" | "group", text }   Authorization: Bearer <Firebase kimlik belirteci>
+// Gizli değişkenler: VAPID_PUBLIC (base64url, 65 bayt), VAPID_PRIVATE (base64url, 32 bayt), VAPID_SUBJECT (mailto:...)
+// Abonelikler: users/{uid}/push/{id} = { endpoint, p256dh, auth }
+// ============================================================
+const PUSH_HOSTS = [".googleapis.com", ".push.services.mozilla.com", ".push.apple.com", ".notify.windows.com"];
+function pushHostOk(ep) {
+  try {
+    const u = new URL(ep);
+    return u.protocol === "https:" && PUSH_HOSTS.some(h => u.hostname.endsWith(h) || u.hostname === h.slice(1));
+  } catch { return false; }
+}
+const te = s => new TextEncoder().encode(s);
+const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let p = 0; for (const x of a) { o.set(x, p); p += x.length; } return o; };
+async function hkdf(ikm, salt, info, len) {
+  const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, len * 8));
+}
+async function vapidJwt(env, aud) {
+  const pub = b64uToBytes(env.VAPID_PUBLIC);
+  const jwk = { kty: "EC", crv: "P-256", x: b64u(pub.slice(1, 33)), y: b64u(pub.slice(33, 65)), d: env.VAPID_PRIVATE, ext: true };
+  const key = await crypto.subtle.importKey("jwk", jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const head = b64uStr(JSON.stringify({ typ: "JWT", alg: "ES256" }));
+  const claims = b64uStr(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.VAPID_SUBJECT || "mailto:admin@elegan.app" }));
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, te(head + "." + claims));
+  return head + "." + claims + "." + b64u(sig);
+}
+// Tek aboneliğe şifreli bildirim gönderir; HTTP durum kodunu döndürür (404/410: abonelik ölü)
+async function webPush(env, sub, payload) {
+  const ua = b64uToBytes(sub.p256dh), auth = b64uToBytes(sub.auth);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const eph = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey("raw", eph.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", ua, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const secret = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, eph.privateKey, 256));
+  const ikm = await hkdf(secret, auth, cat(te("WebPush: info\0"), ua, asPub), 32);
+  const cek = await hkdf(ikm, salt, te("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await hkdf(ikm, salt, te("Content-Encoding: nonce\0"), 12);
+  const aes = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, aes, cat(te(JSON.stringify(payload)), new Uint8Array([2]))));
+  const body = cat(salt, new Uint8Array([0, 0, 16, 0]), new Uint8Array([65]), asPub, ct);   // rs = 4096
+  const jwt = await vapidJwt(env, new URL(sub.endpoint).origin);
+  const r = await fetch(sub.endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream",
+      TTL: "86400", Urgency: "high",
+      Authorization: "vapid t=" + jwt + ", k=" + env.VAPID_PUBLIC,
+    },
+    body,
+  });
+  return r.status;
+}
+async function fsList(env, path, size) {
+  const t = await saToken(env);
+  const r = await fetch("https://firestore.googleapis.com/v1/" + fsRoot(env) + "/" + path + "?pageSize=" + (size || 5), { headers: { Authorization: "Bearer " + t } });
+  if (r.status === 404) return [];
+  if (!r.ok) throw Object.assign(new Error("fs_list"), { code: "upstream_" + r.status });
+  const d = await r.json();
+  return (d.documents || []).map(x => ({ id: x.name.split("/").pop(), ...fsDec({ mapValue: { fields: x.fields || {} } }) }));
+}
+// Her alıcının (en fazla 3) aboneliğine gönderir; ölü abonelikleri siler
+async function pushTo(env, uids, payload) {
+  if (!env.VAPID_PUBLIC || !env.VAPID_PRIVATE || !env.FIREBASE_SA) return { sent: 0, gone: 0 };
+  let sent = 0, gone = 0;
+  await Promise.all(uids.map(async uid => {
+    try {
+      const subs = (await fsList(env, "users/" + uid + "/push", 3)).filter(x => x.endpoint && x.p256dh && x.auth && pushHostOk(x.endpoint));
+      await Promise.all(subs.map(async sb => {
+        try {
+          const st = await webPush(env, sb, payload);
+          if (st >= 200 && st < 300) sent++;
+          else if (st === 404 || st === 410) {
+            gone++;
+            await fsCommit(env, [{ delete: fsRoot(env) + "/users/" + uid + "/push/" + sb.id }]).catch(() => {});
+          }
+        } catch {}
+      }));
+    } catch {}
+  }));
+  return { sent, gone };
+}
+async function handlePush(req, env, url) {
+  const origin = req.headers.get("Origin") || "";
+  const cors = corsHeaders(origin, env);
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (url.pathname !== "/push/send" || req.method !== "POST") return json({ error: "not_found" }, 404, cors);
+  if (!env.VAPID_PUBLIC || !env.VAPID_PRIVATE || !env.FIREBASE_SA) return json({ error: "push_not_configured" }, 503, cors);
+
+  let user;
+  try { user = await verifyFirebase((req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""), env.FIREBASE_PROJECT_ID || "elegan-one"); }
+  catch { return json({ error: "unauthorized" }, 401, cors); }
+  const uid = user.sub;
+
+  let body;
+  try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400, cors); }
+  const chat = String(body.chat || ""), kind = body.kind === "group" ? "group" : "dm";
+  const text = String(body.text || "").replace(/\s+/g, " ").trim().slice(0, 200);
+  if (!/^[A-Za-z0-9_-]{3,120}$/.test(chat) || !text) return json({ error: "bad_request" }, 400, cors);
+  if (!grLimit("p:" + uid, 60, 60000)) return json({ error: "rate_limited" }, 429, cors);
+
+  try {
+    const me = await fsGet(env, "users/" + uid);
+    const myName = String((me && me.name) || user.name || "OneM").replace(/[\r\n]+/g, " ").slice(0, 60);
+    let rcpts, payload;
+    if (kind === "dm") {
+      const parts = chat.split("_");
+      if (parts.length !== 2 || !parts.includes(uid)) return json({ error: "forbidden" }, 403, cors);
+      const other = parts[0] === uid ? parts[1] : parts[0];
+      if (other === uid) return json({ ok: true, sent: 0, gone: 0 }, 200, cors);
+      if (await fsGet(env, "users/" + other + "/blocks/" + uid)) return json({ ok: true, sent: 0, gone: 0 }, 200, cors);
+      rcpts = [other];
+      payload = { t: myName, b: text.slice(0, 120), tag: chat, c: chat, k: "dm" };
+    } else {
+      const g = await fsGet(env, "groups/" + chat);
+      const members = g && Array.isArray(g.members) ? g.members.map(String) : [];
+      if (!g || !members.includes(uid)) return json({ error: "forbidden" }, 403, cors);
+      rcpts = members.filter(m => m !== uid).slice(0, 12);
+      payload = { t: String(g.name || "OneM").slice(0, 80), b: (myName + ": " + text).slice(0, 120), tag: chat, c: chat, k: "group" };
+    }
+    const r = await pushTo(env, rcpts, payload);
+    return json({ ok: true, ...r }, 200, cors);
+  } catch (e) {
+    return json({ error: e.code || "upstream_unreachable" }, 502, cors);
+  }
+}
+
+// ============================================================
 // GRapİ: mesaj API'si
-// POST /grapi/send  { key, text, to?: "e-posta | uid", club?: true }
-// - Anahtar (grapi-...) herkese açık olabilir; yalnızca kayıtlı site adresinden (Origin) çalışır.
+// POST /grapi/send  { key, text, to?: "#kimlik | e-posta | uid | #sirius", club?: true, messages?, mode?, name? }
+// - to: "#k7m2xq"        -> kimliği bu olan kişi, grup ya da kulüp (kimlikler sabit ve rastgeledir)
+//   to: "kisi@mail.com"  -> e-postası bu olan kişi
+//   to: "#sirius"        -> Sirius yapay zekâsı: sohbet ya da görsel cevabı yanıtta döner (mesaj yazılmaz)
+//   to yok + club:true   -> anahtara bağlı kulüp (eski davranış)
+// - İki anahtar türü: herkese açık "grapi-<28>" (frontend; site adresi yazılıysa Origin kontrolü, boşsa yalnızca #sirius)
+//   ve gizli "grapi-sk-<40>" (backend; Origin aranmaz; Firestore'da yalnızca SHA-256 özeti: grapi/sk_<özet>).
 // - Yazma işlemleri Firestore REST ile, FIREBASE_SA (servis hesabı JSON) gizli değişkeniyle yapılır.
 // ============================================================
 const grRate = new Map();
@@ -335,6 +482,14 @@ function grLimit(k, max, ms) {
   if (grRate.size > 5000) grRate.clear();
   return true;
 }
+
+// Bulunamayan hedef denemelerini sayar (kimlik/e-posta taramasını zorlaştırmak için)
+function grCount(k, ms) {
+  const n = Date.now();
+  return (grRate.get(k) || []).filter(t => n - t < ms).length;
+}
+const PID_RE = /^#[a-z0-9]{6}$/;
+const NF_MAX = 10;   // anahtar başına dakikada en fazla 10 bulunamayan hedef
 
 const pemToDer = pem => Uint8Array.from(atob(pem.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "")), c => c.charCodeAt(0));
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -403,10 +558,11 @@ function hostOk(origin, domain) {
   domain = String(domain || "").toLowerCase();
   return !!domain && (h === domain || h.endsWith("." + domain));
 }
-async function sha20(s) {
+async function sha256hex(s) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 20);
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
+async function sha20(s) { return (await sha256hex(s)).slice(0, 20); }
 
 async function handleGrapi(req, env, url) {
   const origin = req.headers.get("Origin") || "";
@@ -423,54 +579,145 @@ async function handleGrapi(req, env, url) {
 
   let body;
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400, cors); }
+  // İki anahtar türü:
+  //  - Herkese açık anahtar  "grapi-" + 28 harf/rakam: frontend'e konabilir. Site adresi yazılıysa yalnızca o adresten çalışır.
+  //    Site adresi yazılmamışsa her yerden çalışır ama yalnızca #sirius'a (yapay zekâ) erişir.
+  //  - Gizli anahtar         "grapi-sk-" + 40 harf/rakam: sunucuya (backend) konur, site adresi aranmaz, tüm hedefler açıktır.
+  //    Firestore'da yalnızca SHA-256 özeti tutulur (grapi/sk_<özet>); anahtar bir kez gösterilir.
   const key = String(body.key || "");
-  if (!/^grapi-[A-Za-z0-9]{28}$/.test(key)) return json({ error: "invalid_key" }, 401, cors);
-  // Anahtar herkese açık olabilir; güvenlik site adresi (Origin) kontrolündedir.
-  if (!origin) return json({ error: "origin_required" }, 403, cors);
+  const isPriv = /^grapi-sk-[A-Za-z0-9]{40}$/.test(key);
+  if (!isPriv && !/^grapi-[A-Za-z0-9]{28}$/.test(key)) return json({ error: "invalid_key" }, 401, cors);
 
+  const toRaw = String(body.to == null ? "" : body.to).trim();
+  const isSirius = toRaw.toLowerCase() === "#sirius";
   const text = String(body.text || "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, 1000);
-  if (!text) return json({ error: "no_text" }, 400, cors);
+  const histIn = isSirius && Array.isArray(body.messages) ? body.messages : null;
+  if (!text && !histIn) return json({ error: "no_text" }, 400, cors);
 
   try {
-    if (!grLimit("k:" + key, 30, 60000)) return json({ error: "rate_limited" }, 429, cors);
-    const kd = await fsGet(env, "grapi/" + key);
-    if (!kd || !kd.owner) return json({ error: "invalid_key" }, 401, cors);
-    if (!hostOk(origin, kd.domain)) return json({ error: "domain_mismatch" }, 403, cors);
+    const kid = isPriv ? "sk_" + await sha256hex(key) : key;
+    if (!grLimit("k:" + kid, isPriv ? 120 : 30, 60000)) return json({ error: "rate_limited" }, 429, cors);
+    const kd = await fsGet(env, "grapi/" + kid);
+    if (!kd || !kd.owner || (isPriv !== (kd.kind === "private"))) return json({ error: "invalid_key" }, 401, cors);
+    if (!isPriv) {
+      if (kd.domain) {
+        if (!origin) return json({ error: "origin_required" }, 403, cors);
+        if (!hostOk(origin, kd.domain)) return json({ error: "domain_mismatch" }, 403, cors);
+      } else if (!isSirius) {
+        return json({ error: "open_key_scope" }, 403, cors);   // alan adsız anahtar yalnızca #sirius
+      }
+    }
+
+    // --- #sirius: yapay zekâ (sohbet ya da görsel). Mesaj yazılmaz, yanıt doğrudan döner.
+    if (isSirius) {
+      if (!env.GROQ_API_KEY) return json({ error: "server_not_configured" }, 500, cors);
+      const open = !isPriv && !kd.domain;
+      const ip = req.headers.get("CF-Connecting-IP") || "";
+      if (open && ip && !grLimit("sip:" + ip, 20, 60000)) return json({ error: "rate_limited" }, 429, cors);
+      const msgs = (histIn || [{ role: "user", content: text }])
+        .filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+        .slice(-20).map(m => ({ role: m.role, content: m.content.slice(0, 2000) }));
+      if (!msgs.length || msgs[msgs.length - 1].role !== "user" || !msgs[msgs.length - 1].content.trim()) return json({ error: "no_message" }, 400, cors);
+      const lim = isPriv ? { chat: 60, image: 20 } : { chat: 20, image: 5 };
+      const gate = k => grLimit((k === "image" ? "si:" : "sc:") + kid, lim[k], 60000)
+        && (!(open && ip && k === "image") || grLimit("sii:" + ip, 5, 60000));
+      const userName = String(body.name || "").replace(/[\r\n]+/g, " ").slice(0, 60) || "Kullanıcı";
+      const r = await siriusCore(env, { groupMode: false, msgs, last: msgs[msgs.length - 1].content, prevG: null, userName, mode: body.mode, gate });
+      return json(r.status === 200 ? { ok: true, target: "sirius", ...r.data } : r.data, r.status, cors);
+    }
 
     const D = fsRoot(env);
     const id = crypto.randomUUID().replace(/-/g, "").slice(0, 20);
     const botUid = "grapi-bot-" + await sha20(key);          // alt çizgi yok: sohbet kimliği "uidA_uidB" biçimindedir
     const bname = String(kd.name || "GRapİ").slice(0, 40);
 
-    // --- Kulüp mesajı: kulüp adıyla, bot olarak
-    if (body.club === true) {
+    // --- Hedef çözümleme
+    // a) to boşsa: club:true -> anahtara bağlı kulüp, değilse no_target
+    // b) to "#" ile başlıyorsa: kimlik (kişi / kulüp / grup)
+    // c) to "@" içeriyorsa: e-posta
+    // d) 20-40 karakterlik düz uid (eski davranış)
+    const raw = toRaw;
+    // Bulunamayan hedefler anahtar başına dakikada 10 ile sınırlı; sınıra ulaşan anahtar bir süre hiç hedef çözemez.
+    const miss = code => { grLimit("nf:" + key, NF_MAX, 60000); return json({ error: code }, 404, cors); };
+    if (raw && grCount("nf:" + key, 60000) >= NF_MAX) return json({ error: "rate_limited" }, 429, cors);
+
+    let tg;
+    if (!raw) {
+      if (body.club !== true) return json({ error: "no_target" }, 400, cors);
       if (!kd.club) return json({ error: "no_club" }, 403, cors);
-      if (!grLimit("c:" + key, 20, 60000)) return json({ error: "rate_limited" }, 429, cors);
-      const club = await fsGet(env, "clubs/" + encodeURIComponent(kd.club));
-      if (!club) return json({ error: "no_club" }, 404, cors);
+      tg = { kind: "club", ref: String(kd.club), pid: "" };
+    } else if (raw[0] === "#") {
+      const pid = raw.toLowerCase();
+      if (!PID_RE.test(pid)) return json({ error: "bad_target" }, 400, cors);
+      const rec = await fsGet(env, "ids/" + encodeURIComponent(pid));   // "#" adreste %23 olmalı
+      if (!rec || !rec.ref || !["user", "club", "group"].includes(rec.type)) return miss("target_not_found");
+      tg = { kind: rec.type, ref: String(rec.ref), pid };
+    } else if (raw.includes("@")) {
+      const e = await fsGet(env, "emails/" + encodeURIComponent(raw.toLowerCase()));
+      if (!e || !e.uid) return miss("user_not_found");
+      tg = { kind: "user", ref: String(e.uid), pid: "" };
+    } else if (/^[A-Za-z0-9]{20,40}$/.test(raw)) {
+      tg = { kind: "user", ref: raw, pid: "" };
+    } else {
+      return miss("user_not_found");
+    }
+    // Kimlikle gelen hedefte kayıttaki ref ile hedef belgedeki pid birbirini doğrulamalı
+    const gone = () => miss(tg.pid ? "target_not_found" : "user_not_found");
+
+    // --- Kulüp mesajı: kulüp adıyla, bot olarak
+    if (tg.kind === "club") {
+      const club = await fsGet(env, "clubs/" + encodeURIComponent(tg.ref));
+      if (!club) return tg.pid ? miss("target_not_found") : json({ error: "no_club" }, 404, cors);
+      if (tg.pid && club.pid !== tg.pid) return miss("target_not_found");
       const isAdm = club.owner === kd.owner || (Array.isArray(club.admins) && club.admins.includes(kd.owner));
       if (!isAdm) return json({ error: "club_forbidden" }, 403, cors);
+      if (!grLimit("c:" + key + ":" + tg.ref, 20, 60000)) return json({ error: "rate_limited" }, 429, cors);
       await fsCommit(env, [{
-        update: { name: D + "/clubs/" + kd.club + "/messages/" + id, fields: { from: FS(botUid), text: FS(text), name: FS(club.name || bname), bot: FB, via: FS("grapi") } },
+        update: { name: D + "/clubs/" + tg.ref + "/messages/" + id, fields: { from: FS(botUid), text: FS(text), name: FS(club.name || bname), bot: FB, via: FS("grapi") } },
         updateTransforms: [{ fieldPath: "at", setToServerValue: "REQUEST_TIME" }],
       }]);
       return json({ ok: true, id, target: "club" }, 200, cors);
     }
 
-    // --- Kişiye mesaj
-    const to = String(body.to || "").trim().toLowerCase();
-    if (!to) return json({ error: "no_target" }, 400, cors);
-    let uid = "";
-    if (to.includes("@")) {
-      const e = await fsGet(env, "emails/" + encodeURIComponent(to));
-      uid = e && e.uid ? String(e.uid) : "";
-    } else if (/^[A-Za-z0-9]{20,40}$/.test(String(body.to).trim())) {
-      uid = String(body.to).trim();
+    // --- Grup mesajı: bot adıyla (anahtardaki ad), yalnızca sahibi/yöneticisi ve üyesi olduğun gruba
+    if (tg.kind === "group") {
+      const g = await fsGet(env, "groups/" + encodeURIComponent(tg.ref));
+      if (!g || g.pid !== tg.pid) return miss("target_not_found");
+      const members = Array.isArray(g.members) ? g.members.map(String) : [];
+      const isAdm = g.owner === kd.owner || (Array.isArray(g.admins) && g.admins.includes(kd.owner));
+      if (!isAdm || !members.includes(kd.owner)) return json({ error: "group_forbidden" }, 403, cors);
+      if (!grLimit("g:" + key + ":" + tg.ref, 20, 60000)) return json({ error: "rate_limited" }, 429, cors);
+      await fsCommit(env, [{
+        update: { name: D + "/groups/" + tg.ref + "/messages/" + id, fields: { from: FS(botUid), text: FS(text), name: FS(bname), bot: FB, via: FS("grapi") } },
+        updateTransforms: [{ fieldPath: "at", setToServerValue: "REQUEST_TIME" }],
+      }]);
+      // Üyelerin sohbet listesi (en fazla 15 üye). Belge yoksa oluşturma; her üye ayrı işlemde, hatalar yutulur.
+      await Promise.all(members.slice(0, 15).map(m =>
+        fsCommit(env, [{
+          update: {
+            name: D + "/users/" + m + "/chats/" + tg.ref,
+            fields: { last: { mapValue: { fields: { text: FS(text.slice(0, 200)), from: FS(botUid), name: FS(bname) } } } },
+          },
+          updateMask: { fieldPaths: ["last.text", "last.from", "last.name"] },
+          updateTransforms: [
+            { fieldPath: "last.at", setToServerValue: "REQUEST_TIME" },
+            { fieldPath: "updated", setToServerValue: "REQUEST_TIME" },
+            { fieldPath: "unread", increment: { integerValue: "1" } },
+          ],
+          currentDocument: { exists: true },
+        }]).catch(() => {})
+      ));
+      await pushTo(env, members.slice(0, 12), { t: String(g.name || bname).slice(0, 80), b: (bname + ": " + text).slice(0, 120), tag: tg.ref, c: tg.ref, k: "group" }).catch(() => {});
+      return json({ ok: true, id, target: "group" }, 200, cors);
     }
-    if (!uid) return json({ error: "user_not_found" }, 404, cors);
-    if (!grLimit("u:" + key + ":" + uid, 5, 60000)) return json({ error: "rate_limited" }, 429, cors);
+
+    // --- Kişiye mesaj
+    const uid = tg.ref;
+    if (!/^[A-Za-z0-9]{20,40}$/.test(uid)) return gone();
     const u = await fsGet(env, "users/" + uid);
-    if (!u) return json({ error: "user_not_found" }, 404, cors);
+    if (!u) return gone();
+    if (tg.pid && u.pid !== tg.pid) return miss("target_not_found");
+    if (!grLimit("u:" + key + ":" + uid, 5, 60000)) return json({ error: "rate_limited" }, 429, cors);
     // Alıcı botu engellediyse mesaj iletilmez
     const blocked = await fsGet(env, "users/" + uid + "/blocks/" + botUid);
     if (blocked) return json({ ok: true, delivered: false }, 200, cors);
@@ -497,6 +744,7 @@ async function handleGrapi(req, env, url) {
         ],
       },
     ]);
+    await pushTo(env, [uid], { t: bname, b: text.slice(0, 120), tag: cid, c: cid, k: "dm" }).catch(() => {});
     return json({ ok: true, id, target: "user", delivered: true }, 200, cors);
   } catch (e) {
     return json({ error: e.code || "upstream_unreachable", detail: e.detail || "" }, 502, cors);

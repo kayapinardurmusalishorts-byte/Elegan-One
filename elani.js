@@ -134,20 +134,56 @@ export function init({getCall,send}){
       palmAt=0;send({t:"el",e:"duel"});startDuel();
     }
   }
-  function loop(){
+  let busy=0; // işlenmekte olan karenin gönderilme zamanı (0: boş)
+  const got=(l,g)=>{busy=0;if(on&&getCall())analyze(l,g)};
+  async function loop(){
     if(!on)return;
     const c=getCall();
-    if(c&&c.cam&&c.selfV){
+    if(c&&c.cam&&c.selfV&&!document.hidden){
       if(vid.srcObject!==c.selfV){vid.srcObject=c.selfV;vid.play().catch(()=>{})}
-      if(vid.readyState>=2)try{const r=rec.recognizeForVideo(vid,performance.now());analyze(r.landmarks,r.gestures[0]&&r.gestures[0][0].categoryName)}catch(e){}
+      if(vid.readyState>=2&&vid.videoWidth&&(!busy||Date.now()-busy>3000))try{await rec.detect(vid)}catch(e){busy=0}
     }
-    timer=setTimeout(loop,70);
+    clearTimeout(timer);timer=setTimeout(loop,rec.wait);
   }
-  async function load(){
+  // Tanıma arka planda (Worker) çalışır: görüntü ve arayüz donmaz
+  const WORKER=`let rec;onmessage=async e=>{const m=e.data;
+    if(m.cdn){try{self.module={exports:{}};self.exports=self.module.exports;
+      (0,eval)(await(await fetch(m.cdn+"/vision_bundle.cjs")).text());
+      const V=self.module.exports,files=await V.FilesetResolver.forVisionTasks(m.cdn+"/wasm");
+      const make=delegate=>V.GestureRecognizer.createFromOptions(files,{baseOptions:{modelAssetPath:m.model,delegate},runningMode:"VIDEO",numHands:2});
+      rec=await make("GPU").catch(()=>make("CPU"));postMessage({ready:1})}catch(x){postMessage({fail:1})}return}
+    let l=[],g;try{const r=rec.recognizeForVideo(m.bmp,m.at);l=r.landmarks;g=r.gestures[0]&&r.gestures[0][0].categoryName}catch(x){}
+    m.bmp.close();postMessage({l,g})}`;
+  function inWorker(){
+    return new Promise((ok,no)=>{
+      const url=URL.createObjectURL(new Blob([WORKER],{type:"text/javascript"})),w=new Worker(url);
+      const fail=()=>{clearTimeout(t);w.terminate();no()},t=setTimeout(fail,30000);
+      w.onerror=fail;
+      w.onmessage=e=>{
+        const m=e.data;
+        if(m.fail)return fail();
+        if(!m.ready)return got(m.l,m.g);
+        clearTimeout(t);
+        ok({wait:100,detect:async v=>{
+          busy=Date.now();
+          const bmp=await createImageBitmap(v,{resizeWidth:320,resizeHeight:Math.round(320*v.videoHeight/v.videoWidth)});
+          w.postMessage({bmp,at:performance.now()},[bmp]);
+        }});
+      };
+      w.postMessage({cdn:CDN,model:MODEL});
+    });
+  }
+  // Worker desteklenmeyen tarayıcı için yedek: küçük kare, seyrek tanıma
+  async function onPage(){
     const m=await import(CDN+"/vision_bundle.mjs"),files=await m.FilesetResolver.forVisionTasks(CDN+"/wasm");
-    const make=delegate=>m.GestureRecognizer.createFromOptions(files,{baseOptions:{modelAssetPath:MODEL,delegate},runningMode:"VIDEO",numHands:2});
-    rec=await make("GPU").catch(()=>make("CPU"));
+    const r=await m.GestureRecognizer.createFromOptions(files,{baseOptions:{modelAssetPath:MODEL,delegate:"CPU"},runningMode:"VIDEO",numHands:2});
+    const cv=document.createElement("canvas"),cx=cv.getContext("2d");
+    return{wait:250,detect:async v=>{
+      cv.width=256;cv.height=Math.round(256*v.videoHeight/v.videoWidth);cx.drawImage(v,0,0,cv.width,cv.height);
+      const x=r.recognizeForVideo(cv,performance.now());got(x.landmarks,x.gestures[0]&&x.gestures[0][0].categoryName);
+    }};
   }
+  async function load(){rec=await inWorker().catch(onPage)}
   async function start(mine){
     const c=getCall();if(on||!c)return;
     if(!c.cam)return show("📷","ElAni için kamerayı aç");
@@ -159,7 +195,7 @@ export function init({getCall,send}){
   }
   function stop(){
     if(on&&getCall()){applyZoom(null,1,.5,.5);send({t:"el",e:"zoom",z:1,x:.5,y:.5})}
-    on=false;clearTimeout(timer);endDuel();zoom=1;pr=null;fx.innerHTML="";help.hidden=true;q.hidden=true;btn.classList.remove("act");
+    on=false;clearTimeout(timer);busy=0;endDuel();zoom=1;pr=null;fx.innerHTML="";help.hidden=true;q.hidden=true;btn.classList.remove("act");
     if(vid){vid.srcObject=null;vid.remove();vid=null}
   }
   function reset(){stop();root.querySelectorAll("video").forEach(v=>{v.style.scale=v.style.translate=""})}

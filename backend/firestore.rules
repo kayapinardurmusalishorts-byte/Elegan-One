@@ -336,6 +336,17 @@ service cloud.firestore {
     // ------------------------------------------------------------
     // One Chat
     // ------------------------------------------------------------
+    // One Chat sıfırlama işareti ("onerest"): yalnızca admins/{uid} belgesi olan hesap yazar.
+    // admins koleksiyonu yalnızca Firebase Konsolu'ndan doldurulur (istemci okuyamaz, yazamaz).
+    match /onechat/reset {
+      allow get: if signedIn();
+      allow create, update: if signedIn()
+        && exists(/databases/$(database)/documents/admins/$(uid()))
+        && request.resource.data.keys().hasOnly(['at','by'])
+        && request.resource.data.at == request.time
+        && request.resource.data.by == uid();
+    }
+
     match /onechat/{week}/m/{mid} {
       allow read: if signedIn();
       allow create: if signedIn()

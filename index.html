@@ -177,6 +177,15 @@ select{height:42px;max-width:150px;margin-inline-start:0}
     <input type="file" id="qFile" accept=".eog,application/octet-stream" hidden>
     <div class="row"><button type="button" id="qBack"></button><span></span></div>
   </section>
+  <section class="view" id="vS">
+    <h1 id="sT"></h1>
+    <div class="f" id="fSn"><label for="snm" id="lSnm"></label><input id="snm" type="text" autocomplete="given-name" maxlength="40"><div class="e" role="alert"></div></div>
+    <div class="f" id="fSs"><label for="ssn" id="lSsn"></label><input id="ssn" type="text" autocomplete="family-name" maxlength="40"><div class="e" role="alert"></div></div>
+    <div class="f" id="fSa"><label for="sag" id="lSag"></label><input id="sag" type="text" inputmode="numeric" maxlength="3"><div class="e" role="alert"></div></div>
+    <div class="msg" role="status"></div>
+    <button class="go" id="sGo" type="button"></button>
+    <div class="row"><button type="button" id="sNo"></button><span></span></div>
+  </section>
   <section class="view" id="vA">
     <h1 id="aT"></h1>
     <div class="pp"><button type="button" id="ppB" aria-label="Photo"><span id="ppI"></span></button><span class="camp"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></span><input type="file" id="ppF" accept="image/*" hidden></div>
@@ -326,13 +335,14 @@ function fail(e){
   if(c==="auth/weak-password")return setErr("fP",t[21]);
   if(c==="auth/operation-not-allowed"||c==="auth/configuration-not-found")return msg(t[46]);
   if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;
+  if(c==="auth/account-exists-with-different-credential")return msg(lang==="tr"?"Bu e-postayla zaten bir hesap var. Önceki yönteminle gir, sonra Hesap Bağla'dan bunu ekle":"An account with this email already exists. Sign in the way you did before, then add this one under Link Accounts");
   msg(t[12]+(c?" ("+c+")":""));
 }
 
 lang=pickLang();
 $("lang").innerHTML=Object.keys(T).map(k=>`<option value="${k}">${T[k][0]}</option>`).join("");
 $("lang").value=lang;
-$("lang").onchange=e=>{lang=e.target.value;store.set("lang",lang);clearErrs();msg();render();flip()};
+$("lang").onchange=e=>{lang=e.target.value;store.set("lang",lang);clearErrs();msg();render();flip();if($("vS").classList.contains("on"))labelSignup()};
 setTheme(pickTheme());
 $("th").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";store.set("theme",t);setTheme(t)};
 $("prov").innerHTML=Object.keys(ICON).map((k,n)=>`<button type="button" class="${ENABLED.includes(k)?"":"off"}" style="--i:${n}" data-p="${k}" title="${NAMES[k]}" aria-label="${NAMES[k]}"><svg viewBox="0 0 24 24">${ICON[k][0]==="<"?ICON[k]:`<path d="${ICON[k]}"/>`}</svg></button>`).join("");
@@ -519,18 +529,44 @@ $("aDel").onclick=async()=>{try{await signOut(auth)}catch(e){}creds=null;cur=nul
 $("lDel").onclick=()=>{forgetSaved();msg(T[lang][39],"ok")};
 function enter(u){
   cur=u;
+  if(store.get("pend")===u.uid)return startSignup(u);
   if(u.email&&u.providerData.some(p=>p.providerId==="password"))store.set("acct",JSON.stringify({e:u.email,n:u.displayName||""}));
   fillAcc();showView("vA");registerMe();loadPP();
 }
-// Bağlı olmayan bir sağlayıcı hesabı yeni hesap açarsa hemen silinir ve giriş reddedilir
+// Sağlayıcıyla ilk kez gelen kullanıcı: kayıt tamamlama adımı (ad, soyad, yaş). Vazgeçerse hesap silinir.
 async function afterProvider(r){
   const ni=getAdditionalUserInfo(r);
-  if(ni&&ni.isNewUser){
-    try{await r.user.delete()}catch(e){try{await signOut(auth)}catch(_){}}
-    provBusy=false;cur=null;creds=null;showView("f");msg(T[lang][45]);return;
-  }
+  if(ni&&ni.isNewUser)store.set("pend",r.user.uid);
   provBusy=false;enter(r.user);
 }
+function labelSignup(){
+  const t=T[lang];
+  $("sT").textContent=t[6];$("sGo").textContent=t[6];$("lSnm").textContent=t[15];$("lSsn").textContent=t[16];$("lSag").textContent=t[17];
+  $("sNo").textContent=lang==="tr"?"Vazgeç":"Cancel";
+}
+function startSignup(u){
+  cur=u;labelSignup();
+  const p=(u.displayName||"").trim().split(/\s+/);
+  $("snm").value=p.length>1?p.slice(0,-1).join(" "):p[0];$("ssn").value=p.length>1?p[p.length-1]:"";$("sag").value="";
+  ["fSn","fSs","fSa"].forEach(i=>setErr(i,""));
+  showView("vS");
+}
+$("sag").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,3)});
+$("sGo").onclick=async()=>{
+  if(busy||!cur)return;msg();
+  const t=T[lang],n=v("snm"),sn=v("ssn"),a=v("sag");
+  setErr("fSn",n?"":t[19]);setErr("fSs",sn?"":t[19]);
+  const ae=!a?t[19]:(+a<13||+a>120)?t[23]:"";setErr("fSa",ae);
+  if(!n||!sn||ae)return;
+  busy=true;$("sGo").classList.add("load");
+  try{await updateProfile(cur,{displayName:n+" "+sn});store.set("pend","");enter(cur)}catch(err){fail(err)}
+  busy=false;$("sGo").classList.remove("load");
+};
+$("sNo").onclick=async()=>{
+  if(busy||!cur)return;
+  try{await cur.delete();store.set("pend","")}catch(e){try{await signOut(auth)}catch(_){}}
+  creds=null;cur=null;showView("f");loadSaved();
+};
 onAuthStateChanged(auth,u=>{
   if(provBusy)return;
   if(u)enter(u);

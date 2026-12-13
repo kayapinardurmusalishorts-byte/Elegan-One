@@ -9,10 +9,9 @@ export function init({getCall,send}){
   el("style","",`
 .elb{font-weight:700;font-size:12px}.elb.act{background:#ffd23f!important;color:#231a00!important}
 .elfx{position:absolute;inset:0;z-index:15;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;text-shadow:0 2px 12px #000}
-.elfx.slow{background:radial-gradient(circle,transparent 30%,rgba(35,10,80,.75));transition:background 1s}
+.elfx.slow{box-shadow:inset 0 0 40px 6px rgba(150,110,255,.55)}
 .elfx b{font-size:clamp(34px,9vw,72px);animation:elpop .9s cubic-bezier(.2,1.6,.4,1)}.elfx span{font-size:18px}
 @keyframes elpop{from{transform:scale(.3);opacity:0}}
-#call.elslow video{filter:saturate(1.5) contrast(1.15);transition:filter 1s}
 .elhr{position:absolute;z-index:6;transform:translate(-50%,-50%);line-height:1;pointer-events:none}
 .elhr i{display:block;font-style:normal;animation:elbeat .7s ease-in-out infinite}
 @keyframes elbeat{50%{transform:scale(1.15)}}
@@ -77,10 +76,27 @@ export function init({getCall,send}){
     });
   }
 
+  // Ağır çekim: canlı kareler biriktirilip 0,4 hızda oynatılır; bitince canlı görüntüye dönülür
+  let slowStop=null;
+  function slowMo(){
+    const list=[...root.querySelectorAll("video")].filter(v=>v!==vid&&v.videoWidth&&v.clientWidth).map(v=>{
+      const cv=document.createElement("canvas");cv.width=320;cv.height=Math.round(320*v.videoHeight/v.videoWidth);
+      cv.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none";
+      for(const p of ["transform","scale","translate"])cv.style[p]=v.style[p];
+      const cx=cv.getContext("2d");cx.drawImage(v,0,0,cv.width,cv.height);v.after(cv);
+      return{v,cv,cx,q:[]};
+    });
+    let live=true;
+    const cap=setInterval(()=>list.forEach(o=>createImageBitmap(o.v,{resizeWidth:o.cv.width,resizeHeight:o.cv.height}).then(b=>live?o.q.push(b):b.close()).catch(()=>{})),50);
+    const play=setInterval(()=>list.forEach(o=>{const b=o.q.shift();if(b){o.cx.drawImage(b,0,0,o.cv.width,o.cv.height);b.close()}}),125);
+    if(ac){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(50,t+1.2);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+1.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.3)}
+    slowStop=()=>{slowStop=null;live=false;clearInterval(cap);clearInterval(play);list.forEach(o=>{o.q.forEach(b=>b.close());o.cv.remove()})};
+  }
+
   function startDuel(){
     const c=getCall();if(duel||!c||c.peers.size!==1)return;
     const d=duel={mine:null,theirs:null,open:true};
-    root.classList.add("elslow");fx.classList.add("slow");recent=[];
+    fx.classList.add("slow");recent=[];slowMo();
     ["Taş…","Kağıt…","Makas…","Şimdi!"].forEach((w,i)=>setTimeout(()=>duel===d&&show(w,"Elini göster",0),i*1100));
     setTimeout(()=>{
       if(duel!==d)return;
@@ -90,13 +106,13 @@ export function init({getCall,send}){
     },4200);
   }
   function result(){
-    const d=duel;if(!d||!d.open||!d.mine||!d.theirs)return;d.open=false;
+    const d=duel;if(!d||!d.open||!d.mine||!d.theirs)return;d.open=false;slowStop&&slowStop();
     const a=RPS[d.mine],b=RPS[d.theirs],beats={Closed_Fist:"Victory",Victory:"Open_Palm",Open_Palm:"Closed_Fist"};
     const title=!a||!b?"El görünmedi":d.mine===d.theirs?"Berabere":beats[d.mine]===d.theirs?"Kazandın 🎉":"Kaybettin";
     show(title,`Sen ${a?a[0]+" "+a[1]:"?"}, rakip ${b?b[0]+" "+b[1]:"?"}`,3500);
     setTimeout(()=>{if(duel===d)endDuel()},3500);
   }
-  function endDuel(){duel=null;root.classList.remove("elslow");fx.classList.remove("slow")}
+  function endDuel(){duel=null;slowStop&&slowStop();fx.classList.remove("slow")}
 
   function analyze(hands,g){
     const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),now=Date.now();

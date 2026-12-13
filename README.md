@@ -123,11 +123,11 @@ GRapİ, sitenden ya da kodundan OneM'e mesaj göndermeni sağlayan API'dir. Mesa
 ### 1. Anahtar almak
 1. OneM'de **Ayarlar > Guite > GRapİ** bölümünü aç.
 2. **Bot adı** yaz. Alıcı mesajı bu adla görür.
-3. **Site adresini** yaz (örn. `ornek.com`). Anahtar yalnızca bu adresten ve alt alan adlarından çalışır (`shop.ornek.com` gibi). Boş bırakırsan anahtar her yerden çalışır ama yalnızca `#sirius` kullanabilir (aşağıdaki "Anahtar türleri").
+3. **Site adresini** yaz (örn. `ornek.com`). Anahtar yalnızca bu adresten ve alt alan adlarından çalışır (`shop.ornek.com` gibi). Site adresi zorunludur.
 4. Anahtara bağlı kulübe `club: true` ile mesaj atacaksan yöneticisi olduğun bir kulüp seç. Kimlikle hedeflemek için kulüp seçmen gerekmez.
-5. **Herkese açık anahtar al**'a dokun. Anahtar `grapi-` ile başlar (örn. `grapi-Ab3dEf...`). **Kopyala** düğmesi anahtarı panoya alır ve düğmede "Kopyalandı ✓" yazar. Sunucu için **Gizli anahtar al**'a dokun: `grapi-sk-` ile başlar ve yalnızca bir kez gösterilir.
+5. **Public + Private anahtar al**'a dokun; iki anahtar aynı adla oluşur. Anahtar `grapi-` ile başlar (örn. `grapi-Ab3dEf...`). **Kopyala** düğmesi anahtarı panoya alır ve düğmede "Kopyalandı ✓" yazar. Sunucu için gizli anahtar `grapi-sk-` ile başlar ve yalnızca bir kez gösterilir.
 
-En fazla 5 anahtar alınabilir. Anahtar kodun içinde herkese görünür durabilir; güvenlik site adresi kontrolündedir. Anahtarı istediğin an **Sil** ile iptal edebilirsin.
+En fazla 10 anahtar (5 çift) alınabilir. Anahtar kodun içinde herkese görünür durabilir; güvenlik site adresi kontrolündedir. Anahtarı istediğin an **Sil** ile iptal edebilirsin.
 
 ### 2. Mesaj göndermek
 İstek, kayıtlı site adresinden açılan bir sayfadan `POST` ile şu adrese gider:
@@ -175,7 +175,7 @@ fetch("https://sirius.kayapinardurmusalishorts.workers.dev/grapi/send", {
 | --- | --- | --- |
 | Biçim | `grapi-` + 28 harf/rakam | `grapi-sk-` + 40 harf/rakam |
 | Nereye konur | Frontend (tarayıcı) kodu | Yalnızca sunucu (backend), ortam değişkeni |
-| Site adresi kontrolü | Adres yazılıysa var (`domain_mismatch`, `origin_required`). Adres boşsa yok, ama yalnızca `#sirius` kullanabilir (`open_key_scope`) | Yok, `Origin` aranmaz |
+| Site adresi kontrolü | Var, adres zorunlu (`domain_required`, `domain_mismatch`, `origin_required`) | Yok, `Origin` aranmaz |
 | Hedefler | Kişi, grup, kulüp, e-posta, `#sirius` (adres yazılıysa) | Hepsi |
 | Genel sınır | Dakikada 30 istek | Dakikada 120 istek |
 | Saklama | Anahtarın kendisi `grapi/{anahtar}` | Yalnızca SHA-256 özeti `grapi/sk_{özet}`; ham anahtar hiçbir yerde saklanmaz, oluşturulurken bir kez gösterilir |
@@ -361,7 +361,7 @@ GRapİ, site ve uygulama sahiplerinin OneM kullanıcılarına ya da yöneticisi 
 - Anahtar yalnızca kayıtlı site adresi için verilir. Başkasının sitesi için anahtar alamazsın.
 - Anahtarı satamaz, kiralayamaz ya da başkalarının kullanımına açık bir hizmet olarak sunamazsın.
 - Anahtar kötüye kullanıldıysa ya da sızdıysa hemen sil ve yenisini al.
-- Hesap başına en fazla 5 anahtar alınabilir. Sınırı aşmak için yeni hesap açmak yasaktır.
+- Hesap başına en fazla 10 anahtar alınabilir. Sınırı aşmak için yeni hesap açmak yasaktır.
 
 ### 3. İzin verilen kullanım
 - Kendi siten ya da uygulaman için bildirimler (sipariş, durum, hatırlatma, uyarı)

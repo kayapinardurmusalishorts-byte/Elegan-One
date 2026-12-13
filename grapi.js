@@ -12,7 +12,7 @@
  *
  * Anahtar türleri:
  *   grapi-<28>    herkese açık anahtar: frontend'e konabilir. Site adresi yazılıysa yalnızca o adresten çalışır;
- *                 site adresi boşsa her yerden çalışır ama yalnızca #sirius'a (GRapI.ask) erişir.
+ *                 site adresi zorunludur.
  *   grapi-sk-<40> gizli anahtar: yalnızca sunucuda (Node vb.) kullan, ASLA tarayıcı koduna koyma. Site adresi aranmaz.
  *                 Sunucuda: GRapI.send({ key: process.env.GRAPI_SECRET, to: "#k7m2xq", text: "Merhaba" })
  *                 (Node 18+ ile bu dosyayı require edebilirsin; fetch yerleşiktir.)

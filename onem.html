@@ -3638,26 +3638,33 @@ const sirMark=()=>sirMarkP=sirMarkP||new Promise(res=>{
     const x=cv.getContext("2d");x.drawImage(im,0,0);
     const d=x.getImageData(0,0,cv.width,cv.height),p=d.data;
     for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=.3*p[i]+.59*p[i+1]+.11*p[i+2];
-    x.putImageData(d,0,0);res(cv);
+    x.putImageData(d,0,0);
+    let l=cv.width,t=cv.height,r=0,b=0;
+    for(let j=0;j<cv.height;j++)for(let i=0;i<cv.width;i++)if(p[(j*cv.width+i)*4+3]>20){l=Math.min(l,i);r=Math.max(r,i);t=Math.min(t,j);b=Math.max(b,j)}
+    if(r<=l||b<=t)return res(cv);
+    const c2=document.createElement("canvas");c2.width=r-l+1;c2.height=b-t+1;c2.getContext("2d").drawImage(cv,-l,-t);res(c2);
   }catch(e){res(null)}};
   im.onerror=()=>{sirMarkP=null;res(null)};
   im.src="logo/sirius.png";
 });
 function sirStamp(x,w,h,logo){
-  const u=Math.min(w,h),sz=Math.round(u*.085),pad=Math.round(u*.035),lh=logo?sz:0,lw=logo?sz*logo.width/logo.height:0;
-  x.save();x.globalAlpha=.55;x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=sz*.2;
-  if(logo)x.drawImage(logo,w-pad-lw,h-pad-lh,lw,lh);
-  x.font=`600 ${Math.round(sz*.72)}px system-ui,sans-serif`;x.fillStyle="#fff";x.textAlign="right";x.textBaseline="middle";
-  x.fillText("Sirius",w-pad-(logo?lw+sz*.25:0),h-pad-sz/2);x.restore();
+  const u=Math.min(w,h),lh=logo?u*.11:0,lw=logo?lh*logo.width/logo.height:0,fs=u*.065,pad=u*.035,cy=h-pad-u*.055;
+  x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+  x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=u*.008;
+  if(logo){x.globalAlpha=.6;x.drawImage(logo,w-pad-lw,cy-lh/2,lw,lh)}
+  x.globalAlpha=.38;x.font=`600 ${Math.round(fs)}px system-ui,sans-serif`;x.fillStyle="#fff";x.textAlign="right";x.textBaseline="middle";
+  x.fillText("Sirius",w-pad-(logo?lw+fs*.3:0),cy);x.restore();
 }
 async function sirShrink(src,mx){
   const logo=await sirMark();
   return new Promise(res=>{
     const im=new Image();
     im.onload=()=>{try{
-      const k=Math.min(1,(mx||640)/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
+      const k=Math.min(1,(mx||1024)/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
       const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.drawImage(im,0,0,w,h);sirStamp(x,w,h,logo);
-      res(cv.toDataURL("image/jpeg",0.72));
+      let q=.92,out=cv.toDataURL("image/jpeg",q);
+      while(out.length>390000&&q>.5){q-=.07;out=cv.toDataURL("image/jpeg",q)} // Firestore kuralı: 400000 sınırı
+      res(out);
     }catch(e){res(src)}};
     im.onerror=()=>res("");
     im.src=src;
@@ -3707,7 +3714,7 @@ async function askSiriusChat(c0,tg,tx){
     if(!reply)throw new Error("empty");
     const extra={ai:true};
     if(d&&typeof d.image==="string"&&/^(data:image\/(jpeg|png|webp);base64,)/.test(d.image)){
-      const im=await sirShrink(d.image,520);
+      const im=await sirShrink(d.image);
       if(im){extra.sImg=im;extra.ip=String(d.prompt||"").slice(0,200)}
     }
     try{await sendTo(tg,extra,reply)}

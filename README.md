@@ -217,7 +217,7 @@ fetch("https://sirius.kayapinardurmusalishorts.workers.dev/grapi/send", {
 
 Yanıt: sohbette `{ ok: true, target: "sirius", type: "chat", reply }`, görselde `{ ok: true, target: "sirius", type: "image", reply, image, prompt }`. `image`, doğrudan `img.src` olarak kullanılan bir `data:image/jpeg;base64,...` adresidir. Görselin devamı için ("pembe olsun") `messages` içine önceki yanıtı asistan mesajı olarak `"İşte çizimin. [Görsel çizildi: " + prompt + "]"` biçiminde ekle. Sirius siyaset, cinsellik ve din konularında konuşmaz, uygunsuz görselleri çizmez. Sirius için Worker'da `GROQ_API_KEY` ve görsel için `AI` (Workers AI) bağlantısı gerekir.
 
-Sınırlar: herkese açık anahtarda dakikada 20 sohbet + 5 görsel (adresi olmayan anahtarda ayrıca IP başına dakikada 20 istek + 5 görsel); gizli anahtarda dakikada 60 sohbet + 20 görsel. Hata kodları: `no_message` (400), `server_not_configured` (500), `image_not_configured`, `image_failed`, `image_prompt_failed`, `empty`, `upstream_*` (502).
+Sınırlar: herkese açık anahtarda dakikada 20 sohbet + 5 görsel; gizli anahtarda dakikada 60 sohbet + 20 görsel. Hata kodları: `no_message` (400), `server_not_configured` (500), `image_not_configured`, `image_failed`, `image_prompt_failed`, `empty`, `upstream_*` (502).
 
 ### Kimlikler (#xxxxxx)
 
@@ -264,7 +264,7 @@ GRapI.send({ key: "grapi-...", to: "#c8h2nb", text: "Yeni duyuru var" });
 | 401 | `invalid_key` | Anahtar geçersiz ya da silinmiş |
 | 403 | `domain_mismatch` | İstek kayıtlı site adresinden gelmiyor |
 | 403 | `origin_required` | İstek tarayıcıdan gelmiyor |
-| 403 | `open_key_scope` | Site adresi olmayan herkese açık anahtar yalnızca `#sirius` kullanabilir |
+| 403 | `domain_required` | Herkese açık anahtarda site adresi yok; silip yeniden al |
 | 403 | `no_club`, `club_forbidden` | Anahtara kulüp bağlı değil ya da kulübün sahibi/yöneticisi değilsin |
 | 403 | `group_forbidden` | Grubun sahibi/yöneticisi ya da üyesi değilsin |
 | 404 | `user_not_found` | Bu e-posta OneM'e kayıtlı değil |

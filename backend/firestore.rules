@@ -386,7 +386,7 @@ service cloud.firestore {
     match /grapi/{key} {
       allow read: if signedIn() && resource.data.owner == uid();
       // İki tür anahtar:
-      //  - Herkese açık: grapi-<28>. Alan adı yazılıysa yalnızca o adresten çalışır; boşsa her yerden çalışır ama yalnızca #sirius'a erişir.
+      //  - Herkese açık: grapi-<28>. Alan adı yazılıysa yalnızca o adresten çalışır; site adresi zorunludur.
       //  - Gizli: belge kimliği anahtarın SHA-256 özeti ("sk_" + 64 onaltılık). Ham anahtar hiçbir yerde saklanmaz.
       allow create: if signedIn()
         && request.resource.data.owner == uid()
@@ -399,8 +399,7 @@ service cloud.firestore {
           (key.matches('grapi-[A-Za-z0-9]{28}')
             && request.resource.data.keys().hasOnly(['owner','name','domain','club','created'])
             && request.resource.data.domain is string
-            && (request.resource.data.domain == ''
-                || (request.resource.data.domain.size() >= 3 && request.resource.data.domain.size() <= 120)))
+            && request.resource.data.domain.size() >= 3 && request.resource.data.domain.size() <= 120)
           ||
           (key.matches('sk_[a-f0-9]{64}')
             && request.resource.data.keys().hasOnly(['owner','name','club','created','kind','hint'])

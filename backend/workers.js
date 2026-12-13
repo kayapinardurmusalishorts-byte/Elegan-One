@@ -600,12 +600,9 @@ async function handleGrapi(req, env, url) {
     const kd = await fsGet(env, "grapi/" + kid);
     if (!kd || !kd.owner || (isPriv !== (kd.kind === "private"))) return json({ error: "invalid_key" }, 401, cors);
     if (!isPriv) {
-      if (kd.domain) {
-        if (!origin) return json({ error: "origin_required" }, 403, cors);
-        if (!hostOk(origin, kd.domain)) return json({ error: "domain_mismatch" }, 403, cors);
-      } else if (!isSirius) {
-        return json({ error: "open_key_scope" }, 403, cors);   // alan adsız anahtar yalnızca #sirius
-      }
+      if (!kd.domain) return json({ error: "domain_required" }, 403, cors);   // public anahtarda site adresi zorunlu
+      if (!origin) return json({ error: "origin_required" }, 403, cors);
+      if (!hostOk(origin, kd.domain)) return json({ error: "domain_mismatch" }, 403, cors);
     }
 
     // --- #sirius: yapay zekâ (sohbet ya da görsel). Mesaj yazılmaz, yanıt doğrudan döner.

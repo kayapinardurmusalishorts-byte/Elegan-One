@@ -3629,12 +3629,34 @@ async function sirSend(text){
   }catch(e){toast(dt("sirErr")+" ("+String(e&&e.message||e).slice(0,110)+")")}
   finally{clearTimeout(to);sirBusy=false;sirWait=false;if(sirOpen)sirRender(true);renderList()}
 }
-function sirShrink(src,mx){
+// Filigran: sağ altta yarı saydam "Sirius" + renksiz logo. Resmin içine işlenir, indirince de kalır.
+let sirMarkP=null;
+const sirMark=()=>sirMarkP=sirMarkP||new Promise(res=>{
+  const im=new Image();
+  im.onload=()=>{try{
+    const cv=document.createElement("canvas");cv.width=im.naturalWidth;cv.height=im.naturalHeight;
+    const x=cv.getContext("2d");x.drawImage(im,0,0);
+    const d=x.getImageData(0,0,cv.width,cv.height),p=d.data;
+    for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=.3*p[i]+.59*p[i+1]+.11*p[i+2];
+    x.putImageData(d,0,0);res(cv);
+  }catch(e){res(null)}};
+  im.onerror=()=>{sirMarkP=null;res(null)};
+  im.src="logo/sirius.png";
+});
+function sirStamp(x,w,h,logo){
+  const u=Math.min(w,h),sz=Math.round(u*.085),pad=Math.round(u*.035),lh=logo?sz:0,lw=logo?sz*logo.width/logo.height:0;
+  x.save();x.globalAlpha=.55;x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=sz*.2;
+  if(logo)x.drawImage(logo,w-pad-lw,h-pad-lh,lw,lh);
+  x.font=`600 ${Math.round(sz*.72)}px system-ui,sans-serif`;x.fillStyle="#fff";x.textAlign="right";x.textBaseline="middle";
+  x.fillText("Sirius",w-pad-(logo?lw+sz*.25:0),h-pad-sz/2);x.restore();
+}
+async function sirShrink(src,mx){
+  const logo=await sirMark();
   return new Promise(res=>{
     const im=new Image();
     im.onload=()=>{try{
       const k=Math.min(1,(mx||640)/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
-      const cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(im,0,0,w,h);
+      const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.drawImage(im,0,0,w,h);sirStamp(x,w,h,logo);
       res(cv.toDataURL("image/jpeg",0.72));
     }catch(e){res(src)}};
     im.onerror=()=>res("");

@@ -799,6 +799,7 @@ padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,calc(50% - 280px)) ca
 #mhd button{width:40px!important;height:40px;flex:none;justify-content:center;border-radius:50%;font-size:18px}
 #menu>button,#menu>label{min-height:48px;font-size:16px;flex-shrink:0}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@900&text=g&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="glow" aria-hidden="true"></div>
@@ -2633,7 +2634,7 @@ function grAgentDl(){
 async function openGuite(){
   const e=grFullEl();grOpen=true;grTab="guide";grDocsO=grDocsHtml();
   const tb=(k,l)=>`<button class="gb" type="button" data-gt="${k}">${esc(l)}</button>`;
-  e.innerHTML=`<div class="grf-h"><b>GRapİ</b><button class="ib" id="grfx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  e.innerHTML=`<div class="grf-h"><b><span class="glogo">g</span> GRapİ</b><button class="ib" id="grfx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div class="grf-b">
 <section class="grf-l"><div class="lkh">GRapİ</div><p class="grp">${esc(dt("grDesc"))}</p><div id="grBox"></div><div class="lkh" style="margin-top:18px">${esc(dt("grIdH"))}</div><p class="grp">${esc(dt("grIdDesc"))}</p><div id="grIdBox"></div></section>
 <div class="grf-r">
@@ -4680,7 +4681,7 @@ function goRoute(hash){
   if(r==="gorunum"||r==="engellenenler")return openSettings(r);
   if(r==="yeni-grup")return openNewGroup();
   if(r==="hakkinda")return openIntro();
-  if(r==="grapi")return openGuite();
+  if(r==="grapi")return openSettings("guite");
   if(r==="sirius")return openSirius();
   if(r==="onechat")return openPub();
   if(r.startsWith("grup/"))return void openById(r.slice(5));
@@ -4712,8 +4713,8 @@ $("q").addEventListener("focus",()=>{listF="";filterList()});
 // ---- Ayarlar: tam ekran. Solda seçili sayfa, sağda (bilgisayarda kendiliğinden gizlenen) menü
 let stOpen=false,stBack=false,stPane="hesabim";
 const stLab=id=>($(id).querySelector("span")||$(id)).textContent.trim();
-const PANES=[["hesabim",0,"mAcct"],["gorunum",0,"mLook"],["bildirim",0,"mNotif"],["engellenenler",0,"mBlocked"],["listeler"]];
-const ACTS=[["mGuite"],["mAbout"],["mSrc"],["mOut"]];
+const PANES=[["hesabim",0,"mAcct"],["gorunum",0,"mLook"],["bildirim",0,"mNotif"],["engellenenler",0,"mBlocked"],["guite",0,"mGuite"],["listeler"]];
+const ACTS=[["mAbout"],["mSrc"],["mOut"]];
 function svgOf(id){const e=$(id)&&$(id).querySelector("svg");return e?e.outerHTML:""}
 const LISTSV='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>';
 {
@@ -4727,6 +4728,8 @@ const LISTSV='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
 #stn button{display:flex;align-items:center;gap:8px;flex:none;padding:8px 12px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;white-space:nowrap}
 #stn button.on{background:var(--bd)}#stn i{font-style:normal;width:24px;display:grid;place-items:center;flex:none}#stn svg,.vst .rail svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.vst .rail svg{width:17px;height:17px}
 .stp{display:none;padding:20px;max-width:720px}.stp.on{display:block}
+.glogo{font:900 1.2em/1 "Red Hat Display",system-ui,sans-serif;text-transform:none;letter-spacing:0}#stn i .glogo{font-size:26px;margin-top:-4px}
+#stGu .grfull{position:static;inset:auto;height:100%;z-index:auto;animation:none;background:none}#stGu #grfx{display:none}#stGu .grf-h{padding-block:10px}.stp[data-p=guite].on{padding:0;max-width:none;height:100%}
 .acc{display:flex;flex-direction:column;gap:12px}
 .acp{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid var(--bd);border-radius:20px;background:var(--fld)}
 .acp b{display:block;font-size:20px}.acp small{color:var(--mut)}
@@ -4761,8 +4764,8 @@ const LISTSV='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
   st.querySelector(".st-h").appendChild($("mq"));
   $("stx").onclick=()=>closeSettings();
   const nav=$("stn"),stp=$("stp"),lists=Object.entries({"":"Tüm sohbetler",...LISTS});
-  nav.innerHTML=PANES.map(([k,,m])=>`<button type="button" data-p="${k}"><i>${m?svgOf(m):LISTSV}</i><span>${m?stLab(m):"Sohbet listesi"}</span></button>`).join("")+ACTS.map(([m])=>`<button type="button" data-a="${m}"><i>${svgOf(m)}</i><span>${stLab(m)}</span></button>`).join("");
-  stp.innerHTML=`<div class="stp" data-p="hesabim"></div><div class="stp" id="stSh" data-p="gorunum"></div><div class="stp" data-p="bildirim"><button class="strow" type="button" data-t="mNotif"><span></span><b id="stN1"></b></button><button class="strow" type="button" data-t="mSnd"><span></span><b id="stN2"></b></button></div><div class="stp" data-p="listeler">${lists.map(([k,n])=>`<button class="strow" type="button" data-l="${k}"><span>${n}</span></button>`).join("")}</div>`;
+  nav.innerHTML=PANES.map(([k,,m])=>`<button type="button" data-p="${k}"><i>${k==="guite"?'<span class="glogo">g</span>':m?svgOf(m):LISTSV}</i><span>${m?stLab(m):"Sohbet listesi"}</span></button>`).join("")+ACTS.map(([m])=>`<button type="button" data-a="${m}"><i>${svgOf(m)}</i><span>${stLab(m)}</span></button>`).join("");
+  stp.innerHTML=`<div class="stp" data-p="hesabim"></div><div class="stp" id="stSh" data-p="gorunum"></div><div class="stp" id="stGu" data-p="guite"></div><div class="stp" data-p="bildirim"><button class="strow" type="button" data-t="mNotif"><span></span><b id="stN1"></b></button><button class="strow" type="button" data-t="mSnd"><span></span><b id="stN2"></b></button></div><div class="stp" data-p="listeler">${lists.map(([k,n])=>`<button class="strow" type="button" data-l="${k}"><span>${n}</span></button>`).join("")}</div>`;
   nav.onclick=e=>{
     const b=e.target.closest("button");if(!b)return;
     if(b.dataset.p)return openSettings(b.dataset.p);
@@ -4824,15 +4827,17 @@ function openSettings(p){
   const shp=p==="gorunum"||p==="engellenenler";
   document.querySelectorAll("#stp .stp").forEach(x=>x.classList.toggle("on",x.dataset.p===p||(shp&&x.id==="stSh")));
   if(shp){$("stSh").appendChild($("sheet"));p==="gorunum"?openLook():openBlocked()}else closeSheet();
+  if(p==="guite"){const e=grFullEl();$("stGu").appendChild(e);openGuite().then(()=>{e.hidden=false})}else if(grOpen)closeGuite();
   if(p==="hesabim")renderAcct();
   if(p==="bildirim"){document.querySelectorAll('.stp[data-p=bildirim] [data-t]').forEach(b=>b.firstElementChild.textContent=stLab(b.dataset.t));stSync()}
 }
 function closeSettings(pop){
-  if(!stOpen)return;stOpen=false;$("st").hidden=true;closeSheet();
+  if(!stOpen)return;stOpen=false;$("st").hidden=true;closeSheet();if(grOpen)closeGuite();
   setTimeout(()=>{if(!stOpen)shHome.insertBefore($("sheet"),shNext)},250);
   if(!pop&&history.state&&history.state.st){stBack=true;history.back()}
 }
 $("bMenu").onclick=()=>openSettings(stOpen?stPane:"hesabim");
+$("mGuite").onclick=()=>openSettings("guite");
 applyLang();setTheme(pickTheme());document.documentElement.dataset.style=pickStyle();
 onAuthStateChanged(auth,u=>{
   if(!u){const m=location.hash.match(/^#join=([\w-]+)/);if(m)store.set("pj",m[1]);else if(location.hash)store.set("pr",location.hash);location.replace("index.html");return}

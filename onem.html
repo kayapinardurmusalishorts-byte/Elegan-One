@@ -886,7 +886,7 @@ padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,calc(50% - 280px)) ca
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signOut,updateProfile,linkWithPopup,sendPasswordResetEmail,GoogleAuthProvider,GithubAuthProvider,FacebookAuthProvider,OAuthProvider} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import {getFirestore,initializeFirestore,doc,setDoc,getDoc,updateDoc,addDoc,deleteDoc,collection,query,orderBy,limit,onSnapshot,writeBatch,increment,serverTimestamp,arrayUnion,arrayRemove,deleteField,Timestamp,getCountFromServer,getDocs,where,documentId} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const app=initializeApp({apiKey:"AIzaSyBLpM7If5-y1UJqkrtPzI4Ie_5kNEpMem0",authDomain:"elegan-one.firebaseapp.com",projectId:"elegan-one",storageBucket:"elegan-one.firebasestorage.app",messagingSenderId:"338807229720",appId:"1:338807229720:web:2c53e96342176983e3626d"});
@@ -4699,18 +4699,32 @@ const ACTS=[["mGuite","⌨️"],["mAbout","ℹ️"],["mSrc","💻"],["mOut","�
 #stn button{display:flex;align-items:center;gap:8px;flex:none;padding:8px 12px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;white-space:nowrap}
 #stn button.on{background:var(--bd)}#stn i{font-style:normal;width:24px;text-align:center}
 .stp{display:none;padding:20px;max-width:720px}.stp.on{display:block}
-.stp[data-p=hesabim].on{max-width:none;padding:0;height:100%}.stp iframe{width:100%;height:100%;border:0;background:transparent}
+.acc{display:flex;flex-direction:column;gap:12px}
+.acp{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid var(--bd);border-radius:20px;background:var(--fld)}
+.acp b{display:block;font-size:20px}.acp small{color:var(--mut)}
+.acav{position:relative;width:84px;height:84px;flex:none;border-radius:50%;border:0;background:var(--bd) center/cover;color:var(--fg);font-size:34px;font-weight:700}
+.acav::after{content:"📷";position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:var(--btn);display:grid;place-items:center;font-size:14px}
+.acc .card{padding:14px 16px;border:1px solid var(--bd);border-radius:18px;background:var(--fld);display:flex;flex-direction:column;gap:10px}
+.acc h3{margin:6px 4px 0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.acc label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mut)}
+.acc input:not([type=file]){padding:11px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;font-size:16px}
+.acc .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acc .pbtn{height:44px;border:0;border-radius:14px;background:var(--btn);color:var(--btnt);font:inherit;font-weight:700}
+.acc .lk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}
+.acc .lk:first-of-type{border-top:0}.acc .lk button{padding:7px 14px;border:1px solid var(--bd);border-radius:999px;background:none;color:inherit;font:inherit}
+.acc .lk em{font-style:normal;color:var(--ok);font-size:13px;font-weight:600}
+.acc .dng{color:var(--err);background:none;border:1px solid var(--bd)}
 .stp[data-p=gorunum].on,.stp[data-p=engellenenler].on{padding:0}
 #stSh .sheet{position:static!important;display:block!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none!important}
 #stSh .shb{width:100%!important;max-height:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;animation:none!important}
 #stSh #shx{display:none}#stSh .sheet[hidden]{display:none!important}
 .strow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 16px;margin-bottom:8px;border:1px solid var(--bd);border-radius:14px;background:var(--fld);color:inherit;font:inherit}
 @media(min-width:900px){
-  .st-b{flex-direction:row}#stp{padding-inline-end:64px}
-  #stn{position:absolute;inset-block:0;inset-inline-end:0;flex-direction:column;width:64px;overflow:hidden;order:0;border:0;border-inline-start:1px solid var(--bd);background:var(--fld);transition:width .25s var(--ease);padding:12px 8px}
+  .st-b{flex-direction:row}#stp{padding-inline-start:64px}
+  #stn{position:absolute;inset-block:0;inset-inline-start:0;flex-direction:column;width:64px;overflow:hidden;order:0;border:0;border-inline-end:1px solid var(--bd);background:var(--fld);transition:width .25s var(--ease);padding:12px 8px}
   #stn:focus-within{width:240px}
-  @media(hover:hover){#stn:hover{width:240px;box-shadow:-20px 0 40px -24px var(--gls)}}
-  @media(hover:none){#stn{width:240px}#stp{padding-inline-end:240px}}
+  @media(hover:hover){#stn:hover{width:240px;box-shadow:20px 0 40px -24px var(--gls)}}
+  @media(hover:none){#stn{width:240px}#stp{padding-inline-start:240px}}
 }`;document.head.appendChild(css);
   const st=document.createElement("div");st.id="st";st.hidden=true;
   st.innerHTML='<div class="st-h"><button class="ib" id="stx" type="button" aria-label="Close"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b></b></div><div class="st-b"><div id="stp"></div><nav id="stn"></nav></div>';
@@ -4734,6 +4748,41 @@ const ACTS=[["mGuite","⌨️"],["mAbout","ℹ️"],["mSrc","💻"],["mOut","�
 }
 const shHome=$("sheet").parentNode,shNext=$("sheet").nextSibling;
 function stSync(){syncToggles();$("stN1").textContent=$("ntfS").textContent;$("stN2").textContent=$("sndS").textContent}
+// ---- Hesabım (OneM'in kendi sayfası): fotoğraf, ad, bağlı servisler, şifre sıfırlama, çıkış
+const A=(tr,en)=>lang==="tr"?tr:en;
+function shrinkPP(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const z=160,c=document.createElement("canvas");c.width=c.height=z;const m=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);URL.revokeObjectURL(im.src);res(c.toDataURL("image/jpeg",.82))};im.onerror=rej;im.src=URL.createObjectURL(file)})}
+function paintAv(){
+  const b=$("acPh");if(!b)return;const p=photos.get("u:"+me.uid)||"";
+  if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p)){b.style.backgroundImage=`url("${p}")`;b.textContent=""}
+  else{b.style.backgroundImage="";b.textContent=(myName()[0]||"?").toUpperCase()}
+}
+function renderAcct(){
+  const h=document.querySelector('.stp[data-p=hesabim]'),p=(me.displayName||"").trim().split(/\s+/);
+  const PV=[["google.com","Google",()=>new GoogleAuthProvider()],["github.com","GitHub",()=>{const g=new GithubAuthProvider();g.addScope("user:email");return g}],["microsoft.com","Microsoft",()=>new OAuthProvider("microsoft.com")],["facebook.com","Facebook",()=>new FacebookAuthProvider()]];
+  const has=id=>me.providerData.some(x=>x.providerId===id),pw=has("password");
+  h.innerHTML=`<div class="acc"><div class="acp"><button class="acav" id="acPh" type="button"></button><div><b>${esc(myName())}</b><small>${esc(me.email||"")}</small></div></div><input id="acF" type="file" accept="image/*" hidden>
+<h3>${A("Bilgilerim","My details")}</h3><div class="card"><div class="two"><label>${A("Ad","First name")}<input id="acN" maxlength="40" value="${esc(p[0]||"")}"></label><label>${A("Soyad","Last name")}<input id="acS" maxlength="40" value="${esc(p.slice(1).join(" "))}"></label></div><label>E-posta<input value="${esc(me.email||"")}" disabled></label><button class="pbtn" id="acSave" type="button">${A("Kaydet","Save")}</button></div>
+<h3>${A("Bağlı servisler","Linked services")}</h3><div class="card">${pw?`<div class="lk"><span>${A("E-posta ve şifre","Email and password")}</span><em>✓</em></div>`:""}${PV.map(([id,n])=>`<div class="lk"><span>${n}</span>${has(id)?"<em>✓ "+A("Bağlı","Linked")+"</em>":`<button type="button" data-l="${id}">${A("Bağla","Link")}</button>`}</div>`).join("")}</div>
+<h3>${A("Güvenlik","Security")}</h3><div class="card">${pw?`<button class="strow" id="acRst" type="button"><span>${A("Şifre sıfırlama e-postası gönder","Send a password reset email")}</span></button>`:`<span style="color:var(--mut);font-size:14px">${A("Bu hesap şifresiz, servisle giriş yapıyor.","This account signs in with a service, no password.")}</span>`}<button class="pbtn dng" id="acOut" type="button">${$("mOut").textContent.trim()}</button></div></div>`;
+  paintAv();
+  if(!photos.has("u:"+me.uid))getDoc(doc(db,"users",me.uid)).then(sn=>{const x=sn.exists()&&sn.data().photo;if(x){photos.set("u:"+me.uid,x);paintAv()}}).catch(()=>{});
+  $("acPh").onclick=()=>$("acF").click();
+  $("acF").onchange=async e=>{
+    const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+    try{const d=await shrinkPP(f);await setDoc(doc(db,"users",me.uid),{photo:d},{merge:true});photos.set("u:"+me.uid,d);paintAv();renderList();toast(A("Fotoğraf güncellendi","Photo updated"))}catch(err){toast(t("err"))}
+  };
+  $("acSave").onclick=async()=>{
+    const n=$("acN").value.trim(),sn=$("acS").value.trim();if(!n)return toast(A("Ad boş olamaz","Name is required"));
+    try{await updateProfile(me,{displayName:(n+" "+sn).trim()});if(me.email)await setDoc(doc(db,"emails",me.email.toLowerCase()),{uid:me.uid,name:myName()},{merge:true});renderAcct();toast(A("Kaydedildi","Saved"))}catch(err){toast(t("err"))}
+  };
+  h.querySelectorAll("[data-l]").forEach(b=>b.onclick=async()=>{
+    const pv=PV.find(x=>x[0]===b.dataset.l);
+    try{await linkWithPopup(me,pv[2]());try{await me.reload()}catch(_){}renderAcct();toast(A("Servis bağlandı","Service linked"))}
+    catch(err){const c=err.code||"";if(c==="auth/credential-already-in-use"||c==="auth/email-already-in-use")toast(A("Bu hesap başka bir OneM hesabına bağlı","This account is linked to another OneM account"));else if(c!=="auth/popup-closed-by-user"&&c!=="auth/cancelled-popup-request")toast(t("err"))}
+  });
+  if($("acRst"))$("acRst").onclick=async()=>{try{await sendPasswordResetEmail(auth,me.email);toast(A("E-posta gönderildi","Email sent"))}catch(err){toast(t("err"))}};
+  $("acOut").onclick=()=>{closeSettings();$("mOut").click()};
+}
 function openSettings(p){
   p=PANES.some(x=>x[0]===p)?p:"hesabim";
   const first=!stOpen;stOpen=true;$("st").hidden=false;$("pmenu").hidden=true;$("menu").hidden=true;
@@ -4746,7 +4795,7 @@ function openSettings(p){
   const shp=p==="gorunum"||p==="engellenenler";
   document.querySelectorAll("#stp .stp").forEach(x=>x.classList.toggle("on",x.dataset.p===p||(shp&&x.id==="stSh")));
   if(shp){$("stSh").appendChild($("sheet"));p==="gorunum"?openLook():openBlocked()}else closeSheet();
-  if(p==="hesabim"){const h=document.querySelector('.stp[data-p=hesabim]');if(!h.firstChild)h.innerHTML='<iframe src="index.html?hesap" title="Hesabım"></iframe>'}
+  if(p==="hesabim")renderAcct();
   if(p==="bildirim"){document.querySelectorAll('.stp[data-p=bildirim] [data-t]').forEach(b=>b.firstElementChild.textContent=stLab(b.dataset.t));stSync()}
 }
 function closeSettings(pop){

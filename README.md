@@ -492,6 +492,16 @@ Politika zaman zaman güncellenebilir; güncel sürüm bu dosyada ve uygulamada 
 
 > Anahtarları asla koda yazma. `GROQ_API_KEY` ve `FIREBASE_SA` yalnızca Cloudflare'de secret olarak tutulmalıdır. Servis hesabı `.json` dosyasını depoya yükleme.
 
+#### Sesli okuma (ElevenLabs)
+
+Sirius cevaplarının yanındaki hoparlör düğmesi Worker'daki `POST /tts` uç noktasını çağırır; ses MP3 olarak döner.
+
+1. elevenlabs.io'da hesap aç (kart gerekmez), Developers > API Keys'ten anahtar oluştur.
+2. Worker > Settings > Variables and Secrets: `ELEVENLABS_API_KEY` adıyla **secret** olarak ekle.
+3. İsteğe bağlı değişkenler: `ELEVEN_VOICE_ID` (varsayılan Sarah), `ELEVEN_MODEL` (varsayılan `eleven_flash_v2_5`), `TTS_MAX` (varsayılan 800 karakter).
+
+Ücretsiz plan ayda 10.000 kredi verir; Flash v2.5 karakter başına yarım kredi harcar, yani yaklaşık 20.000 karakter. Ücretsiz planda ürettiğin sesi yayınlarsan ElevenLabs'e atıf vermen gerekir ve ticari kullanım yoktur. Aynı metin Cloudflare önbelleğinden çalınır, kullanıcı başına dakikada 6 ve günde 40 istek sınırı vardır. Firestore kuralları değişmez.
+
 ### 3. Yayınlama
 Tüm dosyaları ve `logo/` klasörünü bir statik barındırmaya (Vercel, Netlify, GitHub Pages) yükle. Yerelde denemek için:
 

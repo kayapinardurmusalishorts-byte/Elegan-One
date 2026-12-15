@@ -676,6 +676,15 @@ html.mb .sh{padding-block-start:10px}html.mb .ch{padding-block-start:8px}
 
 /* ===== Tanıtım ekranı ===== */
 .intro{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;--bg:#070816;--fg:#f4f5fb;--mut:#a3a9c2;--fld:#12142a;--bd:#2a2e52;--btn:#f4f5fb;--btnt:#0b0d12;--glb:rgba(255,255,255,.14);--gl2:rgba(255,255,255,.08);--glh:rgba(255,255,255,.06);--gls:rgba(0,0,0,.5);color:var(--fg);background:radial-gradient(60% 45% at 25% 18%,rgba(124,92,255,.42),transparent 70%),radial-gradient(55% 40% at 82% 78%,rgba(45,184,230,.32),transparent 70%),#070816;animation:introIn .45s var(--ease) both}
+.vst{display:flex;gap:8px;height:104px}.vst .pn{flex:1;border-radius:12px;background:var(--gl2);padding:10px;display:flex;flex-direction:column;gap:6px}.vst .pn i{height:10px;border-radius:5px;background:var(--glb)}.vst .pn i:first-child{width:50%}.vst .rail{width:38px;border-radius:12px;background:var(--gl2);display:flex;flex-direction:column;gap:7px;align-items:center;padding:9px 0;font-size:15px}
+.vlk{display:flex;flex-wrap:wrap;gap:6px}.vlk span{padding:6px 11px;border-radius:999px;background:var(--gl2);font:600 13px ui-monospace,Menlo,monospace}
+.vkey{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--gl2)}.vkey small{color:var(--mut)}.vkey i{font-style:normal;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid currentColor}
+.vimg{position:relative;height:104px;border-radius:12px;background:linear-gradient(135deg,#a56bff,#3fb8e8 55%,#2fd6b5);overflow:hidden}.vimg img{position:absolute;right:9px;bottom:9px;width:26px;opacity:.55;filter:grayscale(1)}
+:root[data-theme=light] .intro{--bg:#f6f7fc;--fg:#10132a;--mut:#5b6280;--fld:#fff;--bd:#d9dcea;--btn:#10132a;--btnt:#fff;--glb:rgba(16,19,42,.14);--gl2:rgba(16,19,42,.07);--glh:rgba(16,19,42,.04);background:radial-gradient(60% 45% at 25% 18%,rgba(124,92,255,.22),transparent 70%),radial-gradient(55% 40% at 82% 78%,rgba(45,184,230,.2),transparent 70%),#f6f7fc}
+:root[data-theme=light] .ipr i{background:rgba(16,19,42,.15)}:root[data-theme=light] .ipr i.on{background:#10132a}
+:root[data-theme=light] .iskip,:root[data-theme=light] .ishare{background:rgba(16,19,42,.08);color:#10132a}
+:root[data-theme=light] .ipill{border-color:rgba(16,19,42,.3);background:rgba(16,19,42,.05)}:root[data-theme=light] .iv{background:rgba(16,19,42,.03)}
+:root[data-theme=light] .ichip{background:rgba(16,19,42,.08)}:root[data-theme=light] .istart{background:#10132a;color:#fff}
 @keyframes introIn{from{opacity:0}to{opacity:1}}
 @keyframes iSlide{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .itop{padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 0}
@@ -1105,6 +1114,7 @@ function closeUI(){
 function goBack(){if(!cur||cur.bye)return;cur.bye=true;if(history.state&&history.state.chat)history.back();else closeUI()}
 addEventListener("popstate",()=>{
   if(sheetKind&&!$("sheet").hidden){closeSheet();if(cur)history.pushState({chat:1},"");return}
+  if(stOpen||stBack){stBack=false;closeSettings(true);return}
   if(sirOpen){closeSir();return}
   if(cur)closeUI();
 });
@@ -1445,7 +1455,7 @@ function switchTheme(x){
   if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion:reduce)").matches)document.startViewTransition(go);else go();
 }
 // Ayarlar araması: menü öğelerini süzer; "onerest" One Chat'i sıfırlar (yalnızca yönetici, kurallar denetler)
-const menuFilter=q=>[...$("menu").children].forEach(el=>{if(el.id!=="mq"&&el.id!=="mhd")el.hidden=!!q&&!el.textContent.toLocaleLowerCase("tr").includes(q)});
+const menuFilter=q=>document.querySelectorAll("#stn button").forEach(el=>{el.hidden=!!q&&!el.textContent.toLocaleLowerCase("tr").includes(q)});
 $("mq").oninput=async e=>{
   const raw=e.target.value.trim();
   if(raw.toLowerCase()!=="onerest")return menuFilter(raw.toLocaleLowerCase("tr"));
@@ -2149,22 +2159,28 @@ function openLook(){
 $("mLook").onclick=()=>{$("menu").hidden=true;openLook()};
 // ---- Tanıtım ekranı: ilk girişte bir kez açılır, Ayarlar > Hakkında ile tekrar açılır
 //INTRO_START
-const APP_FULL="Elegan OneM",APP_VER="v2.15.2",APP_MODEL="Ryoiki Tenkai";
+const APP_FULL="Elegan OneM",APP_VER="v2.16.0",APP_MODEL="Ryoiki Tenkai";
 const INTRO_T={
   tr:{skip:"Geç",share:"Paylaş: ilk ekranı PNG olarak indir",start:"Başla",model:"MODEL",hint:"Devam etmek için sağa dokun",
     s:[
-      {t:"Sirius her sohbette",b:"Kişi, grup, kulüp ve One Chat'te yazma kutusunun solundaki Sirius logosuna dokun ya da @Sirius yaz. Sirius sohbeti okur, yorum yapar veya çizer; cevabı Sirius adıyla gönderir."},
-      {t:"Hızlı, akıcı sohbetler",b:"Mesajlar sayfa sayfa yüklenir: yukarı kaydırdıkça eskiler gelir. Her sohbet her zaman en son mesajdan açılır."},
-      {t:"Dört stil, tek Görünüm",b:"Klasik, Aurora, İznik ve Cylnt. Tema, stil ve mesaj renkleri Ayarlar > Görünüm'de. Seçtiğin stil hesabına kaydedilir, her cihazda seninle gelir."},
-      {t:"Daha derli toplu liste",b:"One Chat solda, Sirius sağda yan yana durur ve ikisinin avatar zemini aynıdır. Sürüm notlarına Ayarlar > Hakkında'dan tekrar bakabilirsin."}
+      {t:"Sirius çiziyor, filigranı da hazır",b:"Sohbette @Sirius yaz ya da logosuna dokun. Çizdiği resmin sağ altında yarı saydam, renksiz bir Sirius logosu durur; resmi indirsen de gitmez."},
+      {t:"Tam ekran Ayarlar",b:"Solda seçtiğin ayar sayfası, sağda bilgisayarda kendiliğinden gizlenen menü. Hesabım, Görünüm, Bildirim ve ses, Engellenenler ve sohbet listesi tek yerde."},
+      {t:"Her ekranın bir bağlantısı var",b:"Adres çubuğu bulunduğun yeri gösterir: #sirius, #onechat, #kişi@mail.com, #kulüp, #ayarlar/gorunum. Bağlantıyı aç, o ekran açılsın."},
+      {t:"GRapİ: Public + Private tek seferde",b:"Anahtar alırken site adresi zorunlu. Aynı adla iki anahtar oluşur: Public yalnızca senin sitenden çalışır, Private sunucu içindir ve adres kontrolü yoktur."},
+      {t:"Başka servislerle giriş ve kayıt",b:"Google, GitHub ve diğer servislerle hem giriş yap hem kayıt ol. Yeni hesapta ad, soyad ve yaşını onaylarsın; girişin varsa direkt OneM açılır."},
+      {t:"Dört stil, açık ve koyu tema",b:"Classic, Aurora, İznik ve Cylnt. Bu tanıtım da seçtiğin temaya uyar. Stil hesabına kaydedilir, her cihazda seninle gelir."},
+      {t:"Daha derli toplu liste",b:"One Chat solda, Sirius sağda. Liste için Kişiler, Gruplar ve Kulüpler görünümleri de var. Bu notlara Ayarlar > Hakkında'dan tekrar bakabilirsin."}
     ],
     m1:"Akşam toplanıyor muyuz?",m2:"bize bir yorum yap",m3:"Plan güzel, saat 8 herkese uyuyor.",who:"Ayşe",older:"↑ Yukarı kaydırınca 30 mesaj daha",sl:"Yapay zekâ asistanı",one:"One Chat"},
   en:{skip:"Skip",share:"Share: download the first screen as PNG",start:"Get started",model:"MODEL",hint:"Tap right to continue",
     s:[
-      {t:"Sirius in every chat",b:"In DMs, groups, clubs and One Chat, tap the Sirius logo next to the message box or type @Sirius. Sirius reads the chat, comments or draws, and posts its reply as Sirius."},
-      {t:"Fast, smooth chats",b:"Messages load page by page: scroll up and older ones appear. Every chat always opens at the latest message."},
-      {t:"Four styles, one Appearance",b:"Classic, Aurora, Iznik and Cylnt. Theme, style and message colors live in Settings > Appearance. Your style is saved to your account and follows you to every device."},
-      {t:"A tidier list",b:"One Chat on the left, Sirius on the right, with the same avatar background. You can read these notes again from Settings > About."}
+      {t:"Sirius draws, with a watermark",b:"Type @Sirius or tap its logo. Every picture it draws carries a faint, colorless Sirius logo at the bottom right, and it stays when you download it."},
+      {t:"Full-screen Settings",b:"Your chosen settings page on the left, and on desktop a menu on the right that hides itself. Account, Appearance, Notifications and sound, Blocked and chat list in one place."},
+      {t:"Every screen has a link",b:"The address bar shows where you are: #sirius, #onechat, #person@mail.com, #club, #ayarlar/gorunum. Open the link and that screen opens."},
+      {t:"GRapİ: Public + Private at once",b:"A site address is required. Two keys with the same name are created: Public works only from your site, Private is for servers and has no address check."},
+      {t:"Sign in and sign up with other services",b:"Use Google, GitHub and others to sign in or sign up. New accounts confirm name and age; if you are signed in, OneM opens right away."},
+      {t:"Four styles, light and dark",b:"Classic, Aurora, Iznik and Cylnt. This tour follows your theme too. Your style is saved to your account and follows you to every device."},
+      {t:"A tidier list",b:"One Chat on the left, Sirius on the right. The list also has People, Groups and Clubs views. You can read these notes again from Settings > About."}
     ],
     m1:"Are we meeting tonight?",m2:"give us a comment",m3:"Sounds good, 8 pm works for everyone.",who:"Ayşe",older:"↑ Scroll up for 30 more messages",sl:"AI assistant",one:"One Chat"}
 };
@@ -2207,8 +2223,11 @@ function openIntro(){
   const T=INTRO_T[lang]||INTRO_T.en,N=T.s.length+1;let i=0;
   const logo='<img src="logo/sirius.png" alt="">';
   const vis=[
-    `<div class="m"><b class="who">${T.who}</b>${T.m1}<span class="mt">22:20</span></div><div class="m me"><span class="smen">@Sirius</span> ${T.m2}<span class="mt">22:21</span></div><div class="m ai"><b class="who">${logo}Sirius</b>${T.m3}<span class="mt">22:21</span></div>`,
-    `<div class="ichip">${T.older}</div><div class="ifade"><div class="m"><b class="who">${T.who}</b>…<span class="mt">22:14</span></div><div class="m me">…<span class="mt">22:15</span></div><div class="m">…<span class="mt">22:18</span></div></div>`,
+    `<div class="m me"><span class="smen">@Sirius</span> ${T.m2}<span class="mt">22:21</span></div><div class="m ai"><b class="who">${logo}Sirius</b><div class="vimg">${logo}</div><span class="mt">22:21</span></div>`,
+    `<div class="vst"><div class="pn"><i></i><i></i><i></i><i></i></div><div class="rail"><span>👤</span><span>🎨</span><span>🔔</span><span>🚫</span></div></div>`,
+    `<div class="vlk"><span>#sirius</span><span>#onechat</span><span>#ayse@mail.com</span><span>#ayarlar/gorunum</span><span>#grup/…</span></div>`,
+    `<div class="vkey"><b>Blog</b><small>ornek.com</small><i>PUBLIC</i></div><div class="vkey"><b>Blog</b><small>sunucu</small><i>PRIVATE</i></div>`,
+    `<div class="vlk"><span>Google</span><span>GitHub</span><span>Microsoft</span><span>+</span></div><div class="vkey"><b>→</b><small>OneM</small><i>${T.start}</i></div>`,
     `<div class="stlg"><div class="stl"><div class="stlv c"><i></i><i></i></div><b>Classic</b></div><div class="stl"><div class="stlv a"><i></i><i></i></div><b>Aurora</b></div><div class="stl"><div class="stlv t"><i></i><i></i></div><b>Iznik</b></div><div class="stl"><div class="stlv y"><i></i><i></i></div><b>Cylnt</b></div></div>`,
     `<div class="duo"><div class="row on"><div class="av pubav"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .6 3 2.3 3 5"/></svg></div><div class="rc"><div class="r1"><b>${T.one}</b></div><div class="r2"><span>Ali: …</span></div></div></div><div class="row"><div class="av sirav">${logo}</div><div class="rc"><div class="r1"><b>Sirius</b></div><div class="r2"><span>${T.sl}</span></div></div></div></div>`
   ];
@@ -2218,7 +2237,7 @@ function openIntro(){
     <div class="istage" id="istage"></div>`;
   document.body.appendChild(el);
   const stage=el.querySelector("#istage"),bars=[...el.querySelectorAll("#ipr i")];
-  const close=()=>{store.set("introSeen","1");document.removeEventListener("keydown",key);el.remove()};
+  const close=()=>{store.set("introSeen2","1");store.set("introSeen","1");document.removeEventListener("keydown",key);el.remove()};
   const draw=()=>{
     bars.forEach((b,k)=>b.classList.toggle("on",k<=i));
     if(i===0){
@@ -4555,7 +4574,7 @@ function init(){
   ping(true);
   ntfInit();
   pidMine().catch(()=>{});
-  if(store.get("introSeen")!=="1")setTimeout(openIntro,350);
+  if(store.get("introSeen2")!=="1")setTimeout(openIntro,350);
   getDoc(doc(db,"users",me.uid)).then(sn=>{
     const x=sn.exists()?sn.data().style:null,loc=document.documentElement.dataset.style||"classic";
     if(STYLES.includes(x)){if(x!==loc)applyStyle(x)}
@@ -4604,15 +4623,15 @@ function startPub(keep){
 }
 {const m=location.hash.match(/^#join=([\w-]+)/);pendJoin=m?m[1]:(store.get("pj")||null);if(pendJoin){store.set("pj","");history.replaceState(null,"",location.pathname+location.search)}}
 // ---- Adres çubuğu yönlendirme: her ekranın bağlantısı var (GRapİ hedefleri: #sirius, #e-posta, #kulüp-kimliği)
-const SHEET_R={look:"gorunum",blk:"engellenenler",ng:"yeni-grup"},LISTS={kisiler:"Kişiler",gruplar:"Gruplar",kulupler:"Kulüpler"};
+const SHEET_R={ng:"yeni-grup"},LISTS={kisiler:"Kişiler",gruplar:"Gruplar",kulupler:"Kulüpler"};
 let listF="",pendRoute=/^#(chat|join)=/.test(location.hash)?null:(location.hash||store.get("pr")||"");
 store.set("pr","");
 if(pendRoute)history.replaceState(history.state,"",location.pathname+location.search);
 function curRoute(){
+  if(stOpen)return"ayarlar/"+stPane;
   if(grOpen)return"grapi";
   if(document.getElementById("intro"))return"hakkinda";
   if(!$("sheet").hidden&&SHEET_R[sheetKind])return SHEET_R[sheetKind];
-  if(!$("menu").hidden)return"ayarlar";
   if(sirOpen)return"sirius";
   if(!cur)return listF;
   if(cur.pub)return"onechat";
@@ -4629,11 +4648,10 @@ function filterList(){
 function goRoute(hash){
   let r;try{r=decodeURIComponent(hash.replace(/^#/,""))}catch(e){return}
   if(!r||r===curRoute())return;
-  if(grOpen)closeGuite();closeSheet();$("menu").hidden=true;
+  if(stOpen)closeSettings(true);if(grOpen)closeGuite();closeSheet();$("menu").hidden=true;
   if(LISTS[r]){if(sirOpen)closeSir();if(cur)closeUI();listF=r;return filterList()}
-  if(r==="ayarlar")return $("bMenu").click();
-  if(r==="gorunum")return openLook();
-  if(r==="engellenenler")return openBlocked();
+  if(r.startsWith("ayarlar"))return openSettings(r.split("/")[1]);
+  if(r==="gorunum"||r==="engellenenler")return openSettings(r);
   if(r==="yeni-grup")return openNewGroup();
   if(r==="hakkinda")return openIntro();
   if(r==="grapi")return openGuite();
@@ -4665,6 +4683,78 @@ $("q").addEventListener("focus",()=>{listF="";filterList()});
   $("bMenu").addEventListener("click",()=>{h.querySelector("b").textContent=lang==="tr"?"Ayarlar":"Settings";m.scrollTop=0});
   addEventListener("keydown",e=>{if(e.key==="Escape")m.hidden=true});
 }
+// ---- Ayarlar: tam ekran. Solda seçili sayfa, sağda (bilgisayarda kendiliğinden gizlenen) menü
+let stOpen=false,stBack=false,stPane="hesabim";
+const stLab=id=>($(id).querySelector("span")||$(id)).textContent.trim();
+const PANES=[["hesabim","👤","mAcct"],["gorunum","🎨","mLook"],["bildirim","🔔","mNotif"],["engellenenler","🚫","mBlocked"],["listeler","🗂️"]];
+const ACTS=[["mGuite","⌨️"],["mAbout","ℹ️"],["mSrc","💻"],["mOut","🚪"]];
+{
+  const css=document.createElement("style");css.textContent=`
+#st{position:fixed;inset:0;z-index:65;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);animation:fadeIn .2s ease}
+.st-h{flex:none;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px 20px;border-bottom:1px solid var(--bd);background:var(--fld)}
+.st-h b{font-size:18px}#st .st-h #mq{flex:1;width:auto!important;margin:0!important;max-width:320px;margin-inline-start:auto!important}
+.st-b{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+#stp{flex:1;min-height:0;overflow-y:auto}
+#stn{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;order:-1;border-bottom:1px solid var(--bd)}
+#stn button{display:flex;align-items:center;gap:8px;flex:none;padding:8px 12px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;white-space:nowrap}
+#stn button.on{background:var(--bd)}#stn i{font-style:normal;width:24px;text-align:center}
+.stp{display:none;padding:20px;max-width:720px}.stp.on{display:block}
+.stp[data-p=hesabim].on{max-width:none;padding:0;height:100%}.stp iframe{width:100%;height:100%;border:0;background:transparent}
+.stp[data-p=gorunum].on,.stp[data-p=engellenenler].on{padding:0}
+#stSh .sheet{position:static!important;display:block!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none!important}
+#stSh .shb{width:100%!important;max-height:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;animation:none!important}
+#stSh #shx{display:none}#stSh .sheet[hidden]{display:none!important}
+.strow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 16px;margin-bottom:8px;border:1px solid var(--bd);border-radius:14px;background:var(--fld);color:inherit;font:inherit}
+@media(min-width:900px){
+  .st-b{flex-direction:row}#stp{padding-inline-end:64px}
+  #stn{position:absolute;inset-block:0;inset-inline-end:0;flex-direction:column;width:64px;overflow:hidden;order:0;border:0;border-inline-start:1px solid var(--bd);background:var(--fld);transition:width .25s var(--ease);padding:12px 8px}
+  #stn:focus-within{width:240px}
+  @media(hover:hover){#stn:hover{width:240px;box-shadow:-20px 0 40px -24px var(--gls)}}
+  @media(hover:none){#stn{width:240px}#stp{padding-inline-end:240px}}
+}`;document.head.appendChild(css);
+  const st=document.createElement("div");st.id="st";st.hidden=true;
+  st.innerHTML='<div class="st-h"><button class="ib" id="stx" type="button" aria-label="Close"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b></b></div><div class="st-b"><div id="stp"></div><nav id="stn"></nav></div>';
+  document.body.appendChild(st);
+  st.querySelector(".st-h").appendChild($("mq"));
+  $("stx").onclick=()=>closeSettings();
+  const nav=$("stn"),stp=$("stp"),lists=Object.entries({"":"Tüm sohbetler",...LISTS});
+  nav.innerHTML=PANES.map(([k,i,m])=>`<button type="button" data-p="${k}"><i>${i}</i><span>${m?stLab(m):"Sohbet listesi"}</span></button>`).join("")+ACTS.map(([m,i])=>`<button type="button" data-a="${m}"><i>${i}</i><span>${stLab(m)}</span></button>`).join("");
+  stp.innerHTML=`<div class="stp" data-p="hesabim"></div><div class="stp" id="stSh" data-p="gorunum"></div><div class="stp" data-p="bildirim"><button class="strow" type="button" data-t="mNotif"><span></span><b id="stN1"></b></button><button class="strow" type="button" data-t="mSnd"><span></span><b id="stN2"></b></button></div><div class="stp" data-p="listeler">${lists.map(([k,n])=>`<button class="strow" type="button" data-l="${k}"><span>${n}</span></button>`).join("")}</div>`;
+  nav.onclick=e=>{
+    const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.p)return openSettings(b.dataset.p);
+    const m=b.dataset.a;if(m==="mSrc")return $(m).click();
+    closeSettings();$(m).click();
+  };
+  stp.onclick=e=>{
+    const b=e.target.closest(".strow");if(!b)return;
+    if(b.dataset.t){$(b.dataset.t).click();setTimeout(stSync,60);return}
+    closeSettings();if(sirOpen)closeSir();if(cur)goBack();listF=b.dataset.l;filterList();
+  };
+}
+const shHome=$("sheet").parentNode,shNext=$("sheet").nextSibling;
+function stSync(){syncToggles();$("stN1").textContent=$("ntfS").textContent;$("stN2").textContent=$("sndS").textContent}
+function openSettings(p){
+  p=PANES.some(x=>x[0]===p)?p:"hesabim";
+  const first=!stOpen;stOpen=true;$("st").hidden=false;$("pmenu").hidden=true;$("menu").hidden=true;
+  if(first)history.pushState({st:1},"");
+  stPane=p;$("st").querySelector(".st-h b").textContent=lang==="tr"?"Ayarlar":"Settings";
+  PANES.forEach(([k,,m])=>{if(m)document.querySelector(`#stn [data-p=${k}] span`).textContent=stLab(m)});
+  ACTS.forEach(([m])=>document.querySelector(`#stn [data-a=${m}] span`).textContent=stLab(m));
+  if(first){$("mq").value="";menuFilter("")}
+  document.querySelectorAll("#stn [data-p]").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
+  const shp=p==="gorunum"||p==="engellenenler";
+  document.querySelectorAll("#stp .stp").forEach(x=>x.classList.toggle("on",x.dataset.p===p||(shp&&x.id==="stSh")));
+  if(shp){$("stSh").appendChild($("sheet"));p==="gorunum"?openLook():openBlocked()}else closeSheet();
+  if(p==="hesabim"){const h=document.querySelector('.stp[data-p=hesabim]');if(!h.firstChild)h.innerHTML='<iframe src="index.html?hesap" title="Hesabım"></iframe>'}
+  if(p==="bildirim"){document.querySelectorAll('.stp[data-p=bildirim] [data-t]').forEach(b=>b.firstElementChild.textContent=stLab(b.dataset.t));stSync()}
+}
+function closeSettings(pop){
+  if(!stOpen)return;stOpen=false;$("st").hidden=true;closeSheet();
+  setTimeout(()=>{if(!stOpen)shHome.insertBefore($("sheet"),shNext)},250);
+  if(!pop&&history.state&&history.state.st){stBack=true;history.back()}
+}
+$("bMenu").onclick=()=>openSettings(stOpen?stPane:"hesabim");
 applyLang();setTheme(pickTheme());document.documentElement.dataset.style=pickStyle();
 onAuthStateChanged(auth,u=>{
   if(!u){const m=location.hash.match(/^#join=([\w-]+)/);if(m)store.set("pj",m[1]);else if(location.hash)store.set("pr",location.hash);location.replace("index.html");return}

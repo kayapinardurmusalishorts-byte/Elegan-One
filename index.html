@@ -144,7 +144,11 @@ select{height:42px;max-width:150px;margin-inline-start:0}
 .camp{position:absolute;inset-inline-end:0;bottom:0;width:30px;height:30px;border-radius:50%;background:var(--btn);color:var(--btnt);display:grid;place-items:center;pointer-events:none}
 .camp svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-height:760px){.pp{width:72px;margin-bottom:10px}.pp button{width:72px;height:72px;font-size:28px}}
+html.pre body{visibility:hidden}
+html.emb header,html.emb footer,html.emb #aGo{display:none!important}
+html.emb body{min-height:0}
 </style>
+<script>(function(){var e=/[?&]hesap/.test(location.search),c=document.documentElement.classList;c.add(e?"emb":"pre");if(!e)setTimeout(function(){c.remove("pre")},4000)})()</script>
 </head>
 <body>
 <div class="glow" aria-hidden="true"></div>
@@ -527,10 +531,15 @@ function forgetSaved(){
 $("aOut").onclick=async()=>{try{await signOut(auth)}catch(e){}creds=null;cur=null;showView("f");loadSaved()};
 $("aDel").onclick=async()=>{try{await signOut(auth)}catch(e){}creds=null;cur=null;forgetSaved();showView("f");msg(T[lang][39],"ok")};
 $("lDel").onclick=()=>{forgetSaved();msg(T[lang][39],"ok")};
+const EMBED=document.documentElement.classList.contains("emb"),unhide=()=>document.documentElement.classList.remove("pre");
 function enter(u){
   cur=u;
   if(store.get("pend")===u.uid)return startSignup(u);
   if(u.email&&u.providerData.some(p=>p.providerId==="password"))store.set("acct",JSON.stringify({e:u.email,n:u.displayName||""}));
+  if(!EMBED){ // giriş varsa hiçbir şey göstermeden OneM'e geç
+    Promise.race([Promise.resolve().then(registerMe).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>location.replace("onem.html"));
+    return;
+  }
   fillAcc();showView("vA");registerMe();loadPP();
 }
 // Sağlayıcıyla ilk kez gelen kullanıcı: kayıt tamamlama adımı (ad, soyad, yaş). Vazgeçerse hesap silinir.
@@ -545,7 +554,7 @@ function labelSignup(){
   $("sNo").textContent=lang==="tr"?"Vazgeç":"Cancel";
 }
 function startSignup(u){
-  cur=u;labelSignup();
+  cur=u;unhide();labelSignup();
   const p=(u.displayName||"").trim().split(/\s+/);
   $("snm").value=p.length>1?p.slice(0,-1).join(" "):p[0];$("ssn").value=p.length>1?p[p.length-1]:"";$("sag").value="";
   ["fSn","fSs","fSa"].forEach(i=>setErr(i,""));
@@ -570,11 +579,11 @@ $("sNo").onclick=async()=>{
 onAuthStateChanged(auth,u=>{
   if(provBusy)return;
   if(u)enter(u);
-  else{cur=null;creds=null;if($("vA").classList.contains("on"))showView("f");loadSaved()}
+  else{cur=null;creds=null;unhide();if($("vA").classList.contains("on"))showView("f");loadSaved()}
 });
 if(store.get("rd")){
   provBusy=true;
-  getRedirectResult(auth).then(r=>{store.set("rd","");if(r)return afterProvider(r);provBusy=false;if(auth.currentUser)enter(auth.currentUser)}).catch(()=>{store.set("rd","");provBusy=false});
+  getRedirectResult(auth).then(r=>{store.set("rd","");if(r)return afterProvider(r);provBusy=false;if(auth.currentUser)enter(auth.currentUser);else unhide()}).catch(()=>{store.set("rd","");provBusy=false;unhide()});
 }
 $("prov").onclick=async e=>{
   const b=e.target.closest("button");if(!b)return;msg();
@@ -610,7 +619,7 @@ $("provL").onclick=async e=>{
 const myName=()=>((cur&&cur.displayName)||((cur&&cur.email)||"").split("@")[0]||"?").trim();
 function registerMe(){
   if(!cur||!cur.email)return;
-  setDoc(doc(db,"emails",cur.email.toLowerCase()),{uid:cur.uid,name:myName()},{merge:true}).catch(()=>{});
+  return setDoc(doc(db,"emails",cur.email.toLowerCase()),{uid:cur.uid,name:myName()},{merge:true}).catch(()=>{});
 }
 </script>
 <script>

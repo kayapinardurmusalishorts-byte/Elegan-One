@@ -1,12 +1,49 @@
+<p align="center"><img src="logo/sirius.png" alt="Sirius" width="96"></p>
+
 # Elegan OneM
 
-**v1.56.8 "Shamak"**
+![sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-2.16.0-7c5cff) ![web](https://img.shields.io/badge/web-ba%C4%9F%C4%B1ml%C4%B1l%C4%B1ks%C4%B1z-2fd6b5) ![ai](https://img.shields.io/badge/Sirius-yapay%20zek%C3%A2-3fb8e8)
+
+**v2.16.0 "Ryoiki Tenkai"**
 
 Kaynak kod: https://github.com/kayapinardurmusalishorts-byte/Elegan-One
 
 OneM, [Elegan](https://elegan-one.vercel.app) tarafından geliştirilen, bağımlılıksız bir web mesajlaşma uygulamasıdır. Kişi sohbetleri, gruplar, kulüpler, herkese açık **One Chat**, sesli/görüntülü aramalar, yapay zekâ asistanı **Sirius** ve mesaj API'si **GRapİ** içerir.
 
 > English: OneM is a dependency-free web messenger (DMs, groups, clubs, a public weekly chat, WebRTC calls) with an AI assistant (Sirius) and a message API (GRapİ). The GRapİ guide, example and usage policy are below; setup notes are at the bottom of this page.
+
+## Bir bakışta
+
+```mermaid
+flowchart LR
+  U([Kullanıcı]) --> I[index.html<br/>giriş ve kayıt]
+  I -->|giriş varsa<br/>anında| O[onem.html<br/>OneM]
+  O <--> F[(Firebase<br/>Auth + Firestore)]
+  O <-->|WebRTC| P([Karşı taraf])
+  O --> W[Cloudflare Worker<br/>Sirius + GRapİ]
+  W --> A{{Yapay zekâ}}
+  S[sw.js] -.arka plan bildirimi.-> O
+```
+
+```text
+Ayarlar (tam ekran)
+┌──────────────────────────────────┬────┐
+│  Seçili ayar sayfası             │ 👤 │  ← bilgisayarda sağdaki menü
+│  (Hesabım, Görünüm, Bildirim,    │ 🎨 │    kendiliğinden gizlenir,
+│   Engellenenler, Sohbet listesi) │ 🔔 │    üzerine gelince açılır
+│                                  │ 🚫 │
+└──────────────────────────────────┴────┘
+```
+
+| Adres | Açılan ekran |
+|---|---|
+| `#sirius`, `#onechat` | Sirius sohbeti, One Chat |
+| `#kişi@mail.com` | O kişiyle sohbet (GRapİ'nin e-posta hedefiyle aynı) |
+| `#kulüp-kimliği` | Kulüp (GRapİ kimliğiyle aynı) |
+| `#grup/<id>` | Grup |
+| `#ayarlar/hesabim`, `/gorunum`, `/bildirim`, `/engellenenler`, `/listeler` | Ayarlar sayfaları |
+| `#kisiler`, `#gruplar`, `#kulupler` | Süzülmüş sohbet listesi |
+| `#yeni-grup`, `#hakkinda`, `#grapi` | Yeni grup, Hakkında, GRapİ |
 
 ## İçindekiler
 
@@ -40,23 +77,34 @@ OneM, [Elegan](https://elegan-one.vercel.app) tarafından geliştirilen, bağım
 - Her sohbette (kişi, grup, kulüp, One Chat) yazma kutusunun solundaki Sirius logosuyla ya da mesaja `@Sirius` yazarak çağrılır
 - Sohbeti okur, yorum yapar ya da çizim yapar; cevabı **Sirius** adıyla, ayrı renkli bir balonla gönderir
 - Siyaset, cinsellik ve din konularında konuşmaz; uygunsuz çizim isteklerini reddeder
+- Çizdiği her resmin sağ altına yarı saydam, renksiz Sirius logosu işlenir; resim indirilse de logo kalır
 
 **GRapİ (mesaj API'si)**
 - Sitenden ya da kodundan OneM'deki bir kişiye, gruba veya kulübe mesaj gönderir
 - Her kişi, grup ve kulübün rastgele ve **sabit bir kimliği** (`#k7m2xq` gibi) vardır; hedef kodda kimlikle ya da e-postayla seçilir
 - Gelen mesajlar **BOT** rozetiyle ve ayrı renkli balonla gösterilir; bot sohbetlerine yanıt yazılamaz
 - Kulüp mesajları kulübün adıyla, grup mesajları bot adıyla gelir
-- Anahtar Ayarlar > Guite > GRapİ bölümünden alınır ve yalnızca kaydedilen site adresinden çalışır
+- Anahtar Ayarlar > Guite > GRapİ bölümünden alınır. Site adresi zorunludur ve **Public + Private** anahtar aynı adla tek seferde oluşur: Public yalnızca kayıtlı site adresinden çalışır, Private (`grapi-sk-`) sunucu içindir ve adres kontrolü yoktur
 - Kimlikler aynı ekrandaki **Kimlikler** bölümünde görünür ve kopyalanır
 - GRapİ ekranı tam ekrandır: solda anahtar alma ve Kimlikler, sağ üstte kılavuz / API kodu / politika sekmeleri, sağ altta **AI ajan mı kullanıyordunuz?** bölümü (yapay zeka ajanına tüm kuralları, sınırları ve kullanımı anlatan `grapi.endat` düz metin dosyasını indirir ya da kopyalar)
 - Kullanım kılavuzu, kaynak kod bilgisi ve kullanım politikası uygulamanın içinde de (Ayarlar > Guite > GRapİ) bulunur
 
+**Ayarlar ve gezinme**
+- Tam ekran Ayarlar: solda seçili sayfa, sağda bilgisayarda kendiliğinden gizlenen menü (telefonda üstte şerit)
+- Hesabım sayfası `index.html` hesap ekranını (fotoğraf, bağlı servisler, çıkış) Ayarlar'a gömer
+- Adres çubuğu her ekranı gösterir (`#sirius`, `#kişi@mail.com`, `#ayarlar/gorunum` ...); bağlantı açılınca o ekran açılır
+- Ayarlar'daki arama kutusu menüyü süzer; yöneticiyseniz `onerest` yazmak One Chat'i herkes için sıfırlar (Firestore'da `admins/{uid}` belgesi gerekir)
+
+**Giriş**
+- Google, GitHub ve diğer servislerle hem giriş hem kayıt: ilk gelen kişi ad, soyad ve yaşını onaylar, vazgeçerse hesap silinir
+- `index.html`, girişi olan kullanıcıyı hiçbir şey göstermeden `onem.html`'e yönlendirir
+
 **Görünüm**
-- Koyu / açık tema
+- Koyu / açık tema (Hakkında turu da temaya uyar)
 - Dört stil: **Classic**, **Aurora**, **İznik**, **Cylnt**
 - Kişiye özel mesaj renkleri
 - Seçilen stil Firebase'de `users/{uid}.style` alanına kaydedilir ve her cihazda geçerli olur
-- İlk girişte sürüm ve yenilikleri anlatan tanıtım ekranı; ilk ekran PNG olarak indirilebilir (Ayarlar > Hakkında ile tekrar açılır)
+- İlk açılışta (ve her büyük güncellemeden sonra bir kez) sürüm ve yenilikleri görsellerle anlatan Hakkında turu açılır; ilk ekran PNG olarak indirilebilir (Ayarlar > Hakkında ile tekrar açılır)
 
 ---
 
@@ -462,9 +510,9 @@ Stiller `<html>` etiketindeki `data-style` özelliğiyle seçilir ve yalnızca C
 
 ## Sürüm
 
-Güncel sürüm: **2.15.2, "Ryoiki Tenkai"**. Sürüm bilgisi `onem.html` içindeki `APP_FULL`, `APP_VER` ve `APP_MODEL` sabitlerinde tutulur.
+Güncel sürüm: **2.16.0, "Ryoiki Tenkai"**. Sürüm bilgisi `onem.html` içindeki `APP_FULL`, `APP_VER` ve `APP_MODEL` sabitlerinde tutulur.
 
-Bu sürümde: GRapİ'de `#sirius` (sohbet ve görsel), herkese açık ve gizli anahtar türleri, sabit kimlikler (`#xxxxxx`), tam ekran GRapİ ekranı, arka plan bildirimleri (Web Push) ve yeni okunmamış rozetleri.
+Bu sürümde: tam ekran Ayarlar (sağda kendiliğinden gizlenen menü), her ekran için adres bağlantıları, Public + Private anahtarın tek seferde ve zorunlu site adresiyle alınması, Sirius resimlerinde logo filigranı, diğer servislerle giriş ve kayıt, girişi olana anında yönlendirme, `onerest` ile One Chat sıfırlama ve temaya uyan yeni Hakkında turu.
 
 ## Lisans
 

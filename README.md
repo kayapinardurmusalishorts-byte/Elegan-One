@@ -2,9 +2,9 @@
 
 # Elegan OneM
 
-![sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-2.16.0-7c5cff) ![web](https://img.shields.io/badge/web-ba%C4%9F%C4%B1ml%C4%B1l%C4%B1ks%C4%B1z-2fd6b5) ![ai](https://img.shields.io/badge/Sirius-yapay%20zek%C3%A2-3fb8e8)
+![sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-2.27.0-7c5cff) ![web](https://img.shields.io/badge/web-ba%C4%9F%C4%B1ml%C4%B1l%C4%B1ks%C4%B1z-2fd6b5) ![ai](https://img.shields.io/badge/Sirius-yapay%20zek%C3%A2-3fb8e8)
 
-**v2.16.0 "Ryoiki Tenkai"**
+**v2.27.0 "Ryoiki Tenkai"**
 
 Kaynak kod: https://github.com/kayapinardurmusalishorts-byte/Elegan-One
 
@@ -42,9 +42,9 @@ Ayarlar (tam ekran)
 | `#kişi@mail.com` | O kişiyle sohbet (GRapİ'nin e-posta hedefiyle aynı) |
 | `#kulüp-kimliği` | Kulüp (GRapİ kimliğiyle aynı) |
 | `#grup/<id>` | Grup |
-| `#ayarlar/hesabim`, `/gorunum`, `/bildirim`, `/engellenenler`, `/listeler` | Ayarlar sayfaları |
+| `#ayarlar/hesabim`, `/gorunum`, `/bildirim`, `/engellenenler`, `/listeler`, `/hakkinda` | Ayarlar sayfaları |
 | `#kisiler`, `#gruplar`, `#kulupler` | Süzülmüş sohbet listesi |
-| `#yeni-grup`, `#hakkinda`, `#grapi` | Yeni grup, Hakkında, GRapİ |
+| `#yeni-grup`, `#grapi` | Yeni grup, GRapİ |
 
 ## İçindekiler
 
@@ -105,7 +105,7 @@ Ayarlar (tam ekran)
 - Dört stil: **Classic**, **Aurora**, **İznik**, **Cylnt**
 - Kişiye özel mesaj renkleri
 - Seçilen stil Firebase'de `users/{uid}.style` alanına kaydedilir ve her cihazda geçerli olur
-- İlk açılışta (ve her büyük güncellemeden sonra bir kez) sürüm ve yenilikleri görsellerle anlatan Hakkında turu açılır; ilk ekran PNG olarak indirilebilir (Ayarlar > Hakkında ile tekrar açılır)
+- İlk açılışta (ve her büyük güncellemeden sonra bir kez) sürüm ve yenilikleri görsellerle anlatan tanıtım turu açılır; ilk ekran PNG olarak indirilebilir. Ayarlar > Hakkında sayfası tüm özellikleri listeler, tanıtımı oradan yeniden izleyebilirsin; ikisi de seçili stile ve temaya uyar
 
 ---
 
@@ -511,9 +511,9 @@ Stiller `<html>` etiketindeki `data-style` özelliğiyle seçilir ve yalnızca C
 
 ## Sürüm
 
-Güncel sürüm: **2.16.0, "Ryoiki Tenkai"**. Sürüm bilgisi `onem.html` içindeki `APP_FULL`, `APP_VER` ve `APP_MODEL` sabitlerinde tutulur.
+Güncel sürüm: **2.27.0, "Ryoiki Tenkai"**. Sürüm bilgisi `onem.html` içindeki `APP_FULL`, `APP_VER` ve `APP_MODEL` sabitlerinde tutulur.
 
-Bu sürümde: tam ekran Ayarlar (sağda kendiliğinden gizlenen menü), her ekran için adres bağlantıları, Public + Private anahtarın tek seferde ve zorunlu site adresiyle alınması, Sirius resimlerinde logo filigranı, diğer servislerle giriş ve kayıt, girişi olana anında yönlendirme, `onerest` ile One Chat sıfırlama ve temaya uyan yeni Hakkında turu.
+Bu sürümde: Hakkında artık tam ekran değil, Ayarlar içinde stile, temaya ve dile göre kendiliğinden yenilenen bir sayfa (tüm özellikler gruplanmış), tanıtım ilk açılışta gösterilir ve stile uyar, `.endat` dosyasındaki eski sürüm numarası düzeltildi. Önceki sürümlerden: tam ekran Ayarlar, her ekran için adres bağlantıları, Public + Private anahtarın tek seferde ve zorunlu site adresiyle alınması, Sirius resimlerinde logo filigranı, diğer servislerle giriş ve kayıt, girişi olana anında yönlendirme, `onerest` ile One Chat sıfırlama ve temaya uyan yeni Hakkında turu.
 
 ## Lisans
 

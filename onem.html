@@ -682,10 +682,10 @@ html.mb .sh{padding-block-start:10px}html.mb .ch{padding-block-start:8px}
 .vkey{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--gl2)}.vkey small{color:var(--mut)}.vkey i{font-style:normal;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid currentColor}
 .vimg{position:relative;height:104px;border-radius:12px;background:linear-gradient(135deg,#a56bff,#3fb8e8 55%,#2fd6b5);overflow:hidden}.vimg img{position:absolute;right:9px;bottom:9px;width:26px;opacity:.55;filter:grayscale(1)}
 :root[data-theme=light] .intro{--bg:#f6f7fc;--fg:#10132a;--mut:#5b6280;--fld:#fff;--bd:#d9dcea;--btn:#10132a;--btnt:#fff;--glb:rgba(16,19,42,.14);--gl2:rgba(16,19,42,.07);--glh:rgba(16,19,42,.04);background:radial-gradient(60% 45% at 25% 18%,rgba(124,92,255,.22),transparent 70%),radial-gradient(55% 40% at 82% 78%,rgba(45,184,230,.2),transparent 70%),#f6f7fc}
-:root[data-theme=light] .ipr i{background:rgba(16,19,42,.15)}:root[data-theme=light] .ipr i.on{background:#10132a}
+:root[data-theme=light] .ipr i{background:rgba(16,19,42,.15)}:root[data-theme=light] .ipr i.on{background:var(--ipo,#10132a)}
 :root[data-theme=light] .iskip,:root[data-theme=light] .ishare{background:rgba(16,19,42,.08);color:#10132a}
 :root[data-theme=light] .ipill{border-color:rgba(16,19,42,.3);background:rgba(16,19,42,.05)}:root[data-theme=light] .iv{background:rgba(16,19,42,.03)}
-:root[data-theme=light] .ichip{background:rgba(16,19,42,.08)}:root[data-theme=light] .istart{background:#10132a;color:#fff}
+:root[data-theme=light] .ichip{background:rgba(16,19,42,.08)}
 @keyframes introIn{from{opacity:0}to{opacity:1}}
 @keyframes iSlide{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .itop{padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 0}
@@ -717,6 +717,19 @@ html.mb .sh{padding-block-start:10px}html.mb .ch{padding-block-start:8px}
 .ifade{display:flex;flex-direction:column;gap:7px;-webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%)}
 .ichip{align-self:center;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.1);font-size:13px;font-weight:600}
 .istart{height:52px;border-radius:26px;border:0;background:#f4f5fb;color:#0b0d12;font:inherit;font-weight:700;font-size:16px;cursor:pointer;margin-top:4px}
+.i0 h1{background-image:var(--ig,linear-gradient(90deg,#a56bff,#3fb8e8 55%,#2fd6b5))}
+.ipr i.on{background:var(--ipo,#fff)}.istart{background:var(--btn);color:var(--btnt)}
+:root[data-style=classic] .intro{--ig:linear-gradient(90deg,#fff,#c9ccd8 55%,#8b90a0);--btn:#f4f5fb;--btnt:#0b0d12;background:radial-gradient(60% 45% at 25% 18%,rgba(255,255,255,.14),transparent 70%),radial-gradient(55% 40% at 82% 78%,rgba(139,144,160,.2),transparent 70%),#050507}
+:root[data-style=classic][data-theme=light] .intro{--ig:linear-gradient(90deg,#0b0d12,#3a3f4d 55%,#5d6373);--btn:#0b0d12;--btnt:#fff;--ipo:#0b0d12;background:radial-gradient(60% 45% at 25% 18%,rgba(11,13,18,.07),transparent 70%),#f4f5f8}
+:root[data-style=aurora] .intro{--ig:linear-gradient(90deg,#a56bff,#3fb8e8 55%,#2fd6b5);--btn:#f4f2ff;--btnt:#17132e}
+:root[data-style=aurora][data-theme=light] .intro{--btn:#6b4df0;--btnt:#fff;--ipo:#6b4df0}
+:root[data-style=iznik] .intro{--ig:linear-gradient(90deg,#4a82ff,#2fd0c4 60%,#ff6a4d);--bg:#06112a;--fg:#eaf0ff;--mut:#8fa2d1;--fld:#0c1b3f;--bd:#1f3772;--btn:#ff6a4d;--btnt:#fff;--ipo:#ff6a4d;background:radial-gradient(60% 45% at 25% 18%,rgba(74,130,255,.38),transparent 70%),radial-gradient(55% 40% at 82% 78%,rgba(255,106,77,.2),transparent 70%),#06112a}
+:root[data-style=iznik][data-theme=light] .intro{--ig:linear-gradient(90deg,#1b4fd1,#0f9d94 60%,#e2492f);--bg:#f5f8fc;--fg:#0f1f4a;--mut:#5a6b95;--btn:#1b4fd1;--btnt:#fff;--ipo:#1b4fd1;background:radial-gradient(60% 45% at 25% 18%,rgba(27,79,209,.14),transparent 70%),radial-gradient(55% 40% at 82% 78%,rgba(255,106,77,.1),transparent 70%),#f5f8fc}
+:root[data-style=iznik] .i0 h1,:root[data-style=iznik] .ic h2,:root[data-style=iznik] .i0 h2{font-family:ui-serif,"New York","Iowan Old Style",Georgia,serif}
+:root[data-style=cylnt] .intro{--ig:linear-gradient(90deg,#f2b84b,#ffd98a 55%,#f2b84b);--bg:#101318;--btn:#f2b84b;--btnt:#1a1304;--ipo:#f2b84b;background:radial-gradient(60% 45% at 25% 18%,rgba(242,184,75,.22),transparent 70%),radial-gradient(55% 40% at 82% 78%,rgba(125,150,255,.12),transparent 70%),#101318}
+:root[data-style=cylnt][data-theme=light] .intro{--ig:linear-gradient(90deg,#12151b,#3a4252 60%,#e8a317);--bg:#f2f4f7;--btn:#12151b;--btnt:#fff;--ipo:#12151b;background:radial-gradient(60% 45% at 25% 18%,rgba(232,163,23,.16),transparent 70%),#f2f4f7}
+:root[data-style=cylnt] .ipill,:root[data-style=cylnt] .iv,:root[data-style=cylnt] .iskip,:root[data-style=cylnt] .ishare{border-radius:22px}
+:root[data-theme=light] .istart{background:var(--btn);color:var(--btnt)}
 @media (prefers-reduced-motion:reduce){.intro,.intro *{animation:none!important}}
 
 /* ===== Bot rozeti ve Guite / GRapİ ===== */
@@ -799,7 +812,7 @@ padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,calc(50% - 280px)) ca
 #mhd button{width:40px!important;height:40px;flex:none;justify-content:center;border-radius:50%;font-size:18px}
 #menu>button,#menu>label{min-height:48px;font-size:16px;flex-shrink:0}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@900&text=g&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400&text=guite&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="glow" aria-hidden="true"></div>
@@ -2161,55 +2174,65 @@ function openLook(){
 $("mLook").onclick=()=>{$("menu").hidden=true;openLook()};
 // ---- Tanıtım ekranı: ilk girişte bir kez açılır, Ayarlar > Hakkında ile tekrar açılır
 //INTRO_START
-const APP_FULL="Elegan OneM",APP_VER="v2.16.0",APP_MODEL="Ryoiki Tenkai";
+const APP_FULL="Elegan OneM",APP_VER="v2.27.0",APP_MODEL="Ryoiki Tenkai";
 const INTRO_T={
   tr:{skip:"Geç",share:"Paylaş: ilk ekranı PNG olarak indir",start:"Başla",model:"MODEL",hint:"Devam etmek için sağa dokun",
     s:[
       {t:"Sirius çiziyor, filigranı da hazır",b:"Sohbette @Sirius yaz ya da logosuna dokun. Çizdiği resmin sağ altında yarı saydam, renksiz bir Sirius logosu durur; resmi indirsen de gitmez."},
-      {t:"Tam ekran Ayarlar",b:"Solda seçtiğin ayar sayfası, sağda bilgisayarda kendiliğinden gizlenen menü. Hesabım, Görünüm, Bildirim ve ses, Engellenenler ve sohbet listesi tek yerde."},
+      {t:"Tam ekran Ayarlar",b:"Seçtiğin ayar sayfası ortada, bilgisayarda kendiliğinden gizlenen simge menüsü yanında durur. Hesabım, Görünüm, Bildirim ve ses, Engellenenler, Guite ve Hakkında tek yerde."},
       {t:"Her ekranın bir bağlantısı var",b:"Adres çubuğu bulunduğun yeri gösterir: #sirius, #onechat, #kişi@mail.com, #kulüp, #ayarlar/gorunum. Bağlantıyı aç, o ekran açılsın."},
       {t:"GRapİ: Public + Private tek seferde",b:"Anahtar alırken site adresi zorunlu. Aynı adla iki anahtar oluşur: Public yalnızca senin sitenden çalışır, Private sunucu içindir ve adres kontrolü yoktur."},
       {t:"Başka servislerle giriş ve kayıt",b:"Google, GitHub ve diğer servislerle hem giriş yap hem kayıt ol. Yeni hesapta ad, soyad ve yaşını onaylarsın; girişin varsa direkt OneM açılır."},
-      {t:"Dört stil, açık ve koyu tema",b:"Classic, Aurora, İznik ve Cylnt. Bu tanıtım da seçtiğin temaya uyar. Stil hesabına kaydedilir, her cihazda seninle gelir."},
-      {t:"Daha derli toplu liste",b:"One Chat solda, Sirius sağda. Liste için Kişiler, Gruplar ve Kulüpler görünümleri de var. Bu notlara Ayarlar > Hakkında'dan tekrar bakabilirsin."}
+      {t:"Dört stil, açık ve koyu tema",b:"Classic, Aurora, İznik ve Cylnt. Tanıtım ve Hakkında sayfası seçtiğin stile ve temaya göre kendiliğinden yenilenir. Stil hesabına kaydedilir, her cihazda seninle gelir."},
+      {t:"Daha derli toplu liste",b:"One Chat solda, Sirius sağda. Liste için Kişiler, Gruplar ve Kulüpler görünümleri de var. Tüm özellikler Ayarlar > Hakkında sayfasında, bu tanıtımı da oradan yeniden açabilirsin."}
     ],
     m1:"Akşam toplanıyor muyuz?",m2:"bize bir yorum yap",m3:"Plan güzel, saat 8 herkese uyuyor.",who:"Ayşe",older:"↑ Yukarı kaydırınca 30 mesaj daha",sl:"Yapay zekâ asistanı",one:"One Chat"},
   en:{skip:"Skip",share:"Share: download the first screen as PNG",start:"Get started",model:"MODEL",hint:"Tap right to continue",
     s:[
       {t:"Sirius draws, with a watermark",b:"Type @Sirius or tap its logo. Every picture it draws carries a faint, colorless Sirius logo at the bottom right, and it stays when you download it."},
-      {t:"Full-screen Settings",b:"Your chosen settings page on the left, and on desktop a menu on the right that hides itself. Account, Appearance, Notifications and sound, Blocked and chat list in one place."},
+      {t:"Full-screen Settings",b:"Your chosen settings page in the middle, with an icon menu beside it that hides itself on desktop. Account, Appearance, Notifications and sound, Blocked, Guite and About in one place."},
       {t:"Every screen has a link",b:"The address bar shows where you are: #sirius, #onechat, #person@mail.com, #club, #ayarlar/gorunum. Open the link and that screen opens."},
       {t:"GRapİ: Public + Private at once",b:"A site address is required. Two keys with the same name are created: Public works only from your site, Private is for servers and has no address check."},
       {t:"Sign in and sign up with other services",b:"Use Google, GitHub and others to sign in or sign up. New accounts confirm name and age; if you are signed in, OneM opens right away."},
-      {t:"Four styles, light and dark",b:"Classic, Aurora, Iznik and Cylnt. This tour follows your theme too. Your style is saved to your account and follows you to every device."},
-      {t:"A tidier list",b:"One Chat on the left, Sirius on the right. The list also has People, Groups and Clubs views. You can read these notes again from Settings > About."}
+      {t:"Four styles, light and dark",b:"Classic, Aurora, Iznik and Cylnt. This tour and the About page refresh themselves to match your style and theme. Your style is saved to your account and follows you to every device."},
+      {t:"A tidier list",b:"One Chat on the left, Sirius on the right. The list also has People, Groups and Clubs views. Every feature is listed in Settings > About, and you can replay this tour from there."}
     ],
     m1:"Are we meeting tonight?",m2:"give us a comment",m3:"Sounds good, 8 pm works for everyone.",who:"Ayşe",older:"↑ Scroll up for 30 more messages",sl:"AI assistant",one:"One Chat"}
 };
+function introPal(){
+  const st=document.documentElement.dataset.style||"classic",lt=document.documentElement.dataset.theme==="light";
+  const P={
+    classic:{d:{bg:"#050507",g1:"rgba(255,255,255,.16)",g2:"rgba(139,144,160,.22)",t:["#ffffff","#c9ccd8","#8b90a0"],fg:"#f4f5fb",mu:"#a3a9c2"},l:{bg:"#f4f5f8",g1:"rgba(11,13,18,.08)",g2:"rgba(93,99,115,.14)",t:["#0b0d12","#3a3f4d","#5d6373"],fg:"#0b0d12",mu:"#5d6373"}},
+    aurora:{d:{bg:"#070612",g1:"rgba(124,92,255,.5)",g2:"rgba(45,184,230,.4)",t:["#a56bff","#3fb8e8","#2fd6b5"],fg:"#f4f2ff",mu:"#9d98c4"},l:{bg:"#f6f3ff",g1:"rgba(124,92,255,.26)",g2:"rgba(45,184,230,.2)",t:["#7c5cff","#2db8e6","#12a679"],fg:"#17132e",mu:"#6a6590"}},
+    iznik:{d:{bg:"#06112a",g1:"rgba(74,130,255,.42)",g2:"rgba(255,106,77,.22)",t:["#4a82ff","#2fd0c4","#ff6a4d"],fg:"#eaf0ff",mu:"#8fa2d1"},l:{bg:"#f5f8fc",g1:"rgba(27,79,209,.16)",g2:"rgba(255,106,77,.12)",t:["#1b4fd1","#0f9d94","#e2492f"],fg:"#0f1f4a",mu:"#5a6b95"}},
+    cylnt:{d:{bg:"#101318",g1:"rgba(242,184,75,.3)",g2:"rgba(125,150,255,.16)",t:["#f2b84b","#ffd98a","#f2b84b"],fg:"#eceff4",mu:"#8a93a3"},l:{bg:"#f2f4f7",g1:"rgba(232,163,23,.2)",g2:"rgba(125,150,255,.1)",t:["#12151b","#3a4252","#e8a317"],fg:"#12151b",mu:"#6a7384"}}
+  };
+  return (P[st]||P.classic)[lt?"l":"d"];
+}
 function introPng(){
   const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;
-  const x=c.getContext("2d"),F='-apple-system,"SF Pro Display","Segoe UI",Inter,system-ui,sans-serif';
-  x.fillStyle="#070816";x.fillRect(0,0,W,H);
-  let g=x.createRadialGradient(270,380,0,270,380,780);g.addColorStop(0,"rgba(124,92,255,.5)");g.addColorStop(1,"rgba(124,92,255,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
-  g=x.createRadialGradient(880,1520,0,880,1520,740);g.addColorStop(0,"rgba(45,184,230,.4)");g.addColorStop(1,"rgba(45,184,230,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
+  const x=c.getContext("2d"),F='-apple-system,"SF Pro Display","Segoe UI",Inter,system-ui,sans-serif',P=introPal();
+  x.fillStyle=P.bg;x.fillRect(0,0,W,H);
+  const glow=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,col.replace(/[\d.]+\)$/,"0)"));x.fillStyle=g;x.fillRect(0,0,W,H)};
+  glow(270,380,780,P.g1);glow(880,1520,740,P.g2);
   x.textBaseline="alphabetic";
   const spaced=(txt,cx,y,gap,font,col)=>{
     x.font=font;x.fillStyle=col;x.textAlign="left";
     const ws=[...txt].map(ch=>x.measureText(ch).width),tot=ws.reduce((a,b)=>a+b,0)+gap*(txt.length-1);
     let px=cx-tot/2;[...txt].forEach((ch,i)=>{x.fillText(ch,px,y);px+=ws[i]+gap});
   };
-  spaced("ELEGAN",540,760,22,`600 46px ${F}`,"#a3a9c2");
+  spaced("ELEGAN",540,760,22,`600 46px ${F}`,P.mu);
   x.textAlign="center";x.font=`800 320px ${F}`;
-  g=x.createLinearGradient(190,0,890,0);g.addColorStop(0,"#a56bff");g.addColorStop(.55,"#3fb8e8");g.addColorStop(1,"#2fd6b5");
+  let g=x.createLinearGradient(190,0,890,0);g.addColorStop(0,P.t[0]);g.addColorStop(.55,P.t[1]);g.addColorStop(1,P.t[2]);
   x.fillStyle=g;x.fillText("OneM",540,1020);
   x.font=`600 60px ${F}`;
   const pw=x.measureText(APP_VER).width+120,px0=540-pw/2,py=1100,ph=112,r=56;
   x.beginPath();x.moveTo(px0+r,py);x.arcTo(px0+pw,py,px0+pw,py+ph,r);x.arcTo(px0+pw,py+ph,px0,py+ph,r);x.arcTo(px0,py+ph,px0,py,r);x.arcTo(px0,py,px0+pw,py,r);x.closePath();
-  x.fillStyle="rgba(255,255,255,.07)";x.fill();x.lineWidth=3;x.strokeStyle="rgba(255,255,255,.35)";x.stroke();
-  x.fillStyle="#f4f5fb";x.textAlign="center";x.fillText(APP_VER,540,py+77);
-  spaced("MODEL",540,1360,18,`600 40px ${F}`,"#a3a9c2");
-  x.textAlign="center";let mfs=170;x.font=`700 ${mfs}px ${F}`;while(x.measureText(APP_MODEL).width>940&&mfs>60){mfs-=4;x.font=`700 ${mfs}px ${F}`}x.fillStyle="#f4f5fb";x.fillText(APP_MODEL,540,1530);
-  x.font=`500 36px ${F}`;x.fillStyle="rgba(163,169,194,.85)";x.fillText(APP_FULL+" "+APP_VER+" "+APP_MODEL,540,1810);
+  x.fillStyle=P.fg+"12";x.fill();x.lineWidth=3;x.strokeStyle=P.fg+"59";x.stroke();
+  x.fillStyle=P.fg;x.textAlign="center";x.fillText(APP_VER,540,py+77);
+  spaced("MODEL",540,1360,18,`600 40px ${F}`,P.mu);
+  x.textAlign="center";let mfs=170;x.font=`700 ${mfs}px ${F}`;while(x.measureText(APP_MODEL).width>940&&mfs>60){mfs-=4;x.font=`700 ${mfs}px ${F}`}x.fillStyle=P.fg;x.fillText(APP_MODEL,540,1530);
+  x.font=`500 36px ${F}`;x.fillStyle=P.mu;x.fillText(APP_FULL+" "+APP_VER+" "+APP_MODEL,540,1810);
   return c;
 }
 function shareIntro(){
@@ -2220,9 +2243,10 @@ function shareIntro(){
     setTimeout(()=>URL.revokeObjectURL(u),4000);
   },"image/png");
 }
+let introRedraw=null;
 function openIntro(){
   if(document.getElementById("intro"))return;
-  const T=INTRO_T[lang]||INTRO_T.en,N=T.s.length+1;let i=0;
+  let T=INTRO_T[lang]||INTRO_T.en;const N=T.s.length+1;let i=0;
   const logo='<img src="logo/sirius.png" alt="">';
   const vis=[
     `<div class="m me"><span class="smen">@Sirius</span> ${T.m2}<span class="mt">22:21</span></div><div class="m ai"><b class="who">${logo}Sirius</b><div class="vimg">${logo}</div><span class="mt">22:21</span></div>`,
@@ -2239,8 +2263,9 @@ function openIntro(){
     <div class="istage" id="istage"></div>`;
   document.body.appendChild(el);
   const stage=el.querySelector("#istage"),bars=[...el.querySelectorAll("#ipr i")];
-  const close=()=>{store.set("introSeen2","1");store.set("introSeen","1");document.removeEventListener("keydown",key);el.remove()};
+  const close=()=>{store.set("introSeen3","1");store.set("introSeen2","1");store.set("introSeen","1");introRedraw=null;document.removeEventListener("keydown",key);el.remove()};
   const draw=()=>{
+    T=INTRO_T[lang]||INTRO_T.en;
     bars.forEach((b,k)=>b.classList.toggle("on",k<=i));
     if(i===0){
       stage.innerHTML=`<div class="i0"><small>ELEGAN</small><h1>OneM</h1><span class="ipill">${APP_VER}</span><small class="iml">${T.model}</small><h2>${APP_MODEL}</h2></div><div class="ifoot"><div>${APP_FULL} ${APP_VER} ${APP_MODEL}</div><div class="ihint">${T.hint} ›</div></div>`;
@@ -2256,10 +2281,11 @@ function openIntro(){
   stage.addEventListener("click",e=>{if(e.target.closest("#istart"))return;const r=stage.getBoundingClientRect();go(e.clientX-r.left<r.width*.35?-1:1)});
   el.querySelector("#iskip").onclick=close;
   el.querySelector("#ishare").onclick=shareIntro;
+  introRedraw=()=>{if(!document.getElementById("intro"))return;draw()};
   draw();
 }
 //INTRO_END
-$("mAbout").onclick=()=>{$("menu").hidden=true;openIntro()};
+$("mAbout").onclick=()=>{$("menu").hidden=true;openSettings("hakkinda")};
 // ---- Guite > GRapİ: mesaj API'si anahtarları (site adresine bağlı)
 //GUITE_START
 const GR_MAX=10;
@@ -2427,7 +2453,7 @@ function grAgentText(){
   if(tr){
     L.push("# GRapİ: Elegan OneM mesaj API'si. Yapay zeka ajanı için kılavuz (.endat)",
     "# Bu dosya, GRapİ'yi kullanacak bir yapay zeka ajanına verilmek üzere hazırlandı. Biçim: düz metin.",
-    "# Sürüm: v2.15.2 Ryoiki Tenkai","",
+    "# Sürüm: "+APP_VER+" "+APP_MODEL,"",
     "[ÖZET]","GRapİ, bir web sayfasından OneM'e BOT rozetli mesaj gönderir. Hedef bir kişi, grup ya da kulüp olabilir.","",
     "[UÇ NOKTA]","POST "+ep,"Content-Type: application/json","",
     "[ANAHTAR]",
@@ -2526,7 +2552,7 @@ function grAgentText(){
   }else{
     L.push("# GRapİ: Elegan OneM message API. Guide for AI agents (.endat)",
     "# This file is meant to be given to an AI agent that will use GRapİ. Format: plain text.",
-    "# Version: v2.15.2 Ryoiki Tenkai","",
+    "# Version: "+APP_VER+" "+APP_MODEL,"",
     "[SUMMARY]","GRapİ sends BOT-badged messages from a web page to OneM. The target can be a person, a group or a club.","",
     "[ENDPOINT]","POST "+ep,"Content-Type: application/json","",
     "[KEY]",
@@ -2634,7 +2660,7 @@ function grAgentDl(){
 async function openGuite(){
   const e=grFullEl();grOpen=true;grTab="guide";grDocsO=grDocsHtml();
   const tb=(k,l)=>`<button class="gb" type="button" data-gt="${k}">${esc(l)}</button>`;
-  e.innerHTML=`<div class="grf-h"><b><span class="glogo">g</span> GRapİ</b><button class="ib" id="grfx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  e.innerHTML=`<div class="grf-h"><b><span class="glogo">guite</span><span class="grn">GRapİ</span></b><button class="ib" id="grfx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div class="grf-b">
 <section class="grf-l"><div class="lkh">GRapİ</div><p class="grp">${esc(dt("grDesc"))}</p><div id="grBox"></div><div class="lkh" style="margin-top:18px">${esc(dt("grIdH"))}</div><p class="grp">${esc(dt("grIdDesc"))}</p><div id="grIdBox"></div></section>
 <div class="grf-r">
@@ -4601,7 +4627,7 @@ function init(){
   ping(true);
   ntfInit();
   pidMine().catch(()=>{});
-  if(store.get("introSeen2")!=="1")setTimeout(openIntro,350);
+  if(store.get("introSeen3")!=="1")setTimeout(()=>{if(!document.getElementById("intro"))openIntro()},350);
   getDoc(doc(db,"users",me.uid)).then(sn=>{
     const x=sn.exists()?sn.data().style:null,loc=document.documentElement.dataset.style||"classic";
     if(STYLES.includes(x)){if(x!==loc)applyStyle(x)}
@@ -4657,7 +4683,6 @@ if(pendRoute)history.replaceState(history.state,"",location.pathname+location.se
 function curRoute(){
   if(stOpen)return"ayarlar/"+stPane;
   if(grOpen)return"grapi";
-  if(document.getElementById("intro"))return"hakkinda";
   if(!$("sheet").hidden&&SHEET_R[sheetKind])return SHEET_R[sheetKind];
   if(sirOpen)return"sirius";
   if(!cur)return listF;
@@ -4680,7 +4705,7 @@ function goRoute(hash){
   if(r.startsWith("ayarlar"))return openSettings(r.split("/")[1]);
   if(r==="gorunum"||r==="engellenenler")return openSettings(r);
   if(r==="yeni-grup")return openNewGroup();
-  if(r==="hakkinda")return openIntro();
+  if(r==="hakkinda")return openSettings("hakkinda");
   if(r==="grapi")return openSettings("guite");
   if(r==="sirius")return openSirius();
   if(r==="onechat")return openPub();
@@ -4702,6 +4727,214 @@ $("q").addEventListener("focus",()=>{listF="";filterList()});
   b.onclick=()=>{$("menu").hidden=true;if(sirOpen)closeSir();if(cur)goBack();listF=k;filterList()};
   $("mOut").before(b);
 });
+// ---- Hakkında: Ayarlar içinde sayfa. Stile, temaya ve dile göre kendiliğinden yenilenir
+const ABOUT_CSS=`
+.stp[data-p=hakkinda].on{max-width:820px}
+.abt{--a1:var(--fg);--a2:var(--mut);--r:20px;display:flex;flex-direction:column;gap:14px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+:root[data-style=aurora] .abt{--a1:var(--ac1);--a2:var(--ac2);--r:24px}
+:root[data-style=iznik] .abt{--a1:var(--ac1);--a2:var(--coral);--r:14px}
+:root[data-style=cylnt] .abt{--a1:var(--acc);--a2:var(--acc);--r:26px}
+.abt h2,.abt h3{margin:0}
+.ab-hero{position:relative;overflow:hidden;border:1px solid var(--bd);border-radius:var(--r);padding:26px 22px 22px;background:var(--fld);display:flex;flex-direction:column;gap:14px;isolation:isolate}
+.ab-hero::before{content:"";position:absolute;inset:-40% -20% auto auto;width:70%;height:140%;z-index:-1;background:radial-gradient(closest-side,var(--a1),transparent 72%);opacity:.18}
+:root[data-style=classic] .ab-hero::before{opacity:.1}
+:root[data-style=iznik] .ab-hero::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;background:radial-gradient(circle at 100% 0,var(--a2),transparent 42%);mix-blend-mode:soft-light}
+.ab-hero small{letter-spacing:.42em;font-weight:700;color:var(--mut);font-size:12px}
+.ab-hero h2{font-size:clamp(46px,12vw,76px);line-height:1;font-weight:800;letter-spacing:-.04em;background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+:root[data-style=classic] .ab-hero h2{background:none;-webkit-text-fill-color:var(--fg);color:var(--fg)}
+:root[data-style=iznik] .ab-hero h2,:root[data-style=iznik] .ab-sec h3{font-family:ui-serif,"New York","Iowan Old Style",Georgia,serif}
+:root[data-style=cylnt] .ab-hero h2{letter-spacing:-.05em}
+.ab-meta{display:flex;flex-wrap:wrap;gap:8px}
+.ab-meta span{padding:6px 13px;border-radius:999px;border:1px solid var(--glb);background:var(--gl2);font-size:13px;font-weight:600}
+.ab-meta span b{color:var(--mut);font-weight:600;margin-inline-end:6px}
+.ab-meta .v{border-color:var(--a1);color:var(--fg)}
+.ab-hero p{margin:0;color:var(--mut);line-height:1.55;font-size:15px;max-width:60ch}
+.ab-act{display:flex;flex-wrap:wrap;gap:8px}
+.ab-act button{height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--bd);background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;transition:transform .2s var(--ease),background-color .2s}
+.ab-act button:active{transform:scale(.96)}
+.ab-act button.p{background:var(--btn);color:var(--btnt);border-color:transparent}
+:root[data-style=aurora] .ab-act button.p{background-image:linear-gradient(135deg,var(--ac1),var(--ac2))}
+:root[data-style=iznik] .ab-act button.p{background:var(--coral);color:#fff}
+.ab-new{border:1px solid var(--glb);border-radius:var(--r);padding:16px 18px;background:var(--gl2)}
+.ab-new h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.ab-new ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;line-height:1.45;font-size:14.5px}
+.ab-new li::marker{color:var(--a1)}
+.ab-sec{border:1px solid var(--bd);border-radius:var(--r);background:var(--fld);overflow:hidden}
+.ab-sec summary{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.ab-sec summary::-webkit-details-marker{display:none}
+.ab-sec summary::after{content:"";margin-inline-start:auto;width:8px;height:8px;border-inline-end:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .25s var(--ease);flex:none}
+.ab-sec[open] summary::after{transform:rotate(-135deg)}
+.ab-ic{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--gl2);color:var(--a1);box-shadow:inset 0 0 0 1px var(--glb)}
+:root[data-style=cylnt] .ab-ic{border-radius:32%}
+.ab-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ab-sec h3{font-size:16px;font-weight:700}
+.ab-sec summary small{display:block;color:var(--mut);font-size:12.5px;font-weight:500;margin-top:1px}
+.ab-sec ul{margin:0;padding:2px 16px 16px 66px;list-style:none;display:flex;flex-direction:column;gap:8px}
+.ab-sec li{position:relative;line-height:1.5;font-size:14.5px;color:var(--fg)}
+.ab-sec li::before{content:"";position:absolute;inset-inline-start:-16px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--a1);opacity:.8}
+.ab-sec li code,.ab-links code{font:600 12.5px ui-monospace,Menlo,monospace;padding:2px 7px;border-radius:7px;background:var(--gl2)}
+.ab-links{border:1px solid var(--bd);border-radius:var(--r);background:var(--fld);padding:16px}
+.ab-links h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:10px}
+.ab-links div{display:flex;flex-wrap:wrap;gap:7px}
+.ab-foot{text-align:center;color:var(--mut);font-size:12.5px;padding:6px 0 0}
+@media(max-width:520px){.ab-sec ul{padding-inline-start:54px}}
+@media(prefers-reduced-motion:reduce){.abt *{transition:none!important}}`;
+{const c=document.createElement("style");c.textContent=ABOUT_CSS;document.head.appendChild(c)}
+const AB_IC={
+  chat:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  call:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>',
+  ai:'<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>',
+  api:'<svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>',
+  set:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>',
+  user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.8 3.1-6 7-6s7 2.2 7 6"/></svg>',
+  look:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.3-1.1-1.6-1.1-2.8 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4c0-4.4-4-7.8-9-7.8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg>',
+  bell:'<svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></svg>'
+};
+function aboutData(){
+  const tr=lang==="tr";
+  const mb=typeof MAXMB!=="undefined"?MAXMB:50;
+  return [
+    {i:"chat",o:1,t:A("Sohbet","Chat"),s:A("Kişi, grup, kulüp ve One Chat","People, groups, clubs and One Chat"),l:tr?[
+      "Kişi sohbetleri, davet bağlantısıyla gruplar, kulüpler ve herkese açık haftalık <b>One Chat</b>",
+      "Yanıtla, düzenle, benden sil ya da herkesten sil, ilet, sabitle, kopyala ve tepki bırak",
+      "Yazıyor göstergesi, okundu bilgisi, çevrimiçi durumu ve bağlantı koptuğunda çevrim dışı uyarısı",
+      "Fotoğraf çek, galeriden seç, dosya, sesli mesaj ve kişi paylaş (dosya en fazla "+mb+" MB)",
+      "Grup yöneticileri, kulüp davet kartı ve bağlantısı, kişi engelleme",
+      "Sayfa sayfa yükleme: sohbet en son mesajdan açılır, yukarı kaydırdıkça eskiler gelir"
+    ]:[
+      "Direct chats, groups with invite links, clubs and the public weekly <b>One Chat</b>",
+      "Reply, edit, delete for me or for everyone, forward, pin, copy and react",
+      "Typing indicator, read receipts, online status and an offline warning when the connection drops",
+      "Take a photo, pick from the gallery, share files, voice messages and contacts (files up to "+mb+" MB)",
+      "Group admins, club invite card and link, blocking people",
+      "Lazy loading: a chat opens at the latest message and older ones load as you scroll up"
+    ]},
+    {i:"call",t:A("Aramalar","Calls"),s:A("Sesli ve görüntülü, grup destekli","Voice and video, group ready"),l:tr?[
+      "WebRTC ile sesli ve görüntülü arama; sinyalleşme Firestore üzerinden",
+      "Grup aramaları (en fazla 8 kişi); gruptan ya da grup dışından arama sırasında kişi davet et",
+      "Mikrofon ve kamera denetimi, hoparlör / ahize geçişi, aramayı küçültüp sohbete dön",
+      "Gürültü ve yankı azaltma, bağlantı hızı göstergesi",
+      "Cevapsız ve reddedilen aramalar sohbet geçmişine yazılır"
+    ]:[
+      "Voice and video calls over WebRTC, signalling through Firestore",
+      "Group calls (up to 8 people); invite someone from the group or from outside it mid-call",
+      "Mic and camera controls, speaker / earpiece switch, minimize the call and go back to chat",
+      "Noise and echo reduction, connection speed indicator",
+      "Missed and declined calls are logged in the chat"
+    ]},
+    {i:"ai",t:"Sirius",s:A("Yapay zekâ asistanı","AI assistant"),l:tr?[
+      "Kendi özel sohbeti vardır (<code>#sirius</code>)",
+      "Her sohbette yazma kutusunun solundaki logoyla ya da mesaja <code>@Sirius</code> yazarak çağrılır",
+      "Sohbeti okur, yorum yapar ya da çizim yapar; cevabı ayrı renkli bir balonla gönderir",
+      "Çizdiği her resmin sağ altında yarı saydam, renksiz bir logo filigranı durur; resim indirilse de kalır",
+      "Siyaset, cinsellik ve din konularında konuşmaz; uygunsuz çizim isteklerini reddeder"
+    ]:[
+      "Has its own private chat (<code>#sirius</code>)",
+      "Call it with the logo beside the message box in any chat, or type <code>@Sirius</code> in a message",
+      "Reads the chat, comments or draws; replies in a separately coloured bubble",
+      "Every picture it draws carries a faint, colourless logo watermark at the bottom right that survives downloading",
+      "Does not discuss politics, sexuality or religion and refuses inappropriate drawing requests"
+    ]},
+    {i:"api",t:"GRapİ",s:A("Sitenden ya da kodundan mesaj gönder","Send messages from your site or code"),l:tr?[
+      "OneM'deki bir kişiye, gruba ya da kulübe site veya koddan mesaj gönderir; mesajlar <b>BOT</b> rozetiyle gelir, bot sohbetine yanıt yazılamaz",
+      "Her kişi, grup ve kulübün rastgele ve <b>sabit bir kimliği</b> vardır (<code>#k7m2xq</code> gibi); hedef kimlikle ya da e-postayla seçilir",
+      "Anahtar alırken site adresi zorunludur; <b>Public + Private</b> anahtar aynı adla tek seferde oluşur. Public yalnızca kayıtlı adresten çalışır, Private sunucu içindir",
+      "Kullanım kılavuzu, API kodu, kullanım politikası ve AI ajanlar için <code>.endat</code> dosyası Ayarlar > Guite > GRapİ içindedir"
+    ]:[
+      "Sends messages from a site or code to a person, group or club in OneM; they arrive with a <b>BOT</b> badge and bot chats can't be replied to",
+      "Every person, group and club has a random, <b>permanent ID</b> (like <code>#k7m2xq</code>); pick the target by ID or by email",
+      "A site address is required for a key; a <b>Public + Private</b> pair is created at once under one name. Public only works from the registered address, Private is for servers",
+      "The guide, API source, usage policy and an <code>.endat</code> file for AI agents live in Settings > Guite > GRapİ"
+    ]},
+    {i:"set",t:A("Ayarlar ve gezinme","Settings and navigation"),s:A("Her ekranın bir bağlantısı var","Every screen has a link"),l:tr?[
+      "Tam ekran Ayarlar: Hesabım, Görünüm, Bildirim ve ses, Engellenenler, Guite, Sohbet listesi ve Hakkında; bilgisayarda simge menüsü kendiliğinden gizlenir",
+      "Adres çubuğu her ekranı gösterir: <code>#sirius</code>, <code>#onechat</code>, <code>#kişi@mail.com</code>, <code>#ayarlar/hakkinda</code>; bağlantıyı açınca o ekran açılır",
+      "Sohbet listesi Kişiler, Gruplar ve Kulüpler görünümleriyle süzülür",
+      "Ayarlar'daki arama kutusu menüyü süzer",
+      "Türkçe ve İngilizce arayüz"
+    ]:[
+      "Full-screen Settings: Account, Appearance, Notifications and sound, Blocked, Guite, Chat list and About; the icon menu hides itself on desktop",
+      "The address bar shows every screen: <code>#sirius</code>, <code>#onechat</code>, <code>#person@mail.com</code>, <code>#ayarlar/hakkinda</code>; open a link and that screen opens",
+      "The chat list filters into People, Groups and Clubs views",
+      "The search box in Settings filters the menu",
+      "Turkish and English interface"
+    ]},
+    {i:"user",t:A("Hesap ve giriş","Account and sign-in"),s:A("Google, GitHub ve diğerleri","Google, GitHub and more"),l:tr?[
+      "Google, GitHub ve diğer servislerle hem giriş hem kayıt; yeni hesapta ad, soyad ve yaş onaylanır",
+      "Girişi olan kullanıcı doğrudan OneM'e geçer",
+      "Hesabım: fotoğraf, ad ve soyad, bağlı servisler, şifre sıfırlama e-postası ve çıkış"
+    ]:[
+      "Sign in and sign up with Google, GitHub and other services; new accounts confirm name, surname and age",
+      "A signed-in user goes straight to OneM",
+      "My Account: photo, name, linked services, password reset email and sign out"
+    ]},
+    {i:"look",t:A("Görünüm","Appearance"),s:A("Dört stil, açık ve koyu tema","Four styles, light and dark"),l:tr?[
+      "Dört stil: <b>Classic</b>, <b>Aurora</b>, <b>İznik</b> ve <b>Cylnt</b>; her biri koyu ve açık temayla çalışır",
+      "Stil hesabına kaydedilir ve her cihazda seninle gelir",
+      "Kişiye özel mesaj renkleri: kendi balonun ve karşı tarafın balonu, yazı renkleriyle birlikte",
+      "Tanıtım ve bu Hakkında sayfası seçtiğin stile, temaya ve dile göre kendiliğinden yenilenir"
+    ]:[
+      "Four styles: <b>Classic</b>, <b>Aurora</b>, <b>Iznik</b> and <b>Cylnt</b>, each in dark and light",
+      "Your style is saved to your account and follows you to every device",
+      "Custom message colours: your bubble and theirs, with text colours",
+      "The tour and this About page refresh themselves to match your style, theme and language"
+    ]},
+    {i:"bell",t:A("Bildirim ve ses","Notifications and sound"),s:A("Uygulama kapalıyken de","Even when the app is closed"),l:tr?[
+      "Web Push ile uygulama kapalıyken de mesaj bildirimi; bildirime tıklayınca o sohbet açılır",
+      "Okunmamış sayısı rozeti, uygulama açıkken ses ve nokta göstergesi",
+      "Bildirimleri ve sesi ayrı ayrı aç ya da kapat"
+    ]:[
+      "Message notifications through Web Push even when the app is closed; tapping one opens that chat",
+      "Unread badge, plus sound and a dot indicator while the app is open",
+      "Turn notifications and sound on or off separately"
+    ]}
+  ];
+}
+function renderAbout(){
+  const host=$("stAb");if(!host)return;
+  const D=document.documentElement.dataset,st=D.style||"classic",th=D.theme||"dark";
+  const SN={classic:dt("styleClassic"),aurora:dt("styleAurora"),iznik:dt("styleIznik"),cylnt:dt("styleCylnt")};
+  const open=new Set([...host.querySelectorAll("details[open]")].map(d=>d.dataset.k));
+  const first=!host.firstChild;
+  const rows=aboutData().map(g=>`<details class="ab-sec" data-k="${g.i}"${(first?g.o:open.has(g.i))?" open":""}><summary><span class="ab-ic">${AB_IC[g.i]}</span><span><h3>${g.t}</h3><small>${g.s}</small></span></summary><ul>${g.l.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("");
+  const links=["#sirius","#onechat","#kisiler","#gruplar","#kulupler","#yeni-grup","#ayarlar/gorunum","#ayarlar/hakkinda","#grapi"].map(x=>`<code>${x}</code>`).join(" ");
+  const news=lang==="tr"?[
+    "Hakkında artık tam ekran değil: Ayarlar içinde bir sayfa olarak açılır, menü yerinde kalır",
+    "Tüm özellikler gruplanmış ve açılır bölümler halinde listelenir",
+    "Hakkında ve tanıtım, stil, tema ve dil değişince kendiliğinden yenilenir",
+    "Tanıtım ilk açılışta gösterilir; Hakkında'dan istediğin zaman yeniden izlenir",
+    ".endat dosyasındaki eski sürüm numarası düzeltildi, sürüm tek yerden okunur"
+  ]:[
+    "About is no longer full screen: it opens as a page inside Settings and the menu stays in place",
+    "Every feature is grouped into collapsible sections",
+    "About and the tour refresh themselves when style, theme or language change",
+    "The tour is shown on first launch and can be replayed from About at any time",
+    "Fixed the outdated version number inside the .endat file; the version now comes from one place"
+  ];
+  host.innerHTML=`<div class="abt"><div class="ab-hero"><small>ELEGAN</small><h2>OneM</h2>
+<div class="ab-meta"><span class="v"><b>${A("Sürüm","Version")}</b>${APP_VER}</span><span><b>${A("Model","Model")}</b>${esc(APP_MODEL)}</span><span><b>${A("Stil","Style")}</b>${esc(SN[st]||st)}</span><span><b>${A("Tema","Theme")}</b>${th==="light"?dt("themeLight"):dt("themeDark")}</span></div>
+<p>${A("OneM, Elegan tarafından geliştirilen bağımlılıksız bir web mesajlaşma uygulamasıdır: kişi sohbetleri, gruplar, kulüpler, herkese açık One Chat, sesli ve görüntülü aramalar, yapay zekâ asistanı Sirius ve mesaj API'si GRapİ.","OneM is a dependency-free web messenger by Elegan: direct chats, groups, clubs, the public One Chat, voice and video calls, the AI assistant Sirius and the GRapİ message API.")}</p>
+<div class="ab-act"><button type="button" class="p" data-ab="intro">${A("Tanıtımı izle","Watch the tour")}</button><button type="button" data-ab="png">${A("İlk ekranı indir (PNG)","Download first screen (PNG)")}</button><button type="button" data-ab="src">${dt("src")}</button><button type="button" data-ab="guite">GRapİ</button></div></div>
+<div class="ab-new"><h3>${A("Bu sürümde","In this version")} ${APP_VER}</h3><ul>${news.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+${rows}
+<div class="ab-links"><h3>${A("Adres bağlantıları","Address links")}</h3><div>${links}</div></div>
+<div class="ab-foot">${APP_FULL} ${APP_VER} · ${esc(APP_MODEL)}</div></div>`;
+  host.onclick=e=>{
+    const b=e.target.closest("[data-ab]");if(!b)return;const k=b.dataset.ab;
+    if(k==="intro")openIntro();else if(k==="png")shareIntro();else if(k==="src")$("mSrc").click();else if(k==="guite")openSettings("guite");
+  };
+}
+// Stil, tema ya da dil değişince Hakkında sayfası ve tanıtım kendiliğinden yenilenir
+{let q=0;new MutationObserver(()=>{
+  clearTimeout(q);q=setTimeout(()=>{
+    if(stOpen){
+      document.querySelectorAll("#stn [data-p]").forEach(b=>{const r=PANES.find(x=>x[0]===b.dataset.p);if(r&&r[2])b.querySelector("span").textContent=stLab(r[2])});
+      $("st").querySelector(".st-h b").textContent=lang==="tr"?"Ayarlar":"Settings";
+      if(stPane==="hakkinda")renderAbout();
+    }
+    if(typeof introRedraw==="function"&&introRedraw)introRedraw();
+  },40);
+}).observe(document.documentElement,{attributes:true,attributeFilter:["data-style","data-theme","lang"]})}
 // Ayarlar tam ekran: menü gövdeye taşınır, üstüne başlık ve kapatma düğmesi eklenir
 {const m=$("menu"),h=document.createElement("div");h.id="mhd";
   h.innerHTML='<b></b><button type="button" aria-label="Kapat"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
@@ -4713,8 +4946,8 @@ $("q").addEventListener("focus",()=>{listF="";filterList()});
 // ---- Ayarlar: tam ekran. Solda seçili sayfa, sağda (bilgisayarda kendiliğinden gizlenen) menü
 let stOpen=false,stBack=false,stPane="hesabim";
 const stLab=id=>($(id).querySelector("span")||$(id)).textContent.trim();
-const PANES=[["hesabim",0,"mAcct"],["gorunum",0,"mLook"],["bildirim",0,"mNotif"],["engellenenler",0,"mBlocked"],["guite",0,"mGuite"],["listeler"]];
-const ACTS=[["mAbout"],["mSrc"],["mOut"]];
+const PANES=[["hesabim",0,"mAcct"],["gorunum",0,"mLook"],["bildirim",0,"mNotif"],["engellenenler",0,"mBlocked"],["guite",0,"mGuite"],["listeler"],["hakkinda",0,"mAbout"]];
+const ACTS=[["mSrc"],["mOut"]];
 function svgOf(id){const e=$(id)&&$(id).querySelector("svg");return e?e.outerHTML:""}
 const LISTSV='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>';
 {
@@ -4728,7 +4961,8 @@ const LISTSV='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
 #stn button{display:flex;align-items:center;gap:8px;flex:none;padding:8px 12px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;white-space:nowrap}
 #stn button.on{background:var(--bd)}#stn i{font-style:normal;width:24px;display:grid;place-items:center;flex:none}#stn svg,.vst .rail svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.vst .rail svg{width:17px;height:17px}
 .stp{display:none;padding:20px;max-width:720px}.stp.on{display:block}
-.glogo{font:900 1.2em/1 "Red Hat Display",system-ui,sans-serif;text-transform:none;letter-spacing:0}#stn i .glogo{font-size:26px;margin-top:-4px}
+.glogo{font:400 1em/1 "Red Hat Display",system-ui,sans-serif;text-transform:none;letter-spacing:0}#stn i .glogo{font-size:28px;margin-top:-5px}
+.grf-h b{font-weight:400}.grf-h .glogo{font-size:24px}.grf-h .grn{margin-inline-start:8px;font:inherit}
 #stGu .grfull{position:static;inset:auto;height:100%;z-index:auto;animation:none;background:none}#stGu #grfx{display:none}#stGu .grf-h{padding-block:10px}.stp[data-p=guite].on{padding:0;max-width:none;height:100%}
 .acc{display:flex;flex-direction:column;gap:12px}
 .acp{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid var(--bd);border-radius:20px;background:var(--fld)}
@@ -4765,7 +4999,7 @@ const LISTSV='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
   $("stx").onclick=()=>closeSettings();
   const nav=$("stn"),stp=$("stp"),lists=Object.entries({"":"Tüm sohbetler",...LISTS});
   nav.innerHTML=PANES.map(([k,,m])=>`<button type="button" data-p="${k}"><i>${k==="guite"?'<span class="glogo">g</span>':m?svgOf(m):LISTSV}</i><span>${m?stLab(m):"Sohbet listesi"}</span></button>`).join("")+ACTS.map(([m])=>`<button type="button" data-a="${m}"><i>${svgOf(m)}</i><span>${stLab(m)}</span></button>`).join("");
-  stp.innerHTML=`<div class="stp" data-p="hesabim"></div><div class="stp" id="stSh" data-p="gorunum"></div><div class="stp" id="stGu" data-p="guite"></div><div class="stp" data-p="bildirim"><button class="strow" type="button" data-t="mNotif"><span></span><b id="stN1"></b></button><button class="strow" type="button" data-t="mSnd"><span></span><b id="stN2"></b></button></div><div class="stp" data-p="listeler">${lists.map(([k,n])=>`<button class="strow" type="button" data-l="${k}"><span>${n}</span></button>`).join("")}</div>`;
+  stp.innerHTML=`<div class="stp" data-p="hesabim"></div><div class="stp" id="stSh" data-p="gorunum"></div><div class="stp" id="stGu" data-p="guite"></div><div class="stp" id="stAb" data-p="hakkinda"></div><div class="stp" data-p="bildirim"><button class="strow" type="button" data-t="mNotif"><span></span><b id="stN1"></b></button><button class="strow" type="button" data-t="mSnd"><span></span><b id="stN2"></b></button></div><div class="stp" data-p="listeler">${lists.map(([k,n])=>`<button class="strow" type="button" data-l="${k}"><span>${n}</span></button>`).join("")}</div>`;
   nav.onclick=e=>{
     const b=e.target.closest("button");if(!b)return;
     if(b.dataset.p)return openSettings(b.dataset.p);
@@ -4829,6 +5063,7 @@ function openSettings(p){
   if(shp){$("stSh").appendChild($("sheet"));p==="gorunum"?openLook():openBlocked()}else closeSheet();
   if(p==="guite"){const e=grFullEl();$("stGu").appendChild(e);openGuite().then(()=>{e.hidden=false})}else if(grOpen)closeGuite();
   if(p==="hesabim")renderAcct();
+  if(p==="hakkinda")renderAbout();
   if(p==="bildirim"){document.querySelectorAll('.stp[data-p=bildirim] [data-t]').forEach(b=>b.firstElementChild.textContent=stLab(b.dataset.t));stSync()}
 }
 function closeSettings(pop){

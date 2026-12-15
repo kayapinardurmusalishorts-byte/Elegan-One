@@ -27,12 +27,13 @@ flowchart LR
 
 ```text
 Ayarlar (tam ekran)
-┌──────────────────────────────────┬────┐
-│  Seçili ayar sayfası             │ 👤 │  ← bilgisayarda sağdaki menü
-│  (Hesabım, Görünüm, Bildirim,    │ 🎨 │    kendiliğinden gizlenir,
-│   Engellenenler, Sohbet listesi) │ 🔔 │    üzerine gelince açılır
-│                                  │ 🚫 │
-└──────────────────────────────────┴────┘
+┌────┬─────────────────────────────────┐
+│ Hs │  Seçili ayar sayfası            │
+│ Gr │  (Hesabım, Görünüm, Bildirim,   │
+│ Bl │   Engellenenler, Sohbet listesi)│
+│ En │                                 │
+└────┴─────────────────────────────────┘
+  ↑ soldaki simge menüsü bilgisayarda kendiliğinden gizlenir, üzerine gelince açılır
 ```
 
 | Adres | Açılan ekran |
@@ -90,8 +91,8 @@ Ayarlar (tam ekran)
 - Kullanım kılavuzu, kaynak kod bilgisi ve kullanım politikası uygulamanın içinde de (Ayarlar > Guite > GRapİ) bulunur
 
 **Ayarlar ve gezinme**
-- Tam ekran Ayarlar: solda seçili sayfa, sağda bilgisayarda kendiliğinden gizlenen menü (telefonda üstte şerit)
-- Hesabım sayfası `index.html` hesap ekranını (fotoğraf, bağlı servisler, çıkış) Ayarlar'a gömer
+- Tam ekran Ayarlar: solda bilgisayarda kendiliğinden gizlenen menü, sağda seçili sayfa (telefonda üstte şerit)
+- Hesabım sayfası OneM'in kendi ekranıdır: fotoğraf, ad ve soyad, bağlı servisler, şifre sıfırlama, çıkış
 - Adres çubuğu her ekranı gösterir (`#sirius`, `#kişi@mail.com`, `#ayarlar/gorunum` ...); bağlantı açılınca o ekran açılır
 - Ayarlar'daki arama kutusu menüyü süzer; yöneticiyseniz `onerest` yazmak One Chat'i herkes için sıfırlar (Firestore'da `admins/{uid}` belgesi gerekir)
 
@@ -173,7 +174,7 @@ GRapİ, sitenden ya da kodundan OneM'e mesaj göndermeni sağlayan API'dir. Mesa
 2. **Bot adı** yaz. Alıcı mesajı bu adla görür.
 3. **Site adresini** yaz (örn. `ornek.com`). Anahtar yalnızca bu adresten ve alt alan adlarından çalışır (`shop.ornek.com` gibi). Site adresi zorunludur.
 4. Anahtara bağlı kulübe `club: true` ile mesaj atacaksan yöneticisi olduğun bir kulüp seç. Kimlikle hedeflemek için kulüp seçmen gerekmez.
-5. **Public + Private anahtar al**'a dokun; iki anahtar aynı adla oluşur. Anahtar `grapi-` ile başlar (örn. `grapi-Ab3dEf...`). **Kopyala** düğmesi anahtarı panoya alır ve düğmede "Kopyalandı ✓" yazar. Sunucu için gizli anahtar `grapi-sk-` ile başlar ve yalnızca bir kez gösterilir.
+5. **Public + Private anahtar al**'a dokun; iki anahtar aynı adla oluşur. Anahtar `grapi-` ile başlar (örn. `grapi-Ab3dEf...`). **Kopyala** düğmesi anahtarı panoya alır ve düğmede "Kopyalandı" yazar. Sunucu için gizli anahtar `grapi-sk-` ile başlar ve yalnızca bir kez gösterilir.
 
 En fazla 10 anahtar (5 çift) alınabilir. Anahtar kodun içinde herkese görünür durabilir; güvenlik site adresi kontrolündedir. Anahtarı istediğin an **Sil** ile iptal edebilirsin.
 

@@ -271,7 +271,7 @@ button:focus-visible{outline:2px solid var(--mut);outline-offset:2px}
 .m .ed{font-style:normal;margin-inline-end:2px}
 .blkbar.ro{justify-content:center;text-align:center}
 .comp.editing .sd svg{display:none}
-.comp.editing .sd::after{content:"✓";font-size:20px;font-weight:700;animation:pop .3s var(--ease)}
+.comp.editing .sd::after{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M5%2012.5l4.5%204.5L19%207.5%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M5%2012.5l4.5%204.5L19%207.5%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E") center/contain no-repeat;animation:pop .3s var(--ease)}
 .comp.editing textarea{border-color:var(--mut)}
 .rbar.ed .rq{border-inline-start-color:var(--ok)}
 
@@ -430,6 +430,7 @@ a.ccb{text-align:center;text-decoration:none;color:inherit}
 .rxp button.sel{background:rgba(127,127,127,.28)}
 .rxp .rxm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .rxp.big{flex-wrap:wrap;width:min(330px,92vw);max-height:250px;overflow-y:auto;border-radius:20px;justify-content:center}
+.rxi{display:inline-flex}.rxi svg{width:1.2em;height:1.2em;display:block}.rxp button svg{width:28px;height:28px}.hbst svg{width:56px;height:56px}.rxh .rxi svg{width:20px;height:20px}
 .hbst{position:fixed;z-index:56;font-size:46px;line-height:1;pointer-events:none;translate:-50% -50%;animation:hbst .8s ease forwards}
 @keyframes hbst{0%{scale:.3;opacity:0}25%{scale:1.2;opacity:1}100%{scale:1;opacity:0;translate:-50% -140%}}
 .rxh{padding:12px 2px 4px;font-size:15px;display:flex;align-items:center;gap:6px}
@@ -591,7 +592,7 @@ html.mb .sh{padding-block-start:10px}html.mb .ch{padding-block-start:8px}
 .stl:active{transform:scale(.97)}
 .stl.on{border-color:var(--fg);box-shadow:0 0 0 4px var(--glow)}
 .stl b{display:flex;align-items:center;justify-content:space-between;padding:0 4px 2px;font-size:15px}
-.stl.on b::after{content:"✓";font-size:14px;opacity:.9}
+.stl.on b::after{content:"";display:inline-block;width:14px;height:14px;margin-inline-start:4px;vertical-align:-2px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M5%2012.5l4.5%204.5L19%207.5%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M5%2012.5l4.5%204.5L19%207.5%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E") center/contain no-repeat;opacity:.9}
 .stlv{height:92px;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:8px;overflow:hidden}
 .stlv i{display:block;height:20px;border-radius:12px}
 .stlv i:first-child{width:58%}
@@ -1935,7 +1936,7 @@ $("recS").onclick=()=>recEnd(true);
 
 // ---- mesaj çizimi (balon içi)
 const isMedia=r=>!!(r&&(r.type==="image"||r.type==="audio"||r.type==="video"||r.type==="file")&&r.file&&r.file.id);
-const noEmo=x=>String(x||"").replace(/^(📷|🎤|📎|🎥) /,"");
+const noEmo=x=>String(x||"").replace(/^(\u{1F4F7}|\u{1F3A4}|\u{1F4CE}|\u{1F3A5}) /u,"");
 const dUrl=id=>"https://drive.usercontent.google.com/download?id="+encodeURIComponent(id)+"&export=download";
 const dView=id=>"https://drive.google.com/file/d/"+encodeURIComponent(id)+"/view";
 const dThumb=(id,w)=>"https://drive.google.com/thumbnail?id="+encodeURIComponent(id)+"&sz=w"+w;
@@ -2224,7 +2225,7 @@ function openIntro(){
   const logo='<img src="logo/sirius.png" alt="">';
   const vis=[
     `<div class="m me"><span class="smen">@Sirius</span> ${T.m2}<span class="mt">22:21</span></div><div class="m ai"><b class="who">${logo}Sirius</b><div class="vimg">${logo}</div><span class="mt">22:21</span></div>`,
-    `<div class="vst"><div class="pn"><i></i><i></i><i></i><i></i></div><div class="rail"><span>👤</span><span>🎨</span><span>🔔</span><span>🚫</span></div></div>`,
+    `<div class="vst"><div class="pn"><i></i><i></i><i></i><i></i></div><div class="rail">${["mAcct","mLook","mNotif","mBlocked"].map(svgOf).join("")}</div></div>`,
     `<div class="vlk"><span>#sirius</span><span>#onechat</span><span>#ayse@mail.com</span><span>#ayarlar/gorunum</span><span>#grup/…</span></div>`,
     `<div class="vkey"><b>Blog</b><small>ornek.com</small><i>PUBLIC</i></div><div class="vkey"><b>Blog</b><small>sunucu</small><i>PRIVATE</i></div>`,
     `<div class="vlk"><span>Google</span><span>GitHub</span><span>Microsoft</span><span>+</span></div><div class="vkey"><b>→</b><small>OneM</small><i>${T.start}</i></div>`,
@@ -2368,7 +2369,7 @@ async function grCopy(txt,btn){
   catch(e){const a=document.createElement("textarea");a.value=txt;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}
   toast(dt("grCopied"));
   if(btn&&!btn.dataset.o){
-    btn.dataset.o=btn.textContent;btn.textContent=dt("grCopied")+" ✓";btn.classList.add("ok");
+    btn.dataset.o=btn.textContent;btn.textContent=dt("grCopied")+"";btn.classList.add("ok");
     setTimeout(()=>{btn.textContent=btn.dataset.o;delete btn.dataset.o;btn.classList.remove("ok")},1600);
   }
 }
@@ -2627,7 +2628,7 @@ function grAgentDl(){
   const b=new Blob([grAgentText()],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");
   a.href=URL.createObjectURL(b);a.download="grapi.endat";document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  toast("grapi.endat ✓");
+  toast("grapi.endat");
 }
 async function openGuite(){
   const e=grFullEl();grOpen=true;grTab="guide";grDocsO=grDocsHtml();
@@ -2798,8 +2799,33 @@ applyClr();
 // =====================================================================
 //  TEPKİLER  (mesaj dokümanında rx: {kullanıcıUid: "emoji"}; kişi başı 1 tepki)
 // =====================================================================
-const RX_Q=["❤️","👍","😂","😮","😢","🙏"];
-const RX_ALL=["❤️","👍","👎","😂","🤣","😮","😢","😭","😡","🙏","🔥","🎉","👏","🙌","😍","🥰","😘","😊","😁","😅","😉","😎","🤔","😴","🤯","😱","🥺","😤","🤝","💪","👌","✌️","👀","💯","✅","❌","💔","💙","💚","💜","🖤","⭐","✨","🎂","☕","🌹"];
+const RXK=(c)=>String.fromCodePoint(...c);
+const RXF=(eyes,mouth,bg="#ffcc33")=>`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="${bg}"/>${eyes}${mouth}</svg>`;
+const RD="#4a3200",RDOT='<circle cx="8.5" cy="10" r="1.5" fill="#4a3200"/><circle cx="15.5" cy="10" r="1.5" fill="#4a3200"/>',RARC='<path d="M6.5 10.8q2-2.8 4 0M13.5 10.8q2-2.8 4 0" fill="none" stroke="#4a3200" stroke-width="1.7" stroke-linecap="round"/>';
+const RHT=(x,y)=>`<path transform="translate(${x} ${y}) scale(.34)" d="M12 20.5C5 15.5 2.5 12 2.5 8.6 2.5 6 4.5 4 7 4c1.9 0 3.9 1.1 5 3 1.1-1.9 3.1-3 5-3 2.5 0 4.5 2 4.5 4.6 0 3.4-2.5 6.9-9.5 11.9z" fill="#e11d48"/>`;
+const RXD={
+  "\u2764\uFE0F":'<svg viewBox="0 0 24 24"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.6 2.5 6 4.5 4 7 4c1.9 0 3.9 1.1 5 3 1.1-1.9 3.1-3 5-3 2.5 0 4.5 2 4.5 4.6 0 3.4-2.5 6.9-9.5 11.9z" fill="#ef2b55"/></svg>',
+  "\u{1F44D}":'<svg viewBox="0 0 24 24"><path d="M2 10h4v11H2zM8 10l4-8c1.6 0 2.6 1.3 2.2 2.8L13.5 9H20a2 2 0 0 1 2 2.4l-1.4 7A2 2 0 0 1 18.6 20H8z" fill="#ffcc33"/></svg>',
+  "\u{1F44E}":'<svg viewBox="0 0 24 24"><g transform="rotate(180 12 12)"><path d="M2 10h4v11H2zM8 10l4-8c1.6 0 2.6 1.3 2.2 2.8L13.5 9H20a2 2 0 0 1 2 2.4l-1.4 7A2 2 0 0 1 18.6 20H8z" fill="#ffcc33"/></g></svg>',
+  "\u{1F602}":RXF(RARC,'<path d="M7 13.5h10q-1 5-5 5t-5-5z" fill="#4a3200"/><path d="M5 12.5q-1.5 2.5 0 3.5q1.5-1 0-3.5zM19 12.5q1.5 2.5 0 3.5q-1.5-1 0-3.5z" fill="#4aa8ff"/>'),
+  "\u{1F62E}":RXF(RDOT,'<ellipse cx="12" cy="16.5" rx="2.4" ry="3" fill="#4a3200"/>'),
+  "\u{1F622}":RXF(RDOT,'<path d="M8.5 17.5q3.5-3 7 0" fill="none" stroke="#4a3200" stroke-width="1.7" stroke-linecap="round"/><path d="M7.5 12.5q-1.6 2.6 0 3.6q1.6-1 0-3.6z" fill="#4aa8ff"/>'),
+  "\u{1F62D}":RXF('<path d="M6.5 10.2q2 2 4 0M13.5 10.2q2 2 4 0" fill="none" stroke="#4a3200" stroke-width="1.7" stroke-linecap="round"/>','<path d="M8 18q4-3.5 8 0" fill="none" stroke="#4a3200" stroke-width="1.7" stroke-linecap="round"/><path d="M6.5 12q-1.6 3 0 4.6q1.6-1.6 0-4.6zM17.5 12q1.6 3 0 4.6q-1.6-1.6 0-4.6z" fill="#4aa8ff"/>'),
+  "\u{1F621}":RXF('<path d="M6 8l4.5 2M18 8l-4.5 2" stroke="#4a3200" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.5" cy="12" r="1.3" fill="#4a3200"/><circle cx="15.5" cy="12" r="1.3" fill="#4a3200"/>','<path d="M8.5 18q3.5-3 7 0" fill="none" stroke="#4a3200" stroke-width="1.7" stroke-linecap="round"/>',"#ff6b4a"),
+  "\u{1F64F}":'<svg viewBox="0 0 24 24"><path d="M12 4C9 6 7 9 7 13v6l5 2zM12 4c3 2 5 5 5 9v6l-5 2z" fill="#ffcc33" stroke="#4a3200" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+  "\u{1F525}":'<svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 1.5.8 2.5 1.8 2.5C10.5 8 11 5 12 2z" fill="#ff7a1a"/><path d="M12 21a3 3 0 0 1-3-3c0-1.6 1.4-2.6 3-4.5 1.6 1.9 3 2.9 3 4.5a3 3 0 0 1-3 3z" fill="#ffd23f"/></svg>',
+  "\u{1F389}":'<svg viewBox="0 0 24 24"><path d="M3 21l5-13 8 8z" fill="#ff9f1c"/><path d="M13 3v3M20 9h2M17 3.5l1.2 2M19 15l2 1" stroke="#ff4d6d" stroke-width="1.8" stroke-linecap="round"/><circle cx="20" cy="4" r="1.3" fill="#3fb8e8"/><circle cx="15" cy="10.5" r="1.2" fill="#a56bff"/></svg>',
+  "\u{1F60D}":RXF(RHT(2,1.5)+RHT(10,1.5).replace("scale(.34)","scale(.34)"),'<path d="M7.5 14.5q4.5 4.5 9 0" fill="none" stroke="#4a3200" stroke-width="1.7" stroke-linecap="round"/>'),
+  "\u{1F60A}":RXF(RARC,'<path d="M8 14.5q4 4 8 0" fill="none" stroke="#4a3200" stroke-width="1.7" stroke-linecap="round"/>'),
+  "\u{1F60E}":RXF('<path d="M4 9h16M5 9h6v3.5a3 3 0 0 1-6 0zM13 9h6v3.5a3 3 0 0 1-6 0z" fill="#1c1c24" stroke="#1c1c24" stroke-width="1.2" stroke-linejoin="round"/>','<path d="M8 15.5q4 3.5 8 0" fill="none" stroke="#4a3200" stroke-width="1.7" stroke-linecap="round"/>'),
+  "\u2705":'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2fb872"/><path d="M6.8 12.5l3.4 3.4L17.2 8.8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  "\u274C":'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#ef4444"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  "\u2B50":'<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .9-5.2 4.8 1.4 7L12 17.6 5.8 21.2l1.4-7L2 9.4l7-.9z" fill="#ffcc33"/></svg>',
+  "\u{1F4AF}":'<svg viewBox="0 0 24 24"><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="900" font-family="system-ui,sans-serif" fill="#e11d48">100</text></svg>'
+};
+const RX_ALL=Object.keys(RXD),RX_Q=["\u2764\uFE0F","\u{1F44D}","\u{1F602}","\u{1F62E}","\u{1F622}","\u{1F64F}"];
+const RXN=RXF(RDOT,'<path d="M8.5 16h7" stroke="#4a3200" stroke-width="1.7" stroke-linecap="round"/>');
+const rxI=e=>`<span class="rxi">${RXD[e]||RXN}</span>`;
 const ICO_PLUS=SV('<path d="M12 6v12M6 12h12"/>');
 const rxHas=r=>!!(r&&!r.deleted&&r.rx&&Object.values(r.rx).some(Boolean));
 function rxGroups(r){
@@ -2810,7 +2836,7 @@ function rxGroups(r){
 function rxHtml(r){
   if(!rxHas(r))return "";
   const g=rxGroups(r),es=Object.keys(g).sort((a,b)=>g[b].length-g[a].length);
-  return `<div class="rxs">${es.map(e=>`<button class="rx${g[e].includes(me.uid)?" me":""}" type="button" data-e="${esc(e)}">${esc(e)}${g[e].length>1?`<b>${g[e].length}</b>`:""}</button>`).join("")}</div>`;
+  return `<div class="rxs">${es.map(e=>`<button class="rx${g[e].includes(me.uid)?" me":""}" type="button" data-e="${esc(e)}">${rxI(e)}${g[e].length>1?`<b>${g[e].length}</b>`:""}</button>`).join("")}</div>`;
 }
 async function react(id,emoji){
   const r=find(id);if(!r||r.deleted||!cur)return;
@@ -2830,7 +2856,7 @@ function openRxList(id,first){
   const r=find(id);if(!r||!rxHas(r))return;
   const g=rxGroups(r),es=Object.keys(g).sort((a,b)=>(b===first)-(a===first)||g[b].length-g[a].length);
   const total=Object.values(g).reduce((n,x)=>n+x.length,0);
-  const html=es.map(e=>`<div class="rxh"><span>${esc(e)}</span><b>${g[e].length}</b></div>`+g[e].map(u=>`<div class="rxr"><span>${esc(rxName(u))}</span>${u===me.uid?`<button class="rxu" type="button" data-id="${esc(id)}" data-e="${esc(e)}">${esc(dt("undo"))}</button>`:""}</div>`).join("")).join("");
+  const html=es.map(e=>`<div class="rxh">${rxI(e)}<b>${g[e].length}</b></div>`+g[e].map(u=>`<div class="rxr"><span>${esc(rxName(u))}</span>${u===me.uid?`<button class="rxu" type="button" data-id="${esc(id)}" data-e="${esc(e)}">${esc(dt("undo"))}</button>`:""}</div>`).join("")).join("");
   openSheet("rx",dt("reactions")+" · "+total,html);
   $("shc").onclick=ev=>{
     const b=ev.target.closest(".rxu");if(!b)return;
@@ -2848,7 +2874,7 @@ function placeRxp(){
 function rxpFill(id,all){
   const mine=((find(id)||{}).rx||{})[me.uid],p=$("rxp");
   p.classList.toggle("big",!!all);
-  p.innerHTML=(all?RX_ALL:RX_Q).map(e=>`<button type="button" data-e="${e}"${e===mine?' class="sel"':""}>${e}</button>`).join("")+(all?"":`<button type="button" class="rxm" data-more="1">${ICO_PLUS}</button>`);
+  p.innerHTML=(all?RX_ALL:RX_Q).map(e=>`<button type="button" data-e="${e}"${e===mine?' class="sel"':""}>${rxI(e)}</button>`).join("")+(all?"":`<button type="button" class="rxm" data-more="1">${ICO_PLUS}</button>`);
 }
 function openRxp(id){
   const el=msgs.querySelector('.m[data-id="'+CSS.escape(id)+'"]');if(!el)return;
@@ -2878,11 +2904,11 @@ msgs.addEventListener("click",e=>{
   if(lastTap.id===id&&now-lastTap.t<300){
     lastTap={id:"",t:0};clearTimeout(lbT);e.stopImmediatePropagation();
     const r=find(id);if(!r||r.deleted)return;
-    const had=(r.rx||{})[me.uid]==="❤️";
-    react(id,"❤️");
+    const HRT="\u2764\uFE0F",had=(r.rx||{})[me.uid]===HRT;
+    react(id,HRT);
     if(!had){
       const b=document.createElement("div"),q=m.getBoundingClientRect();
-      b.className="hbst";b.textContent="❤️";b.style.left=(q.left+q.width/2)+"px";b.style.top=(q.top+q.height/2)+"px";
+      b.className="hbst";b.innerHTML=rxI("\u2764\uFE0F");b.style.left=(q.left+q.width/2)+"px";b.style.top=(q.top+q.height/2)+"px";
       document.body.appendChild(b);setTimeout(()=>b.remove(),850);
     }
     navigator.vibrate&&navigator.vibrate(10);
@@ -3844,7 +3870,7 @@ function renderPick(){
   const cl=chats.filter(x=>x.peer&&x.peer.uid&&!x.group&&!seen.has(x.peer.uid)&&!blocked.has(x.peer.uid)).map(x=>({uid:x.peer.uid,name:x.peer.name,email:x.peer.email}));
   if(cl.length){h+=`<div class="cps">${esc(dt("contacts"))}</div>`+cl.map(u=>{seen.add(u.uid);return pickRow(u)}).join("")}
   const em=$("cPe")?$("cPe").value:"";
-  box.innerHTML=`<div class="cph"><span>${esc(dt("addP"))}</span><button type="button" id="cPx" aria-label="x">✕</button></div><div class="cpl">${h}</div><div class="cpe"><input id="cPe" type="email" autocomplete="off" placeholder="${esc(dt("byEmail"))}" value="${esc(em)}"><button type="button" id="cPa">${esc(dt("invite"))}</button></div>`;
+  box.innerHTML=`<div class="cph"><span>${esc(dt("addP"))}</span><button type="button" id="cPx" aria-label="x"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="cpl">${h}</div><div class="cpe"><input id="cPe" type="email" autocomplete="off" placeholder="${esc(dt("byEmail"))}" value="${esc(em)}"><button type="button" id="cPa">${esc(dt("invite"))}</button></div>`;
 }
 $("cPick").onclick=async e=>{
   const c=call;if(!c)return;
@@ -3976,7 +4002,7 @@ async function leaveGroup(){
 let ngMem=[],ngName="";
 function openNewGroup(){ngMem=[];ngName="";renderNewGroup()}
 function renderNewGroup(){
-  openSheet("ng",t("newGroup"),`<input class="fi full" id="ngName" maxlength="60" placeholder="${esc(t("grpName"))}" value="${esc(ngName)}"><div class="field"><input class="fi" id="ngEm" type="email" placeholder="${esc(t("memEmail"))}" autocomplete="off"><button class="pb" id="ngAdd" type="button">+</button></div><div class="chips">${ngMem.map((u,i)=>`<span class="chip">${esc(u.name||u.email)}<button type="button" data-x="${i}" aria-label="x">✕</button></span>`).join("")}</div><button class="pb wide" id="ngGo" type="button">${esc(t("create"))}</button>`);
+  openSheet("ng",t("newGroup"),`<input class="fi full" id="ngName" maxlength="60" placeholder="${esc(t("grpName"))}" value="${esc(ngName)}"><div class="field"><input class="fi" id="ngEm" type="email" placeholder="${esc(t("memEmail"))}" autocomplete="off"><button class="pb" id="ngAdd" type="button">+</button></div><div class="chips">${ngMem.map((u,i)=>`<span class="chip">${esc(u.name||u.email)}<button type="button" data-x="${i}" aria-label="x"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>`).join("")}</div><button class="pb wide" id="ngGo" type="button">${esc(t("create"))}</button>`);
   const addOne=async()=>{
     ngName=$("ngName").value;
     const em=$("ngEm").value.trim().toLowerCase();if(!em)return;
@@ -4197,7 +4223,7 @@ async function resetInvite(){
   if(grpDoc.inv)b.delete(doc(db,"invites",grpDoc.inv));
   b.set(doc(db,"invites",tk),{gid:cur.id,name:grpDoc.name,owner:me.uid});
   b.update(doc(db,"groups",cur.id),{inv:tk});
-  try{await b.commit();toast(t("invReset")+" ✓")}catch(e){toast(t("err"))}
+  try{await b.commit();toast(t("invReset"))}catch(e){toast(t("err"))}
 }
 async function openJoin(token){
   try{
@@ -4267,10 +4293,10 @@ function previewH(c,l){
   const pre=(c.group||c.club)?(l.from===me.uid?t("you")+": ":(l.name?l.name+": ":"")):"";
   if(l.deleted)return esc(pre)+ICO_DEL+esc(t("deleted"));
   let ty=l.type,tx=l.text||"";
-  const m=/^(👤|👥|#) /.exec(tx);
-  if(m){tx=tx.slice(m[0].length);ty=m[1]==="👤"?"contact":m[1]==="👥"?"group":"club"}
-  const m2=/^(📷|🎤|📎) /.exec(tx);
-  if(m2){tx=tx.slice(m2[0].length);ty=m2[1]==="📷"?"image":m2[1]==="🎤"?"audio":"file"}
+  const m=/^(\u{1F464}|\u{1F465}|#) /u.exec(tx);
+  if(m){tx=tx.slice(m[0].length);ty=m[1]==="\u{1F464}"?"contact":m[1]==="\u{1F465}"?"group":"club"}
+  const m2=/^(\u{1F4F7}|\u{1F3A4}|\u{1F4CE}) /u.exec(tx);
+  if(m2){tx=tx.slice(m2[0].length);ty=m2[1]==="\u{1F4F7}"?"image":m2[1]==="\u{1F3A4}"?"audio":"file"}
   const ic=ty==="contact"?ICO_USER:ty==="group"?ICO_GRP:ty==="club"?ICO_HASH:ty==="image"?ICO_IMG:ty==="audio"?ICO_MIC:ty==="video"?ICO_VID:ty==="file"?ICO_FIL:/^m?call$/.test(ty)?ICO_PHN:/^m?vcall$/.test(ty)?ICO_VID:"";
   return esc(pre)+ic+esc(tx);
 }
@@ -4677,7 +4703,7 @@ $("q").addEventListener("focus",()=>{listF="";filterList()});
 });
 // Ayarlar tam ekran: menü gövdeye taşınır, üstüne başlık ve kapatma düğmesi eklenir
 {const m=$("menu"),h=document.createElement("div");h.id="mhd";
-  h.innerHTML='<b></b><button type="button" aria-label="Kapat">✕</button>';
+  h.innerHTML='<b></b><button type="button" aria-label="Kapat"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
   h.querySelector("button").onclick=()=>{m.hidden=true};
   m.prepend(h);document.body.appendChild(m);
   $("bMenu").addEventListener("click",()=>{h.querySelector("b").textContent=lang==="tr"?"Ayarlar":"Settings";m.scrollTop=0});
@@ -4686,8 +4712,10 @@ $("q").addEventListener("focus",()=>{listF="";filterList()});
 // ---- Ayarlar: tam ekran. Solda seçili sayfa, sağda (bilgisayarda kendiliğinden gizlenen) menü
 let stOpen=false,stBack=false,stPane="hesabim";
 const stLab=id=>($(id).querySelector("span")||$(id)).textContent.trim();
-const PANES=[["hesabim","👤","mAcct"],["gorunum","🎨","mLook"],["bildirim","🔔","mNotif"],["engellenenler","🚫","mBlocked"],["listeler","🗂️"]];
-const ACTS=[["mGuite","⌨️"],["mAbout","ℹ️"],["mSrc","💻"],["mOut","🚪"]];
+const PANES=[["hesabim",0,"mAcct"],["gorunum",0,"mLook"],["bildirim",0,"mNotif"],["engellenenler",0,"mBlocked"],["listeler"]];
+const ACTS=[["mGuite"],["mAbout"],["mSrc"],["mOut"]];
+function svgOf(id){const e=$(id)&&$(id).querySelector("svg");return e?e.outerHTML:""}
+const LISTSV='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>';
 {
   const css=document.createElement("style");css.textContent=`
 #st{position:fixed;inset:0;z-index:65;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);animation:fadeIn .2s ease}
@@ -4697,13 +4725,14 @@ const ACTS=[["mGuite","⌨️"],["mAbout","ℹ️"],["mSrc","💻"],["mOut","�
 #stp{flex:1;min-height:0;overflow-y:auto}
 #stn{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;order:-1;border-bottom:1px solid var(--bd)}
 #stn button{display:flex;align-items:center;gap:8px;flex:none;padding:8px 12px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;white-space:nowrap}
-#stn button.on{background:var(--bd)}#stn i{font-style:normal;width:24px;text-align:center}
+#stn button.on{background:var(--bd)}#stn i{font-style:normal;width:24px;display:grid;place-items:center;flex:none}#stn svg,.vst .rail svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.vst .rail svg{width:17px;height:17px}
 .stp{display:none;padding:20px;max-width:720px}.stp.on{display:block}
 .acc{display:flex;flex-direction:column;gap:12px}
 .acp{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid var(--bd);border-radius:20px;background:var(--fld)}
 .acp b{display:block;font-size:20px}.acp small{color:var(--mut)}
 .acav{position:relative;width:84px;height:84px;flex:none;border-radius:50%;border:0;background:var(--bd) center/cover;color:var(--fg);font-size:34px;font-weight:700}
-.acav::after{content:"📷";position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:var(--btn);display:grid;place-items:center;font-size:14px}
+.acav::after{content:"";position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:var(--btn)}
+.acav::before{content:"";position:absolute;right:4px;bottom:4px;width:16px;height:16px;z-index:1;background:var(--btnt);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M4%208h3l1.6-2.4h6.8L17%208h3v11H4z%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linejoin%3D%27round%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2713%27%20r%3D%273.3%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M4%208h3l1.6-2.4h6.8L17%208h3v11H4z%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linejoin%3D%27round%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2713%27%20r%3D%273.3%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27/%3E%3C/svg%3E") center/contain no-repeat}
 .acc .card{padding:14px 16px;border:1px solid var(--bd);border-radius:18px;background:var(--fld);display:flex;flex-direction:column;gap:10px}
 .acc h3{margin:6px 4px 0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .acc label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mut)}
@@ -4732,7 +4761,7 @@ const ACTS=[["mGuite","⌨️"],["mAbout","ℹ️"],["mSrc","💻"],["mOut","�
   st.querySelector(".st-h").appendChild($("mq"));
   $("stx").onclick=()=>closeSettings();
   const nav=$("stn"),stp=$("stp"),lists=Object.entries({"":"Tüm sohbetler",...LISTS});
-  nav.innerHTML=PANES.map(([k,i,m])=>`<button type="button" data-p="${k}"><i>${i}</i><span>${m?stLab(m):"Sohbet listesi"}</span></button>`).join("")+ACTS.map(([m,i])=>`<button type="button" data-a="${m}"><i>${i}</i><span>${stLab(m)}</span></button>`).join("");
+  nav.innerHTML=PANES.map(([k,,m])=>`<button type="button" data-p="${k}"><i>${m?svgOf(m):LISTSV}</i><span>${m?stLab(m):"Sohbet listesi"}</span></button>`).join("")+ACTS.map(([m])=>`<button type="button" data-a="${m}"><i>${svgOf(m)}</i><span>${stLab(m)}</span></button>`).join("");
   stp.innerHTML=`<div class="stp" data-p="hesabim"></div><div class="stp" id="stSh" data-p="gorunum"></div><div class="stp" data-p="bildirim"><button class="strow" type="button" data-t="mNotif"><span></span><b id="stN1"></b></button><button class="strow" type="button" data-t="mSnd"><span></span><b id="stN2"></b></button></div><div class="stp" data-p="listeler">${lists.map(([k,n])=>`<button class="strow" type="button" data-l="${k}"><span>${n}</span></button>`).join("")}</div>`;
   nav.onclick=e=>{
     const b=e.target.closest("button");if(!b)return;
@@ -4762,7 +4791,7 @@ function renderAcct(){
   const has=id=>me.providerData.some(x=>x.providerId===id),pw=has("password");
   h.innerHTML=`<div class="acc"><div class="acp"><button class="acav" id="acPh" type="button"></button><div><b>${esc(myName())}</b><small>${esc(me.email||"")}</small></div></div><input id="acF" type="file" accept="image/*" hidden>
 <h3>${A("Bilgilerim","My details")}</h3><div class="card"><div class="two"><label>${A("Ad","First name")}<input id="acN" maxlength="40" value="${esc(p[0]||"")}"></label><label>${A("Soyad","Last name")}<input id="acS" maxlength="40" value="${esc(p.slice(1).join(" "))}"></label></div><label>E-posta<input value="${esc(me.email||"")}" disabled></label><button class="pbtn" id="acSave" type="button">${A("Kaydet","Save")}</button></div>
-<h3>${A("Bağlı servisler","Linked services")}</h3><div class="card">${pw?`<div class="lk"><span>${A("E-posta ve şifre","Email and password")}</span><em>✓</em></div>`:""}${PV.map(([id,n])=>`<div class="lk"><span>${n}</span>${has(id)?"<em>✓ "+A("Bağlı","Linked")+"</em>":`<button type="button" data-l="${id}">${A("Bağla","Link")}</button>`}</div>`).join("")}</div>
+<h3>${A("Bağlı servisler","Linked services")}</h3><div class="card">${pw?`<div class="lk"><span>${A("E-posta ve şifre","Email and password")}</span><em><svg viewBox="0 0 24 24" style="width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></em></div>`:""}${PV.map(([id,n])=>`<div class="lk"><span>${n}</span>${has(id)?"<em><svg viewBox=\"0 0 24 24\" style=\"width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg> "+A("Bağlı","Linked")+"</em>":`<button type="button" data-l="${id}">${A("Bağla","Link")}</button>`}</div>`).join("")}</div>
 <h3>${A("Güvenlik","Security")}</h3><div class="card">${pw?`<button class="strow" id="acRst" type="button"><span>${A("Şifre sıfırlama e-postası gönder","Send a password reset email")}</span></button>`:`<span style="color:var(--mut);font-size:14px">${A("Bu hesap şifresiz, servisle giriş yapıyor.","This account signs in with a service, no password.")}</span>`}<button class="pbtn dng" id="acOut" type="button">${$("mOut").textContent.trim()}</button></div></div>`;
   paintAv();
   if(!photos.has("u:"+me.uid))getDoc(doc(db,"users",me.uid)).then(sn=>{const x=sn.exists()&&sn.data().photo;if(x){photos.set("u:"+me.uid,x);paintAv()}}).catch(()=>{});

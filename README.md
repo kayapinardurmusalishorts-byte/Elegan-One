@@ -498,7 +498,7 @@ Politika zaman zaman güncellenebilir; güncel sürüm bu dosyada ve uygulamada 
 
 - `legal.html` Türkçe ve İngilizce Kullanım Koşulları ile Gizlilik Politikası (KVKK aydınlatma metni dahil) içerir. Dosyanın altındaki `CO` nesnesine şirket adını, iletişim e-postasını ve (KVKK m.10 için) adresi yaz.
 - Kaydolurken onay kutusu işaretlenmeden hesap açılmaz; girişte ve sağlayıcı düğmelerinin altında bilgilendirme metni görünür. Hesabı güncel sürümü hiç kabul etmemiş her kullanıcı (eski hesaplar dahil) giriş sonrası onay ekranına yönlendirilir; `onem.html` de aynı kontrolü yapar. "Kabul etmiyorum" çıkış yaptırır (hiç onaylamamış yeni sağlayıcı hesabı silinir).
-- Onay, `consents/<uid>` belgesine (`v` sürüm, `at` zaman, `l` dil) yazılır; kurallar yalnızca sahibine okuma/yazma verir. Metni değiştirdiğinde `index.html`, `onem.html` ve `legal.html` içindeki sürüm numarasını (`2026-12-19`) birlikte değiştir; herkesten yeniden onay istenir.
+- Onay, `consents/<uid>` belgesine (`v` sürüm, `at` zaman, `l` dil) yazılır; kurallar yalnızca sahibine okuma/yazma verir. Metni değiştirdiğinde `index.html`, `onem.html` ve `legal.html` içindeki sürüm numarasını (`2026-12-19.2`) birlikte değiştir; herkesten yeniden onay istenir.
 - **Yayınlama sırası:** önce `firestore.rules` yayınlanmalı, sonra sayfalar; aksi hâlde onay kaydı yazılamaz ve kimse onay ekranını geçemez.
 
 #### Reddetme engeli (art arda 5 ret → 1 saat sessizlik)
@@ -542,6 +542,15 @@ Güncel sürüm: **2.27.0, "Ryoiki Tenkai"**. Sürüm bilgisi `onem.html` içind
 
 Bu sürümde: Hakkında artık tam ekran değil, Ayarlar içinde stile, temaya ve dile göre kendiliğinden yenilenen bir sayfa (tüm özellikler gruplanmış), tanıtım ilk açılışta gösterilir ve stile uyar, `.endat` dosyasındaki eski sürüm numarası düzeltildi. Önceki sürümlerden: tam ekran Ayarlar, her ekran için adres bağlantıları, Public + Private anahtarın tek seferde ve zorunlu site adresiyle alınması, Sirius resimlerinde logo filigranı, diğer servislerle giriş ve kayıt, girişi olana anında yönlendirme, `onerest` ile One Chat sıfırlama ve temaya uyan yeni Hakkında turu.
 
-## Lisans
+## Lisans ve açık kaynak
 
-Elegan'a aittir. Lisans bilgisi belirlendiğinde buraya eklenecektir.
+OneM'in kaynak kodu **açık kaynaktır**: https://github.com/kayapinardurmusalishorts-byte/Elegan-One. Telif hakkı Elegan'a aittir. Kodu aşağıdaki şartlarla kullanabilir, kopyalayabilir, değiştirebilir ve dağıtabilirsin:
+
+- **Dağıtım:** Kodu (değiştirilmiş ya da değiştirilmemiş) dağıtacaksan, dağıttığın sürümün kaynak kodunu da açık kaynak olarak yayımlamak zorundasın.
+- **Atıf:** Kaynak kodun **Elegan'a ait olduğunu** belirtmelisin ve depo bağlantısını korumalısın.
+- **Sahiplenme yasağı:** Projenin ya da bir bölümünün sana ait olduğunu hiçbir yerde iddia edemezsin. Kendi eklediğin değişiklikleri kendine ait olarak belirtebilirsin.
+- **Taklit yasağı:** Uygulamanın, kullanıcıları kandırmak ya da dolandırmak amacıyla tam bir kopyasını yapmak yasaktır.
+
+Elegan, Elegan One, OneM, Sirius ve GRapİ adları ile logoları Elegan'ın marka ve adlarıdır; resmî hizmetmiş gibi görünecek biçimde kullanılamaz. Aynı metin `legal.html` içindeki Kullanım Koşulları'nın 14. maddesinde yer alır.
+
+> Not: Bu şartlar özel bir lisanstır. Projenin OSI tanımına göre "açık kaynak" sayılmasını istiyorsan şartları GPL-3.0 ya da AGPL-3.0 gibi hazır bir lisansa ve ayrı bir marka maddesine taşıyıp depoya `LICENSE` dosyası eklemelisin.

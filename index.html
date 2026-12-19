@@ -647,8 +647,8 @@ $("provL").onclick=async e=>{
 
 // ---- Kullanım Koşulları ve Gizlilik Politikası onayı
 // Onay kaydı consents/<uid> belgesinde (yalnızca sahibi okur/yazar). Sürüm değişince herkesten yeniden istenir.
-const TERMS_V="2026-12-19";
-let acceptNow=null;
+const TERMS_V="2026-12-19.2";
+let acceptNow=null,tBusy=false;
 function lk(hh,x){return `<a href="legal.html?l=${lang==="tr"?"tr":"en"}#${hh}" target="_blank" rel="noopener">${x}</a>`}
 function tx(){
   return lang==="tr"?{
@@ -659,7 +659,7 @@ function tx(){
     tP:"Devam etmeden önce güncel Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul etmen gerekiyor. Öne çıkanlar:",
     tL:["Ad, soyad, yaş, e-posta ve mesajların Google Firebase altyapısında saklanır. Mesajlar uçtan uca şifreli değildir.","Dosyaların kendi Google Drive'ına şifrelenerek yüklenir.","Sirius'a yazdıkların yapay zekâ sağlayıcısına gönderilir; kişisel ya da gizli bilgi yazma.","Verilerin Türkiye dışındaki sunucularda işlenebilir.","En az 13 yaşında olmalısın; 18 yaşından küçükler için ebeveyn ya da yasal temsilci onayı gerekir.","Verilerini satmıyoruz. Silme ve düzeltme gibi haklarını politikada bulabilirsin."],
     tGo:"Kabul Et ve Devam Et",tNo:"Kabul Etmiyorum",tSaveErr:"Kabul kaydedilemedi, tekrar dene",
-    tVer:"Sürüm 19.12.2026",f1:"Kullanım Koşulları",f2:"Gizlilik"
+    tVer:"Sürüm 2026-12-19.2",f1:"Kullanım Koşulları",f2:"Gizlilik"
   }:{
     tk:`I have read and accept the ${lk("terms","Terms of Use")} and the ${lk("privacy","Privacy Policy")}.`,
     tkErr:"You must accept to continue",
@@ -668,7 +668,7 @@ function tx(){
     tP:"Before you continue, you need to accept the current Terms of Use and Privacy Policy. Highlights:",
     tL:["Your name, age, email and messages are stored on Google Firebase. Messages are not end-to-end encrypted.","Your files are uploaded, encrypted, to your own Google Drive.","What you write to Sirius is sent to an AI provider; don't write personal or confidential information.","Your data may be processed on servers outside your country.","You must be at least 13; under 18 you need a parent's or guardian's consent.","We don't sell your data. Your rights, such as deletion and correction, are in the policy."],
     tGo:"Accept and Continue",tNo:"I Do Not Accept",tSaveErr:"Could not save your acceptance, try again",
-    tVer:"Version 2026-12-19",f1:"Terms of Use",f2:"Privacy"
+    tVer:"Version 2026-12-19.2",f1:"Terms of Use",f2:"Privacy"
   };
 }
 function renderTerms(){
@@ -679,7 +679,11 @@ function renderTerms(){
   $("fl1").textContent=x.f1;$("fl1").href=`legal.html?l=${l}#terms`;$("fl2").textContent=x.f2;$("fl2").href=`legal.html?l=${l}#privacy`;
 }
 async function saveTerms(u,l){
-  await setDoc(doc(db,"consents",u.uid),{v:TERMS_V,at:serverTimestamp(),l:(l||lang).slice(0,5)});
+  // Çevrimdışı ya da yavaş bağlantıda setDoc sonsuza kadar bekleyip düğmeyi kilitlemesin: 10 sn sonra hata ver
+  await Promise.race([
+    setDoc(doc(db,"consents",u.uid),{v:TERMS_V,at:serverTimestamp(),l:(l||lang).slice(0,5)}),
+    new Promise((_,rj)=>setTimeout(()=>rj({code:"timeout"}),10000))
+  ]);
   store.set("tv:"+u.uid,TERMS_V);
   if(store.get("fresh")===u.uid)store.set("fresh","");
 }
@@ -697,16 +701,20 @@ function showTerms(){
 $("tk2").addEventListener("change",()=>setErr("fTc",""));
 $("tk").addEventListener("change",()=>setErr("fT",""));
 $("tGo").onclick=async()=>{
-  if(busy||!cur)return;msg();
+  // Giriş sırasında takılı kalmış bir "busy" bayrağı bu düğmeyi sessizce öldürmesin: bu ekranda yalnızca kendi işlemine bak
+  if(tBusy)return;
+  const u=cur||auth.currentUser;
+  if(!u){msg(tx().tSaveErr);return}
+  cur=u;msg();
   if(!$("tk2").checked)return setErr("fTc",tx().tkErr);
-  busy=true;$("tGo").classList.add("load");
-  try{await saveTerms(cur);busy=false;$("tGo").classList.remove("load");enter(cur);return}
-  catch(err){msg(tx().tSaveErr)}
-  busy=false;$("tGo").classList.remove("load");
+  tBusy=true;busy=false;$("tGo").classList.add("load");
+  try{await saveTerms(u);tBusy=false;$("tGo").classList.remove("load");enter(u);return}
+  catch(err){msg(tx().tSaveErr+(err&&err.code?" ("+err.code+")":""))}   // kod (ör. permission-denied) sorunu bulmayı kolaylaştırır
+  tBusy=false;$("tGo").classList.remove("load");
 };
 $("tNo").onclick=async()=>{
-  if(busy||!cur)return;
-  const u=cur;
+  if(tBusy||!(cur||auth.currentUser))return;
+  const u=cur||auth.currentUser;
   try{if(store.get("fresh")===u.uid)await u.delete();else await signOut(auth)}   // hiç onaylamamış yeni hesap silinir, eski hesap yalnızca çıkış yapar
   catch(e){try{await signOut(auth)}catch(_){}}
   store.set("fresh","");creds=null;cur=null;showView("f");loadSaved();

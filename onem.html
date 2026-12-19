@@ -5250,7 +5250,7 @@ applyLang();setTheme(pickTheme());document.documentElement.dataset.style=pickSty
 onAuthStateChanged(auth,async u=>{
   if(!u){const m=location.hash.match(/^#join=([\w-]+)/);if(m)store.set("pj",m[1]);else if(location.hash)store.set("pr",location.hash);location.replace("index.html");return}
   // Kullanım Koşulları ve Gizlilik Politikası: güncel sürüm kabul edilmediyse giriş sayfasındaki onay ekranına dön
-  const TV="2026-12-19";
+  const TV="2026-12-19.2";
   if(store.get("tv:"+u.uid)!==TV){
     let ok=true,known=false;
     try{const s=await getDoc(doc(db,"consents",u.uid));ok=!!(s.exists()&&s.data().v===TV);known=true}catch(e){}

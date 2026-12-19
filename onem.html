@@ -2056,50 +2056,12 @@ function audOf(fid){
   a.addEventListener("ended",()=>{a.currentTime=0;audPaint(fid)});
   return a;
 }
-const TRX=new Map();   // sesli mesaj yazıya çevirileri (oturum boyunca saklanır)
-function trxHtml(fid,bad){
-  const s=TRX.get(fid);
-  if(s&&s.busy)return `<div class="atx">${esc(A("Yazıya çevriliyor…","Transcribing…"))}</div>`;
-  if(s&&s.text)return `<div class="atx">${esc(s.text)}</div>`;
-  if(bad)return"";
-  return `<button class="atb" type="button" data-trfid="${esc(fid)}">${esc(A("Yazıya Çevir","Transcribe"))}</button>`;
-}
-function trxPaint(fid){
-  document.querySelectorAll('.atr[data-trf="'+CSS.escape(fid)+'"]').forEach(el=>{el.innerHTML=trxHtml(fid,el.dataset.bad==="1")});
-}
-async function trxRun(fid,f){
-  if(SIRIUS_URL.includes("YOUR-SUBDOMAIN")){toast(dt("sirNoCfg"));return}
-  if(TRX.get(fid))return;
-  TRX.set(fid,{busy:1});trxPaint(fid);
-  try{
-    const u=await getPlain(f);
-    const blob=await (await fetch(u)).blob();
-    if(blob.size>5*1024*1024)throw new Error("too_large");
-    const type=ctype(blob.type||f.mime);
-    const tok=await auth.currentUser.getIdToken();
-    const r=await fetch(SIRIUS_URL.replace(/\/+$/,"")+"/stt",{method:"POST",headers:{"Content-Type":type,Authorization:"Bearer "+tok},body:blob});
-    let d=null;try{d=await r.json()}catch(e){}
-    if(!r.ok)throw new Error((d&&d.error)||r.status);
-    const tx=String(d&&d.text||"").trim();
-    if(!tx)throw new Error("no_speech");
-    TRX.set(fid,{text:tx});
-  }catch(e){
-    TRX.delete(fid);
-    toast(({no_speech:A("Ses anlaşılamadı","Could not understand the audio"),rate_limited:A("Çok hızlı istedin, biraz bekle","Too many requests, wait a bit"),too_large:A("Kayıt çok uzun","Recording is too long"),stt_busy:A("Ses servisi meşgul, tekrar dene","Voice service is busy, try again")})[e&&e.message]||A("Yazıya çevrilemedi","Could not transcribe"));
-  }
-  trxPaint(fid);
-}
-msgs.addEventListener("click",e=>{
-  const b=e.target.closest(".atb");if(!b)return;
-  const m=b.closest(".m"),r=m&&find(m.dataset.id);if(!r||!r.file)return;
-  trxRun(b.dataset.trfid,r.file);
-});
 function audHtml(f,u,bad){
   const id=esc(f.id),a=AUD.get(f.id),d=+f.dur||0,N=30;
   const p=a&&d?Math.min(1,a.currentTime/d):0,pl=!!(a&&!a.paused),on=Math.round(p*N);
   let bars="";for(let i=0;i<N;i++)bars+=`<i${i<on?' class="on"':""} style="height:${barH(f.id,i)}%"></i>`;
   const tm=bad?dt("decErr"):(a&&(a.currentTime>0||pl)?fmtDur(a.currentTime):fmtDur(d));
-  return `<div class="aud${pl?" pl":""}${!u&&!bad?" ld":""}${bad?" bad":""}" data-fid="${id}" data-dur="${d}"><button class="apl" type="button" aria-label="play">${pl?ICO_PAUSE:ICO_PLAY}</button><div class="awv">${bars}</div><div class="ainf"><span class="atm">${esc(tm)}</span><button class="asp" type="button">${a?a.playbackRate:1}x</button></div></div><div class="atr" data-trf="${id}"${bad?' data-bad="1"':""}>${trxHtml(f.id,bad)}</div>`;
+  return `<div class="aud${pl?" pl":""}${!u&&!bad?" ld":""}${bad?" bad":""}" data-fid="${id}" data-dur="${d}"><button class="apl" type="button" aria-label="play">${pl?ICO_PAUSE:ICO_PLAY}</button><div class="awv">${bars}</div><div class="ainf"><span class="atm">${esc(tm)}</span><button class="asp" type="button">${a?a.playbackRate:1}x</button></div></div>`;
 }
 function audPaint(fid){
   const a=AUD.get(fid);
@@ -3719,7 +3681,7 @@ function openSirius(){
   resetConv();cur=null;sirOpen=true;sirLoad();
   $("ph").hidden=true;$("conv").hidden=true;
   const el=$("sir");el.hidden=false;el.style.animation="none";void el.offsetWidth;el.style.animation="";
-  sirBlockSync();$("sirTa").placeholder=dt("sirPh");sirVoiceSync();if(!RV_KEY.includes("YOUR"))rvLoad().catch(()=>{});
+  sirBlockSync();$("sirTa").placeholder=dt("sirPh");sirVoiceSync();
   $("app").classList.add("open");if(!(history.state&&history.state.chat))history.pushState({chat:1},"");
   sirRender(true);renderList();
   if(fine())$("sirTa").focus({preventScroll:true});
@@ -4797,33 +4759,22 @@ function sirBlockSync(){
   }
 }
 
-// ---- Sirius sesli konuşma: konuşma -> yazı (Groq Whisper, Worker /stt) · cevap -> ses (ResponsiveVoice.js, tarayıcıda)
-const RV_KEY="Nz0gCyto";   // responsivevoice.org'dan alınan anahtar
-const RV_VOICES={tr:"Turkish Female",en:"UK English Female",de:"Deutsch Female",fr:"French Female",es:"Spanish Female",it:"Italian Female",pt:"Brazilian Portuguese Female",ru:"Russian Female",ar:"Arabic Female",uk:"Ukrainian Female",sv:"Swedish Female",el:"Greek Female",he:"Hebrew Male",id:"Indonesian Female",ja:"Japanese Female",ko:"Korean Female",zh:"Chinese Female",nl:"Dutch Female",pl:"Polish Female",hi:"Hindi Female"};
+// ---- Sirius sesli konuşma: tarayıcının kendi özellikleri (Web Speech API), dış servis ya da anahtar yok
+// konuşma -> yazı: SpeechRecognition · yazı -> ses: speechSynthesis
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const RV_BCP={tr:"tr-TR",en:"en-GB",de:"de-DE",fr:"fr-FR",es:"es-ES",it:"it-IT",pt:"pt-BR",ru:"ru-RU",ar:"ar-SA",ja:"ja-JP",ko:"ko-KR",zh:"zh-CN",nl:"nl-NL",pl:"pl-PL",hi:"hi-IN",uk:"uk-UA",sv:"sv-SE",el:"el-GR",he:"he-IL",id:"id-ID"};
 const VO_ON='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7"/></svg>';
 const VO_OFF='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/></svg>';
 const VO_STOP='<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
-var sirHeard="",sirVoiceOn=false,rvSpeaking=false,sirRec=null,sirTr=false,rvP=null;
+var sirHeard="",sirVoiceOn=false,rvSpeaking=false,sirRec=null;
 try{sirVoiceOn=localStorage.getItem("sirVoice")==="1"}catch(e){}
-function rvLoad(){
-  if(window.responsiveVoice)return Promise.resolve(window.responsiveVoice);
-  if(rvP)return rvP;
-  return rvP=new Promise((res,rej)=>{
-    const s=document.createElement("script");
-    s.src="https://code.responsivevoice.org/responsivevoice.js?key="+encodeURIComponent(RV_KEY);
-    s.async=true;
-    s.onload=()=>{const r=window.responsiveVoice;if(!r){rvP=null;rej(new Error("rv_missing"));return}try{r.enableWindowClickHook&&r.enableWindowClickHook()}catch(e){}res(r)};
-    s.onerror=()=>{rvP=null;s.remove();rej(new Error("rv_load"))};
-    document.head.appendChild(s);
-  });
-}
 function rvClean(t){
   t=String(t||"").replace(/\[Görsel çizildi:[\s\S]*?\]/g," ").replace(/```[\s\S]*?```/g," ").replace(/https?:\/\/\S+/g," ").replace(/[`*_#>~|]+/g," ")
     .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{200B}\u{2060}]/gu,"").replace(/\s+/g," ").trim();
   if(t.length>800){t=t.slice(0,800);const i=Math.max(t.lastIndexOf(". "),t.lastIndexOf("! "),t.lastIndexOf("? "));if(i>400)t=t.slice(0,i+1)}
   return t;
 }
-// Konuşulan dile göre ses seç: önce yazı sistemi, sonra sık kelimeler, olmazsa ipucu (Whisper'ın algıladığı dil) ve arayüz dili
+// Konuşulan dile göre ses seç: önce yazı sistemi, sonra sık kelimeler, olmazsa ipucu (konuşulan dil) ve arayüz dili
 const RV_WORDS={
   tr:"ve bir bu için ile değil ama çok var yok evet hayır merhaba nasıl ne de da mi mı ben sen biz sana bana şu o gibi daha en kadar çünkü olarak olan bunu şunu nasılsın teşekkürler",
   en:"the and is are you to of in it that this for with was have not what how can your i me my do does will would hello thanks please just about from they there",
@@ -4856,16 +4807,10 @@ function rvLang(t,hint){
   const top=Object.entries(sc).sort((x,y)=>y[1]-x[1]);
   const [bk,bs]=top[0],s2=top[1][1];
   if(bs>=2&&bs>s2)return bk;
-  if(hint&&RV_VOICES[hint])return hint;
+  if(hint&&RV_BCP[hint])return hint;
   if(bs>=1&&bs>s2)return bk;
-  return RV_VOICES[lang]?lang:"en";
+  return RV_BCP[lang]?lang:"en";
 }
-function sirStopVoice(){
-  try{window.responsiveVoice&&window.responsiveVoice.cancel()}catch(e){}
-  try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}
-  rvSpeaking=false;sirVoiceSync();
-}
-const RV_BCP={tr:"tr-TR",en:"en-GB",de:"de-DE",fr:"fr-FR",es:"es-ES",it:"it-IT",pt:"pt-BR",ru:"ru-RU",ar:"ar-SA",ja:"ja-JP",ko:"ko-KR",zh:"zh-CN",nl:"nl-NL",pl:"pl-PL",hi:"hi-IN",uk:"uk-UA",sv:"sv-SE",el:"el-GR",he:"he-IL",id:"id-ID"};
 // iOS/Safari sesi yalnızca dokunuşla başlatılan bir çağrıdan sonra serbest bırakır: dokunuş anında sessiz bir konuşma başlat
 function rvUnlock(){try{const s=window.speechSynthesis;if(s){const u=new SpeechSynthesisUtterance(" ");u.volume=0;s.speak(u)}}catch(e){}}
 function nativeSpeak(t,lg){
@@ -4877,24 +4822,14 @@ function nativeSpeak(t,lg){
     s.speak(u);return true;
   }catch(e){return false}
 }
-async function sirSpeak(text,hint,any){
+function sirStopVoice(){
+  try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}
+  rvSpeaking=false;sirVoiceSync();
+}
+function sirSpeak(text,hint,any){
   const t=rvClean(text);if(!t)return;
-  const lg=rvLang(t,hint),fail=()=>toast(A("Ses çalınamadı. Ekrana dokunup tekrar dene","Could not play the voice. Tap the screen and try again"));
-  if(RV_KEY.includes("YOUR")){if(!nativeSpeak(t,lg))toast(A("ResponsiveVoice anahtarı eklenmemiş","ResponsiveVoice key is missing"));return}
-  try{
-    const rv=await rvLoad();
-    if(!any&&!sirOpen)return;
-    rv.cancel();
-    let started=false,fb=false;
-    // ResponsiveVoice 3 sn içinde başlamazsa (anahtar/alan adı sorunu, tarayıcı engeli) tarayıcının kendi sesine geç
-    const go=()=>{if(started||fb)return;fb=true;try{rv.cancel()}catch(e){}if(!nativeSpeak(t,lg))fail()};
-    const wd=setTimeout(go,3000);
-    rv.speak(t,RV_VOICES[lg]||RV_VOICES.en,{
-      onstart(){started=true;clearTimeout(wd);rvSpeaking=true;sirVoiceSync()},
-      onend(){clearTimeout(wd);rvSpeaking=false;sirVoiceSync()},
-      onerror(){clearTimeout(wd);if(started){rvSpeaking=false;sirVoiceSync()}else go()}
-    });
-  }catch(e){if(!nativeSpeak(t,lg))fail()}
+  if(!any&&!sirOpen)return;
+  if(!nativeSpeak(t,rvLang(t,hint)))toast(A("Bu tarayıcı sesli okumayı desteklemiyor","This browser does not support reading aloud"));
 }
 function sirVoiceSync(){
   const b=$("sirVoice");if(!b)return;
@@ -4909,87 +4844,58 @@ $("sirVoice").onclick=()=>{
   if(rvSpeaking){sirStopVoice();return}
   sirVoiceOn=!sirVoiceOn;
   try{localStorage.setItem("sirVoice",sirVoiceOn?"1":"0")}catch(e){}
-  if(sirVoiceOn){if(!RV_KEY.includes("YOUR"))rvLoad().catch(()=>{})}else sirStopVoice();
+  if(!sirVoiceOn)sirStopVoice();
   sirVoiceSync();
   toast(sirVoiceOn?A("Sesli cevap açık","Spoken replies on"):A("Sesli cevap kapalı","Spoken replies off"));
 };
-// ---- konuşma -> yazı: mikrofona dokun, konuş, sustuğunda kendiliğinden biter ve Sirius'a gider
+// ---- konuşma -> yazı: mikrofona dokun, konuş; sustuğunda tarayıcı bitirir ve metin Sirius'a gider
 function sirMicUI(on){
-  const m=$("sirMic");m.classList.toggle("rec",on);$("sirMicX").hidden=!on;
-  $("sirTa").placeholder=on?A("Dinliyorum… ","Listening… ")+"0:00":dt("sirPh");
+  $("sirMic").classList.toggle("rec",on);$("sirMicX").hidden=!on;
+  $("sirTa").placeholder=on?A("Dinliyorum…","Listening…"):dt("sirPh");
   sirVoiceSync();
 }
-async function sirMicStart(){
+function sirMicStart(){
   rvUnlock();
   if(sirRec){sirMicEnd(true);return}
-  if(sirBusy||sirTr)return;
+  if(sirBusy)return;
   sirStopVoice();
-  if(SIRIUS_URL.includes("YOUR-SUBDOMAIN")){toast(dt("sirNoCfg"));return}
-  if(!window.MediaRecorder||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){toast(dt("micErr"));return}
-  let stream;
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){toast(dt("micErr"));return}
-  const mt=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"].find(x=>MediaRecorder.isTypeSupported(x))||"";
-  let mr;try{mr=new MediaRecorder(stream,mt?{mimeType:mt}:undefined)}catch(e){stream.getTracks().forEach(t=>t.stop());toast(dt("micErr"));return}
-  const r=sirRec={mr,stream,ch:[],t0:Date.now(),send:false,heard:false,quiet:0,ac:null,an:null,buf:null,tm:null,sec:-1};
-  mr.ondataavailable=e=>{if(e.data&&e.data.size)r.ch.push(e.data)};
-  mr.onstop=()=>{
-    stream.getTracks().forEach(t=>t.stop());clearInterval(r.tm);
-    if(r.ac){try{r.ac.close()}catch(e){}}
-    sirRec=null;sirMicUI(false);
-    if(!r.send)return;
-    if(Date.now()-r.t0<800||!r.ch.length){toast(dt("tooShort"));return}
-    const type=((mr.mimeType||mt||"audio/webm").split(";")[0]);
-    sirTranscribe(new Blob(r.ch,{type}),type);
+  if(!SR){toast(A("Bu tarayıcı konuşmayı yazıya çevirmeyi desteklemiyor","This browser does not support speech to text"));return}
+  let rc;
+  try{rc=new SR()}catch(e){toast(dt("micErr"));return}
+  rc.lang=navigator.language||"tr-TR";rc.interimResults=true;rc.continuous=false;rc.maxAlternatives=1;
+  const r=sirRec={rc,text:"",err:"",cancel:false,tm:0};
+  rc.onresult=e=>{
+    let s="";for(let k=0;k<e.results.length;k++)s+=e.results[k][0].transcript;
+    r.text=s.trim();$("sirTa").placeholder=A("Dinliyorum… ","Listening… ")+r.text.slice(-80);
   };
-  // sessizliği izle: konuşma başladıktan sonra ~1,6 sn sessizlik olursa bitir
-  try{
-    const AC=window.AudioContext||window.webkitAudioContext;
-    r.ac=new AC();const an=r.ac.createAnalyser();an.fftSize=1024;
-    r.ac.createMediaStreamSource(stream).connect(an);r.an=an;r.buf=new Uint8Array(an.fftSize);
-  }catch(e){r.ac=null;r.an=null}
-  mr.start(250);sirMicUI(true);
-  navigator.vibrate&&navigator.vibrate(10);
-  r.tm=setInterval(()=>{
-    const el=Date.now()-r.t0,s=Math.floor(el/1000);
-    if(s!==r.sec){r.sec=s;$("sirTa").placeholder=A("Dinliyorum… ","Listening… ")+fmtDur(s)}
-    if(el>=60000){sirMicEnd(true);return}
-    if(r.an){
-      r.an.getByteTimeDomainData(r.buf);let pk=0;
-      for(let i=0;i<r.buf.length;i++){const d=Math.abs(r.buf[i]-128)/128;if(d>pk)pk=d}
-      if(pk>.06){r.heard=true;r.quiet=0}else r.quiet+=100;
-      if(r.heard&&r.quiet>=1600)sirMicEnd(true);
-      else if(!r.heard&&el>=8000){sirMicEnd(false);toast(A("Ses duyulmadı","No speech heard"))}
+  rc.onerror=e=>{r.err=e.error||""};
+  rc.onend=()=>{
+    clearTimeout(r.tm);sirRec=null;sirMicUI(false);
+    if(r.cancel)return;
+    const tx=r.text.trim();
+    if(!tx){
+      toast(/not-allowed|service-not-allowed|audio-capture/.test(r.err)?dt("micErr"):r.err==="network"?A("Konuşma tanıma servisine ulaşılamadı","Could not reach the speech recognition service"):r.err==="aborted"?"":A("Ses anlaşılamadı","Could not understand the audio"));
+      return;
     }
-  },100);
+    const lg=String(rc.lang||"").slice(0,2).toLowerCase();
+    if(RV_BCP[lg])sirHeard=lg;   // konuşan kişinin dili: cevap bu dilde okunur
+    sirSend(tx,{voice:true,lang:RV_BCP[lg]?lg:""});
+  };
+  try{rc.start()}catch(e){sirRec=null;toast(dt("micErr"));return}
+  sirMicUI(true);navigator.vibrate&&navigator.vibrate(10);
+  r.tm=setTimeout(()=>sirMicEnd(true),60000);
 }
-function sirMicEnd(send){if(!sirRec)return;sirRec.send=!!send;try{sirRec.mr.state!=="inactive"&&sirRec.mr.stop()}catch(e){}}
-async function sirTranscribe(blob,type){
-  sirTr=true;$("sirMic").classList.add("ld");$("sirTa").placeholder=A("Yazıya çevriliyor…","Transcribing…");
-  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000);
-  try{
-    const tok=await auth.currentUser.getIdToken();
-    const r=await fetch(SIRIUS_URL.replace(/\/+$/,"")+"/stt",{method:"POST",signal:ac.signal,headers:{"Content-Type":type,Authorization:"Bearer "+tok},body:blob});
-    let d=null;try{d=await r.json()}catch(e){}
-    if(!r.ok)throw new Error((d&&d.error)||r.status);
-    const tx=String(d&&d.text||"").trim();
-    if(!tx)throw new Error("no_speech");
-    sirTr=false;
-    const dl=/^[a-z]{2}$/.test(d.lang||"")?d.lang:"";
-    if(dl)sirHeard=dl;   // konuşan kişinin dili: cevap bu dilde okunur
-    sirSend(tx,{voice:true,lang:dl});
-  }catch(e){
-    toast(({no_speech:A("Ses anlaşılamadı, tekrar dene","Could not understand the audio, try again"),rate_limited:A("Çok hızlı istedin, biraz bekle","Too many requests, wait a bit"),server_not_configured:A("Sesten yazıya özelliği henüz kurulmadı","Speech to text is not set up yet"),too_large:A("Kayıt çok uzun","Recording is too long"),stt_busy:A("Ses servisi meşgul, tekrar dene","Voice service is busy, try again")})[e&&e.message]||A("Ses yazıya çevrilemedi","Could not transcribe the audio"));
-  }finally{clearTimeout(to);sirTr=false;$("sirMic").classList.remove("ld");$("sirTa").placeholder=dt("sirPh")}
+function sirMicEnd(send){
+  if(!sirRec)return;
+  sirRec.cancel=!send;
+  try{send?sirRec.rc.stop():sirRec.rc.abort()}catch(e){}
 }
 $("sirMic").onclick=sirMicStart;
 $("sirMicX").onclick=()=>sirMicEnd(false);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){sirStopVoice();sirMicEnd(false)}});
 {const c=document.createElement("style");c.textContent=`#sirVoice.on{background:var(--btn);color:var(--btnt)}
 #sirVoice.sp{color:var(--err)}#sirVoice.sp svg{animation:rpulse 1s ease-in-out infinite}#sirVoice.sp svg rect{fill:currentColor}
-#sirMic.rec{color:var(--err);background:rgba(229,56,59,.14)}#sirMic.rec svg{animation:rpulse 1s ease-in-out infinite}
-#sirMic.ld{opacity:.4;pointer-events:none}
-.atr:empty{display:none}.atb{margin-top:4px;padding:4px 12px;border:0;border-radius:12px;font:inherit;font-size:12px;background:rgba(127,127,127,.18);color:inherit;cursor:pointer}
-.atx{margin-top:4px;font-size:13.5px;line-height:1.4;white-space:pre-wrap;word-break:break-word;opacity:.92}`;document.head.appendChild(c)}
+#sirMic.rec{color:var(--err);background:rgba(229,56,59,.14)}#sirMic.rec svg{animation:rpulse 1s ease-in-out infinite}`;document.head.appendChild(c)}
 // ---- Hakkında: Ayarlar içinde sayfa. Stile, temaya ve dile göre kendiliğinden yenilenir
 const ABOUT_CSS=`
 .stp[data-p=hakkinda].on{max-width:820px}
@@ -5090,14 +4996,14 @@ function aboutData(){
       "Her sohbette yazma kutusunun solundaki logoyla ya da mesaja <code>@Sirius</code> yazarak çağrılır",
       "Sohbeti okur, yorum yapar ya da çizim yapar; cevabı ayrı renkli bir balonla gönderir",
       "Çizdiği her resmin sağ altında yarı saydam, renksiz bir logo filigranı durur; resim indirilse de kalır",
-      "Sohbetinde mikrofona dokunup konuşabilirsin (Groq Whisper yazıya çevirir); başlıktaki hoparlör açıkken cevaplar sesli okunur (ResponsiveVoice)",
+      "Sohbetinde mikrofona dokunup konuşabilirsin (tarayıcının konuşma tanıması yazıya çevirir); başlıktaki hoparlör açıkken cevaplar sesli okunur, bir mesaja uzun basıp Seslendir de diyebilirsin",
       "Siyaset, cinsellik ve din konularında konuşmaz; uygunsuz çizim isteklerini reddeder"
     ]:[
       "Has its own private chat (<code>#sirius</code>)",
       "Call it with the logo beside the message box in any chat, or type <code>@Sirius</code> in a message",
       "Reads the chat, comments or draws; replies in a separately coloured bubble",
       "Every picture it draws carries a faint, colourless logo watermark at the bottom right that survives downloading",
-      "In its chat you can tap the mic and talk (Groq Whisper turns it into text); with the speaker in the header on, replies are read aloud (ResponsiveVoice)",
+      "In its chat you can tap the mic and talk (your browser's speech recognition turns it into text); with the speaker in the header on, replies are read aloud, and long-pressing a message offers Read aloud",
       "Does not discuss politics, sexuality or religion and refuses inappropriate drawing requests"
     ]},
     {i:"api",t:"GRapİ",s:A("Sitenden ya da kodundan mesaj gönder","Send messages from your site or code"),l:tr?[
@@ -5168,27 +5074,27 @@ function renderAbout(){
     "Tüm özellikler gruplanmış ve açılır bölümler halinde listelenir",
     "Hakkında ve tanıtım, stil, tema ve dil değişince kendiliğinden yenilenir",
     "Tanıtım ilk açılışta gösterilir; Hakkında'dan istediğin zaman yeniden izlenir",
-    "Sirius sohbetinde sesli konuşma: konuşma Groq Whisper ile yazıya çevrilir (yeni /stt uç noktası), cevaplar ResponsiveVoice ile okunur",
+    "Sirius sohbetinde sesli konuşma ve mesajlara uzun basınca Seslendir: tarayıcının kendi konuşma tanıma ve sesli okuma özellikleri kullanılır",
     ".endat dosyasındaki eski sürüm numarası düzeltildi, sürüm tek yerden okunur"
   ]:[
     "About is no longer full screen: it opens as a page inside Settings and the menu stays in place",
     "Every feature is grouped into collapsible sections",
     "About and the tour refresh themselves when style, theme or language change",
     "The tour is shown on first launch and can be replayed from About at any time",
-    "Voice talk in the Sirius chat: speech is transcribed by Groq Whisper (new /stt endpoint) and replies are read aloud with ResponsiveVoice",
+    "Voice talk in the Sirius chat and Read aloud on long-press, using the browser's own speech recognition and speech synthesis",
     "Fixed the outdated version number inside the .endat file; the version now comes from one place"
   ];
   host.innerHTML=`<div class="abt"><div class="ab-hero"><small>ELEGAN</small><h2>OneM</h2>
 <div class="ab-meta"><span class="v"><b>${A("Sürüm","Version")}</b>${APP_VER}</span><span><b>${A("Model","Model")}</b>${esc(APP_MODEL)}</span><span><b>${A("Stil","Style")}</b>${esc(SN[st]||st)}</span><span><b>${A("Tema","Theme")}</b>${th==="light"?dt("themeLight"):dt("themeDark")}</span></div>
 <p>${A("OneM, Elegan tarafından geliştirilen bağımlılıksız bir web mesajlaşma uygulamasıdır: kişi sohbetleri, gruplar, kulüpler, herkese açık One Chat, sesli ve görüntülü aramalar, yapay zekâ asistanı Sirius ve mesaj API'si GRapİ.","OneM is a dependency-free web messenger by Elegan: direct chats, groups, clubs, the public One Chat, voice and video calls, the AI assistant Sirius and the GRapİ message API.")}</p>
-<div class="ab-act"><button type="button" class="p" data-ab="intro">${A("Tanıtımı izle","Watch the tour")}</button><button type="button" data-ab="png">${A("İlk ekranı indir (PNG)","Download first screen (PNG)")}</button><button type="button" data-ab="src">${dt("src")}</button><button type="button" data-ab="guite">GRapİ</button></div></div>
+<div class="ab-act"><button type="button" class="p" data-ab="intro">${A("Tanıtımı izle","Watch the tour")}</button><button type="button" data-ab="png">${A("İlk ekranı indir (PNG)","Download first screen (PNG)")}</button><button type="button" data-ab="src">${dt("src")}</button><button type="button" data-ab="guite">GRapİ</button><button type="button" data-ab="terms">${A("Kullanım Koşulları","Terms of Use")}</button><button type="button" data-ab="privacy">${A("Gizlilik Politikası","Privacy Policy")}</button></div></div>
 <div class="ab-new"><h3>${A("Bu sürümde","In this version")} ${APP_VER}</h3><ul>${news.map(x=>`<li>${x}</li>`).join("")}</ul></div>
 ${rows}
 <div class="ab-links"><h3>${A("Adres bağlantıları","Address links")}</h3><div>${links}</div></div>
 <div class="ab-foot">${APP_FULL} ${APP_VER} · ${esc(APP_MODEL)}</div></div>`;
   host.onclick=e=>{
     const b=e.target.closest("[data-ab]");if(!b)return;const k=b.dataset.ab;
-    if(k==="intro")openIntro();else if(k==="png")shareIntro();else if(k==="src")$("mSrc").click();else if(k==="guite")openSettings("guite");
+    if(k==="intro")openIntro();else if(k==="png")shareIntro();else if(k==="src")$("mSrc").click();else if(k==="guite")openSettings("guite");else if(k==="terms"||k==="privacy")window.open("legal.html?l="+(lang==="tr"?"tr":"en")+"#"+k,"_blank","noopener");
   };
 }
 // Stil, tema ya da dil değişince Hakkında sayfası ve tanıtım kendiliğinden yenilenir
@@ -5341,8 +5247,16 @@ function closeSettings(pop){
 $("bMenu").onclick=()=>openSettings(stOpen?stPane:"hesabim");
 $("mGuite").onclick=()=>openSettings("guite");
 applyLang();setTheme(pickTheme());document.documentElement.dataset.style=pickStyle();
-onAuthStateChanged(auth,u=>{
+onAuthStateChanged(auth,async u=>{
   if(!u){const m=location.hash.match(/^#join=([\w-]+)/);if(m)store.set("pj",m[1]);else if(location.hash)store.set("pr",location.hash);location.replace("index.html");return}
+  // Kullanım Koşulları ve Gizlilik Politikası: güncel sürüm kabul edilmediyse giriş sayfasındaki onay ekranına dön
+  const TV="2026-12-19";
+  if(store.get("tv:"+u.uid)!==TV){
+    let ok=true,known=false;
+    try{const s=await getDoc(doc(db,"consents",u.uid));ok=!!(s.exists()&&s.data().v===TV);known=true}catch(e){}
+    if(!ok){location.replace("index.html");return}
+    if(known)store.set("tv:"+u.uid,TV);
+  }
   me=u;init();renderList();try{watchCalls()}catch(e){}
 });
 </script>

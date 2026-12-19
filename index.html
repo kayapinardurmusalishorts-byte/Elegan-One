@@ -136,6 +136,20 @@ footer>div:first-child{grid-area:l}
 #prov button{width:calc((100% - 32px)/5)}
 select{height:42px;max-width:150px;margin-inline-start:0}
 }
+.up #fT{grid-column:1/-1}
+.f .chk{display:flex;align-items:flex-start;gap:10px;margin:2px 0 0;font-size:13.5px;line-height:1.45;color:var(--mut);cursor:pointer}
+.f:focus-within .chk{color:var(--mut)}
+.chk input{flex:none;width:22px;height:22px;margin:0;padding:0;border-radius:7px;-webkit-appearance:none;appearance:none;display:grid;place-content:center;cursor:pointer}
+.chk input::after{content:"";width:6px;height:11px;border:solid var(--btnt);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px) scale(0);transition:transform .15s}
+.chk input:checked{background:var(--btn);border-color:var(--btn)}
+.chk input:checked::after{transform:rotate(45deg) translate(-1px,-1px) scale(1)}
+.chk a,.tn a,.tp a,.footl a{color:var(--fg)}
+.footl a{color:var(--mut);text-decoration:none}.footl a:hover{color:var(--fg)}
+.tn{margin:14px 0 0;font-size:12.5px;line-height:1.5;color:var(--mut);text-align:center}
+.tp{color:var(--mut);font-size:14.5px;line-height:1.5;margin:0 0 10px;text-align:center}
+.tl{margin:0 0 16px;padding-inline-start:20px;color:var(--mut);font-size:14px;line-height:1.5}
+.tl li{margin:0 0 7px}
+.tver{text-align:center;color:var(--mut);font-size:12.5px;margin:0 0 12px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .pp{position:relative;width:96px;margin:0 auto 14px}
@@ -166,13 +180,25 @@ html.emb body{min-height:0}
       <div class="f rise" id="fE" style="--i:0"><label for="em" id="lEm"></label><input id="em" type="email" autocomplete="email" maxlength="120"><div class="e" role="alert"></div></div>
       <div class="f rise" id="fP" style="--i:1"><label for="pw" id="lPw"></label><div class="pw"><input id="pw" type="password" autocomplete="current-password" maxlength="64"><button type="button" class="eye" data-t="pw" aria-label="Show / hide password"></button></div><div class="e" role="alert"></div></div>
       <div class="f su" id="fP2"><label for="pw2" id="lPw2"></label><div class="pw"><input id="pw2" type="password" autocomplete="new-password" maxlength="64"><button type="button" class="eye" data-t="pw2" aria-label="Show / hide password"></button></div><div class="e" role="alert"></div></div>
+      <div class="f su" id="fT"><label class="chk"><input id="tk" type="checkbox"><span id="tkT"></span></label><div class="e" role="alert"></div></div>
     </div>
     <div class="msg" id="msg" role="status"></div>
     <button class="go" id="go" type="submit"></button>
     <div class="row rise" style="--i:4"><button type="button" id="fg"></button><button type="button" id="sw"></button></div>
     <div class="prov" id="prov"></div>
+    <p class="tn" id="tn"></p>
     <button type="button" class="lnk" id="lDel" hidden></button>
   </form>
+  <section class="view" id="vT">
+    <h1 id="tT"></h1>
+    <p class="tp" id="tP"></p>
+    <ul class="tl" id="tL"></ul>
+    <div class="f" id="fTc"><label class="chk"><input id="tk2" type="checkbox"><span id="tk2T"></span></label><div class="e" role="alert"></div></div>
+    <div class="tver" id="tVer"></div>
+    <div class="msg" role="status"></div>
+    <button class="go" id="tGo" type="button"></button>
+    <div class="row"><button type="button" id="tNo"></button><span></span></div>
+  </section>
   <section class="view" id="vQ">
     <h1 id="qT"></h1>
     <div class="f" id="fQ"><label for="qpin" id="lQ"></label><div class="pw"><input id="qpin" type="password" autocomplete="off" maxlength="64"><button type="button" class="eye" data-t="qpin" aria-label="Show / hide"></button></div><div class="e" role="alert"></div></div>
@@ -215,13 +241,13 @@ html.emb body{min-height:0}
 </main>
 <footer>
   <div><span id="lLang">Dil</span><select id="lang" aria-label="Language"></select></div>
-  <div class="studio">© Elegan Studios 2027</div>
+  <div class="studio">© Elegan Studios 2027 <span class="footl">· <a id="fl1" target="_blank" rel="noopener"></a> · <a id="fl2" target="_blank" rel="noopener"></a></span></div>
   <button id="th" type="button" aria-label="Theme"></button>
 </footer>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import {getFirestore,doc,setDoc,getDoc} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import {getFirestore,doc,setDoc,getDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,updateProfile,signInWithPopup,signInWithRedirect,linkWithPopup,getAdditionalUserInfo,getRedirectResult,GoogleAuthProvider,FacebookAuthProvider,GithubAuthProvider,OAuthProvider,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
 // 1) Firebase Console > Proje Ayarları > Web uygulaması: bilgilerini buraya yapıştır
@@ -265,7 +291,7 @@ const $=id=>document.getElementById(id);
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const ENABLED=["google","facebook","microsoft","xbox","github"]; // diğerlerini açmak için buraya ekle: "facebook","apple","microsoft","xbox","github","playstation","epic"
 const EM=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const IDS=["fN","fS","fA","fE","fP","fP2"];
+const IDS=["fN","fS","fA","fE","fP","fP2","fT"];
 const EYE='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYEOFF='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.7A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 let lang,mode="in",busy=false,creds=null,cur=null,provBusy=false;
@@ -312,7 +338,7 @@ function render(){
   $("pw").autocomplete=up?"new-password":"current-password";
   document.title="Elegan One • "+t[up?2:1];
   [["qT",26],["qUp",27],["aQr",29],["aOut",30],["lQ",32],["lQp",32],["aGo",50],["qBack",9],["kN",15],["kS",16],["kE",3],["aDel",38],["lDel",38],["aRst",7],["lAw",48],["qbT",47],["qbH",49],["lkT",41]].forEach(([i,k])=>$(i).textContent=t[k]);
-  fillAcc();
+  fillAcc();renderTerms();
 }
 function validate(){
   const t=T[lang],up=mode==="up";let ok=true;
@@ -329,6 +355,7 @@ function validate(){
   if(!pw)bad("fP",t[19]);
   else if(up&&!(pw.length>=8&&/[a-z]/.test(pw)&&/[A-Z]/.test(pw)&&/\d/.test(pw)))bad("fP",t[21]);
   if(up){const p2=$("pw2").value;if(!p2)bad("fP2",t[19]);else if(pw&&p2!==pw)bad("fP2",t[22])}
+  if(up&&!$("tk").checked)bad("fT",tx().tkErr);
   return ok;
 }
 function fail(e){
@@ -377,7 +404,9 @@ $("f").onsubmit=async e=>{
   try{
     const em=v("em"),pw=$("pw").value;
     if(mode==="up"){
-      const c=await createUserWithEmailAndPassword(auth,em,pw);setCreds({e:em,p:pw});
+      acceptNow={l:lang};   // kutu işaretli: onay kaydı hesap açılır açılmaz yazılır
+      let c;try{c=await createUserWithEmailAndPassword(auth,em,pw)}catch(e2){acceptNow=null;throw e2}
+      setCreds({e:em,p:pw});
       try{await updateProfile(c.user,{displayName:v("nm")+" "+v("sn")});cur=c.user;fillAcc();registerMe()}catch(_){}
     }else{await signInWithEmailAndPassword(auth,em,pw);setCreds({e:em,p:pw})}
     $("pw").value="";$("pw2").value="";
@@ -532,9 +561,10 @@ $("aOut").onclick=async()=>{try{await signOut(auth)}catch(e){}creds=null;cur=nul
 $("aDel").onclick=async()=>{try{await signOut(auth)}catch(e){}creds=null;cur=null;forgetSaved();showView("f");msg(T[lang][39],"ok")};
 $("lDel").onclick=()=>{forgetSaved();msg(T[lang][39],"ok")};
 const EMBED=document.documentElement.classList.contains("emb"),unhide=()=>document.documentElement.classList.remove("pre");
-function enter(u){
+async function enter(u){
   cur=u;
   if(store.get("pend")===u.uid)return startSignup(u);
+  if(!EMBED&&!(await termsOk(u)))return showTerms();
   if(u.email&&u.providerData.some(p=>p.providerId==="password"))store.set("acct",JSON.stringify({e:u.email,n:u.displayName||""}));
   if(!EMBED){ // giriş varsa hiçbir şey göstermeden OneM'e geç
     Promise.race([Promise.resolve().then(registerMe).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>location.replace("onem.html"));
@@ -545,7 +575,7 @@ function enter(u){
 // Sağlayıcıyla ilk kez gelen kullanıcı: kayıt tamamlama adımı (ad, soyad, yaş). Vazgeçerse hesap silinir.
 async function afterProvider(r){
   const ni=getAdditionalUserInfo(r);
-  if(ni&&ni.isNewUser)store.set("pend",r.user.uid);
+  if(ni&&ni.isNewUser){store.set("pend",r.user.uid);store.set("fresh",r.user.uid)}
   provBusy=false;enter(r.user);
 }
 function labelSignup(){
@@ -613,6 +643,73 @@ $("provL").onclick=async e=>{
     else if(c==="auth/operation-not-allowed"||c==="auth/configuration-not-found")msg(t[46]);
     else if(c!=="auth/popup-closed-by-user"&&c!=="auth/cancelled-popup-request")msg(t[12]+(c?" ("+c+")":""));
   }
+};
+
+// ---- Kullanım Koşulları ve Gizlilik Politikası onayı
+// Onay kaydı consents/<uid> belgesinde (yalnızca sahibi okur/yazar). Sürüm değişince herkesten yeniden istenir.
+const TERMS_V="2026-12-19";
+let acceptNow=null;
+function lk(hh,x){return `<a href="legal.html?l=${lang==="tr"?"tr":"en"}#${hh}" target="_blank" rel="noopener">${x}</a>`}
+function tx(){
+  return lang==="tr"?{
+    tk:`${lk("terms","Kullanım Koşulları")}'nı ve ${lk("privacy","Gizlilik Politikası")}'nı okudum, kabul ediyorum.`,
+    tkErr:"Devam etmek için kabul etmelisin",
+    tn:`Giriş yaparak, kaydolarak ya da bir sağlayıcıyla devam ederek ${lk("terms","Kullanım Koşulları")}'nı ve ${lk("privacy","Gizlilik Politikası")}'nı kabul etmiş olursun.`,
+    tT:"Koşullar ve Gizlilik",
+    tP:"Devam etmeden önce güncel Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul etmen gerekiyor. Öne çıkanlar:",
+    tL:["Ad, soyad, yaş, e-posta ve mesajların Google Firebase altyapısında saklanır. Mesajlar uçtan uca şifreli değildir.","Dosyaların kendi Google Drive'ına şifrelenerek yüklenir.","Sirius'a yazdıkların yapay zekâ sağlayıcısına gönderilir; kişisel ya da gizli bilgi yazma.","Verilerin Türkiye dışındaki sunucularda işlenebilir.","En az 13 yaşında olmalısın; 18 yaşından küçükler için ebeveyn ya da yasal temsilci onayı gerekir.","Verilerini satmıyoruz. Silme ve düzeltme gibi haklarını politikada bulabilirsin."],
+    tGo:"Kabul Et ve Devam Et",tNo:"Kabul Etmiyorum",tSaveErr:"Kabul kaydedilemedi, tekrar dene",
+    tVer:"Sürüm 19.12.2026",f1:"Kullanım Koşulları",f2:"Gizlilik"
+  }:{
+    tk:`I have read and accept the ${lk("terms","Terms of Use")} and the ${lk("privacy","Privacy Policy")}.`,
+    tkErr:"You must accept to continue",
+    tn:`By signing in, signing up or continuing with a provider, you accept the ${lk("terms","Terms of Use")} and the ${lk("privacy","Privacy Policy")}.`,
+    tT:"Terms and Privacy",
+    tP:"Before you continue, you need to accept the current Terms of Use and Privacy Policy. Highlights:",
+    tL:["Your name, age, email and messages are stored on Google Firebase. Messages are not end-to-end encrypted.","Your files are uploaded, encrypted, to your own Google Drive.","What you write to Sirius is sent to an AI provider; don't write personal or confidential information.","Your data may be processed on servers outside your country.","You must be at least 13; under 18 you need a parent's or guardian's consent.","We don't sell your data. Your rights, such as deletion and correction, are in the policy."],
+    tGo:"Accept and Continue",tNo:"I Do Not Accept",tSaveErr:"Could not save your acceptance, try again",
+    tVer:"Version 2026-12-19",f1:"Terms of Use",f2:"Privacy"
+  };
+}
+function renderTerms(){
+  const x=tx(),l=lang==="tr"?"tr":"en";
+  $("tkT").innerHTML=x.tk;$("tk2T").innerHTML=x.tk;$("tn").innerHTML=x.tn;
+  $("tT").textContent=x.tT;$("tP").textContent=x.tP;$("tL").innerHTML=x.tL.map(s=>`<li>${s}</li>`).join("");
+  $("tGo").textContent=x.tGo;$("tNo").textContent=x.tNo;$("tVer").textContent=x.tVer;
+  $("fl1").textContent=x.f1;$("fl1").href=`legal.html?l=${l}#terms`;$("fl2").textContent=x.f2;$("fl2").href=`legal.html?l=${l}#privacy`;
+}
+async function saveTerms(u,l){
+  await setDoc(doc(db,"consents",u.uid),{v:TERMS_V,at:serverTimestamp(),l:(l||lang).slice(0,5)});
+  store.set("tv:"+u.uid,TERMS_V);
+  if(store.get("fresh")===u.uid)store.set("fresh","");
+}
+async function termsOk(u){
+  if(acceptNow){const a=acceptNow;acceptNow=null;try{await saveTerms(u,a.l);return true}catch(e){return false}}
+  try{
+    const s=await getDoc(doc(db,"consents",u.uid));
+    if(s.exists()&&s.data().v===TERMS_V){store.set("tv:"+u.uid,TERMS_V);return true}
+    return false;
+  }catch(e){return store.get("tv:"+u.uid)===TERMS_V}   // çevrimdışıysa bu cihazdaki kayda bak
+}
+function showTerms(){
+  unhide();renderTerms();$("tk2").checked=false;setErr("fTc","");showView("vT");
+}
+$("tk2").addEventListener("change",()=>setErr("fTc",""));
+$("tk").addEventListener("change",()=>setErr("fT",""));
+$("tGo").onclick=async()=>{
+  if(busy||!cur)return;msg();
+  if(!$("tk2").checked)return setErr("fTc",tx().tkErr);
+  busy=true;$("tGo").classList.add("load");
+  try{await saveTerms(cur);busy=false;$("tGo").classList.remove("load");enter(cur);return}
+  catch(err){msg(tx().tSaveErr)}
+  busy=false;$("tGo").classList.remove("load");
+};
+$("tNo").onclick=async()=>{
+  if(busy||!cur)return;
+  const u=cur;
+  try{if(store.get("fresh")===u.uid)await u.delete();else await signOut(auth)}   // hiç onaylamamış yeni hesap silinir, eski hesap yalnızca çıkış yapar
+  catch(e){try{await signOut(auth)}catch(_){}}
+  store.set("fresh","");creds=null;cur=null;showView("f");loadSaved();
 };
 
 // OneM ayrı sayfada (onem.html); burada sadece kişi rehberine kayıt

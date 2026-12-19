@@ -78,8 +78,7 @@ Ayarlar (tam ekran)
 - Her sohbette (kişi, grup, kulüp, One Chat) yazma kutusunun solundaki Sirius logosuyla ya da mesaja `@Sirius` yazarak çağrılır
 - Sohbeti okur, yorum yapar ya da çizim yapar; cevabı **Sirius** adıyla, ayrı renkli bir balonla gönderir
 - Siyaset, cinsellik ve din konularında konuşmaz; uygunsuz çizim isteklerini reddeder
-- **Seslendir / Yazıya Çevir:** bir mesaja uzun basınca menüde "Seslendir" çıkar (ResponsiveVoice ile okur); sesli mesajların altındaki "Yazıya Çevir" düğmesi kaydı Worker `/stt` ile yazıya çevirir (çeviri o oturum boyunca saklanır)
-- **Sesli konuşma:** Sirius sohbetinde mikrofona dokunup konuşursun (Groq Whisper yazıya çevirir), cevap ResponsiveVoice ile sesli okunur; başlıktaki hoparlör düğmesi sesli cevabı kalıcı açar/kapatır
+- **Sesli konuşma ve Seslendir:** Sirius sohbetinde mikrofona dokunup konuşursun (tarayıcının konuşma tanıması yazıya çevirir), cevap tarayıcının sesiyle okunur; başlıktaki hoparlör düğmesi sesli cevabı kalıcı açar/kapatır. Bir mesaja uzun basınca menüde "Seslendir" çıkar
 - Çizdiği her resmin sağ altına yarı saydam, renksiz Sirius logosu işlenir; resim indirilse de logo kalır
 
 **GRapİ (mesaj API'si)**
@@ -122,8 +121,7 @@ Ayarlar (tam ekran)
 | API köprüsü | Cloudflare Worker (`workers.js`): Sirius ve GRapİ |
 | Sohbet modeli | Groq (varsayılan: `openai/gpt-oss-20b`) |
 | Görsel üretimi | Cloudflare Workers AI (`@cf/black-forest-labs/flux-1-schnell`) |
-| Konuşma → yazı | Groq Whisper (`whisper-large-v3-turbo`), Worker `/stt` |
-| Sesli cevap | ResponsiveVoice.js (tarayıcıda) |
+| Sesli konuşma ve okuma | Tarayıcının kendi özellikleri (Web Speech API), dış servis yok |
 | Barındırma | Vercel (statik) |
 
 Sirius isteği: istemci → Worker (Firebase kimlik belirtecini doğrular) → Groq veya Workers AI → istemci. Groq anahtarı yalnızca Worker'da gizli değişken olarak durur.
@@ -490,12 +488,18 @@ Politika zaman zaman güncellenebilir; güncel sürüm bu dosyada ve uygulamada 
 | `MODEL` | Değişken | İsteğe bağlı, varsayılan `openai/gpt-oss-20b` |
 | `IMAGE_MODEL` | Değişken | İsteğe bağlı, varsayılan FLUX.1 schnell |
 | `APP_NAME` | Değişken | İsteğe bağlı, varsayılan `OneM` |
-| `STT_MODEL` | Değişken | İsteğe bağlı, konuşma → yazı modeli, varsayılan `whisper-large-v3-turbo` |
 | `ALLOWED_ORIGINS` | Değişken | Sirius için izin verilen kaynaklar, virgülle ayrılır (varsayılan `*`; canlıda kendi alan adınla sınırla) |
 
 4. Worker adresini `onem.html` içindeki `SIRIUS_URL` sabitine ve `grapi.js` içindeki `ENDPOINT` değerine yaz.
 
 > Anahtarları asla koda yazma. `GROQ_API_KEY` ve `FIREBASE_SA` yalnızca Cloudflare'de secret olarak tutulmalıdır. Servis hesabı `.json` dosyasını depoya yükleme.
+
+#### Kullanım Koşulları ve Gizlilik onayı
+
+- `legal.html` Türkçe ve İngilizce Kullanım Koşulları ile Gizlilik Politikası (KVKK aydınlatma metni dahil) içerir. Dosyanın altındaki `CO` nesnesine şirket adını, iletişim e-postasını ve (KVKK m.10 için) adresi yaz.
+- Kaydolurken onay kutusu işaretlenmeden hesap açılmaz; girişte ve sağlayıcı düğmelerinin altında bilgilendirme metni görünür. Hesabı güncel sürümü hiç kabul etmemiş her kullanıcı (eski hesaplar dahil) giriş sonrası onay ekranına yönlendirilir; `onem.html` de aynı kontrolü yapar. "Kabul etmiyorum" çıkış yaptırır (hiç onaylamamış yeni sağlayıcı hesabı silinir).
+- Onay, `consents/<uid>` belgesine (`v` sürüm, `at` zaman, `l` dil) yazılır; kurallar yalnızca sahibine okuma/yazma verir. Metni değiştirdiğinde `index.html`, `onem.html` ve `legal.html` içindeki sürüm numarasını (`2026-12-19`) birlikte değiştir; herkesten yeniden onay istenir.
+- **Yayınlama sırası:** önce `firestore.rules` yayınlanmalı, sonra sayfalar; aksi hâlde onay kaydı yazılamaz ve kimse onay ekranını geçemez.
 
 #### Reddetme engeli (art arda 5 ret → 1 saat sessizlik)
 
@@ -506,14 +510,14 @@ Sirius art arda 5 kez cevap vermeyi reddederse (siyaset, cinsellik, din ya da uy
 - Reddetme, modelin cevabının başına koyduğu `[RED]` işaretiyle (Worker bu işareti siler) ve görsel reddi/NSFW durumlarıyla anlaşılır.
 - Engelliyken özel Sirius sohbetinde yazılan mesajlara cevap gelmez, başlıkta bitiş saati görünür. Grup/kişi/kulüp sohbetlerinde de Sirius o kullanıcıya cevap vermez.
 
-#### Sesli konuşma (Groq Whisper + ResponsiveVoice)
+#### Sesli konuşma (tarayıcı)
 
-Sirius sohbetinde (`#sirius`) yazma kutusundaki mikrofona dokunup konuşabilirsin. Kayıt sustuğunda kendiliğinden biter, Worker'daki `POST /stt` uç noktası kaydı **Groq Whisper** ile yazıya çevirir ve metin Sirius'a gönderilir. Konuşulan dili Whisper kendisi algılar (dil ipucu verilmez). Cevap, başlıktaki hoparlör düğmesi açıksa (ya da mikrofonla sorduysan) **ResponsiveVoice.js** ile tarayıcıda, cevabın diline uygun sesle okunur.
+Sesli konuşma ve sesli okuma tarayıcının kendi özellikleriyle çalışır: konuşma → yazı için `SpeechRecognition`, yazı → ses için `speechSynthesis`. Worker'a, anahtara ya da ek kuruluma gerek yoktur.
 
-1. **Yazıya çevirme (Worker):** ek anahtar gerekmez, Sirius'un `GROQ_API_KEY` secret'ı kullanılır. İsteğe bağlı değişkenler: `STT_MODEL` (varsayılan `whisper-large-v3-turbo`) ve `STT_FALLBACK_LANG` (dil saçma algılanınca zorlanan dil, varsayılan `tr`). Kısa kayıtlarda Whisper dili yanlış algılarsa (ör. İzlandaca) kayıt, izin verilen dillere göre ikinci kez çevrilir. Kayıt en fazla 5 MB, kullanıcı başına dakikada 10 ve günde 300 istek sınırı vardır. Sessiz kayıtlarda uydurma metin üretilmez.
-2. **Sesli cevap (tarayıcı):** [responsivevoice.org](https://responsivevoice.org) üzerinden bir anahtar al ve `onem.html` içindeki `RV_KEY` sabitine yaz. Ses Worker'dan geçmez, Worker'a ek bir şey gerekmez. Anahtar tarayıcı tarafında çalışacak şekilde tasarlanmıştır, doğrudan koda yazılır (ve ResponsiveVoice panelinde sitenin alan adına bağlanır). Ses dili cevabın yazısından (yazı sistemi + sık kelimeler), olmazsa konuşan kişinin Whisper ile algılanan dilinden seçilir; sesler `RV_VOICES` tablosundadır. ResponsiveVoice'un lisans ve atıf koşulları geçerlidir.
-3. Sitede içerik güvenlik politikası (CSP) kullanıyorsan `https://code.responsivevoice.org` adresine script izni ver. Mikrofon için sayfa HTTPS üzerinden açılmalıdır.
-4. Mobil tarayıcılar sesin kullanıcı dokunuşuyla başlamasını ister; mikrofona dokunarak soru sorduğunda cevap sorunsuz okunur. Hoparlör düğmesini açtıktan sonra ilk cevap okunmazsa bir kez ekrana dokunup yeniden dene.
+- Konuşma dili tarayıcının diline (`navigator.language`) göre ayarlanır; tarayıcı konuşma tanımayı desteklemiyorsa uyarı gösterilir (Safari ve Chrome destekler, Firefox desteklemez). Tanıma çoğu tarayıcıda cihazın ya da tarayıcı sağlayıcısının servisini kullanır, mikrofon izni ister.
+- Cevabın dili yazıdan (yazı sistemi + sık kelimeler), olmazsa konuşulan dilden seçilir ve cihazdaki uygun ses kullanılır. Ses kalitesi cihazın yüklü seslerine bağlıdır.
+- iOS/Safari sesin kullanıcı dokunuşuyla başlamasını ister; mikrofona, hoparlör düğmesine ya da "Seslendir"e dokunduğun anda ses kilidi açılır.
+- Sesli mesajların (kayıtlı ses dosyalarının) yazıya çevrilmesi desteklenmez: tarayıcı yalnızca canlı mikrofonu dinleyebilir.
 
 ### 3. Yayınlama
 Tüm dosyaları ve `logo/` klasörünü bir statik barındırmaya (Vercel, Netlify, GitHub Pages) yükle. Yerelde denemek için:

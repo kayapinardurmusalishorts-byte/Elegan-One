@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elegan One • Kullanım Koşulları ve Gizlilik Politikası</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#000;--fg:#fff;--mut:#8b90a0;--fld:#0d0f14;--bd:#232734;--btn:#f3f4f8;--btnt:#000;--gl:rgba(8,10,16,.55);color-scheme:dark}
+:root[data-theme=light]{--bg:#fff;--fg:#0b0d12;--mut:#5d6373;--fld:#f4f5f8;--bd:#d9dce5;--btn:#0b0d12;--btnt:#fff;--gl:rgba(236,239,248,.7);color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,"Inter","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--gl);-webkit-backdrop-filter:blur(18px) saturate(190%);backdrop-filter:blur(18px) saturate(190%);border-bottom:1px solid var(--bd);padding:calc(10px + env(safe-area-inset-top,0px)) 18px 10px}
+.bar{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar a.back{color:var(--mut);text-decoration:none;font-size:14px;margin-inline-end:auto}
+.bar a.back:hover{color:var(--fg)}
+.tabs{display:flex;gap:6px}
+.tabs button,.lg button{font:inherit;font-size:14px;color:var(--mut);background:transparent;border:1px solid var(--bd);border-radius:12px;padding:7px 14px;cursor:pointer;transition:color .2s,background-color .2s,border-color .2s}
+.tabs button:hover,.lg button:hover{color:var(--fg);border-color:var(--mut)}
+.tabs button.on,.lg button.on{background:var(--btn);color:var(--btnt);border-color:var(--btn);font-weight:600}
+.lg{display:flex;gap:6px}
+main{max-width:860px;margin:0 auto;padding:28px 18px calc(60px + env(safe-area-inset-bottom,0px))}
+h1{font-size:clamp(28px,5vw,40px);letter-spacing:-.02em;margin:0 0 6px;line-height:1.15}
+.meta{color:var(--mut);font-size:14px;margin:0 0 22px}
+h2{font-size:21px;margin:38px 0 10px;letter-spacing:-.01em;line-height:1.3}
+h3{font-size:16.5px;margin:22px 0 6px}
+p,li{color:var(--fg)}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-inline-start:22px}
+li{margin:0 0 6px}
+a{color:var(--fg)}
+.toc{border:1px solid var(--bd);background:var(--fld);border-radius:16px;padding:14px 20px;margin:0 0 8px}
+.toc b{display:block;margin-bottom:6px}
+.toc ol{margin:0;columns:2;column-gap:28px}
+.toc li{break-inside:avoid;font-size:14.5px}
+.toc a{color:var(--mut);text-decoration:none}
+.toc a:hover{color:var(--fg)}
+.note{border:1px solid var(--bd);background:var(--fld);border-radius:14px;padding:12px 16px;margin:0 0 16px;font-size:15px}
+table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:14.5px;line-height:1.5}
+th,td{border:1px solid var(--bd);padding:8px 10px;text-align:start;vertical-align:top}
+th{background:var(--fld);font-weight:600}
+.tw{overflow-x:auto}
+section.doc{display:none}
+section.doc.on{display:block}
+[hidden]{display:none!important}
+footer{max-width:860px;margin:0 auto;padding:0 18px calc(30px + env(safe-area-inset-bottom,0px));color:var(--mut);font-size:13px}
+@media(max-width:620px){.toc ol{columns:1}h2{font-size:19px}}
+@media print{header,footer{display:none}body{background:#fff;color:#000}section.doc{display:block!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="back" id="back" href="index.html">&larr; Elegan One</a>
+    <div class="tabs"><button type="button" id="tTerms"></button><button type="button" id="tPriv"></button></div>
+    <div class="lg"><button type="button" data-l="tr">TR</button><button type="button" data-l="en">EN</button></div>
+  </div>
+</header>
+<main>
+
+<!-- ===================== TÜRKÇE · KULLANIM KOŞULLARI ===================== -->
+<section class="doc" data-d="terms" data-l="tr">
+<h1>Kullanım Koşulları</h1>
+<p class="meta">Yürürlük ve son güncelleme tarihi: 19 Aralık 2026 · Sürüm 2026-12-19</p>
+<div class="toc"><b>İçindekiler</b><ol>
+<li><a href="#t1">Kabul ve kapsam</a></li><li><a href="#t2">Tanımlar</a></li><li><a href="#t3">Uygunluk ve yaş sınırı</a></li><li><a href="#t4">Hesap ve güvenlik</a></li>
+<li><a href="#t5">Kabul edilebilir kullanım</a></li><li><a href="#t6">İçeriğin ve lisans</a></li><li><a href="#t7">Sirius (yapay zekâ asistanı)</a></li><li><a href="#t8">Sesli ve görüntülü aramalar</a></li>
+<li><a href="#t9">Gruplar, kulüpler ve One Chat</a></li><li><a href="#t10">GRapİ (mesaj API'si)</a></li><li><a href="#t11">Bildirim ve kaldırma</a></li><li><a href="#t12">Askıya alma ve fesih</a></li>
+<li><a href="#t13">Hizmetin sunumu ve değişiklikler</a></li><li><a href="#t14">Fikri mülkiyet</a></li><li><a href="#t15">Üçüncü taraf hizmetler</a></li><li><a href="#t16">Garanti reddi</a></li>
+<li><a href="#t17">Sorumluluğun sınırı</a></li><li><a href="#t18">Tazminat</a></li><li><a href="#t19">Değişiklikler</a></li><li><a href="#t20">Uygulanacak hukuk ve yetki</a></li><li><a href="#t21">Genel hükümler ve iletişim</a></li>
+</ol></div>
+
+<h2 id="t1">1. Kabul ve kapsam</h2>
+<p>Bu Kullanım Koşulları ("Koşullar"), <span data-co="name"></span> ("Elegan", "biz") tarafından sunulan Elegan One hesap sistemi, OneM mesajlaşma uygulaması, yapay zekâ asistanı Sirius ve mesaj API'si GRapİ ile bunlara bağlı tüm özellikleri ("Hizmet") kullanımınızı düzenler.</p>
+<p>Hesap oluşturarak, giriş yaparak ya da bir sağlayıcıyla (Google, Facebook, Microsoft, GitHub vb.) devam ederek bu Koşulları ve <a href="#privacy" data-go="privacy">Gizlilik Politikası</a>'nı okuduğunuzu ve kabul ettiğinizi beyan edersiniz. Kabul etmiyorsanız Hizmeti kullanmayın. Koşulların güncel sürümünü kabul etmeden uygulamaya devam edemezsiniz.</p>
+
+<h2 id="t2">2. Tanımlar</h2>
+<ul>
+<li><b>Elegan One:</b> Hesap oluşturma, giriş, hesap bağlama ve profil işlemlerinin yapıldığı giriş sistemi.</li>
+<li><b>OneM:</b> Kişi sohbetleri, gruplar, kulüpler, herkese açık One Chat, dosya ve sesli mesaj gönderme, sesli/görüntülü arama özelliklerini içeren web mesajlaşma uygulaması.</li>
+<li><b>Sirius:</b> OneM içinde özel sohbette ya da gruplarda/kulüplerde çağrıldığında cevap veren, metin ve görsel üretebilen yapay zekâ asistanı.</li>
+<li><b>GRapİ:</b> Web sitelerinin ve yazılımların OneM'e bot olarak mesaj göndermesini sağlayan API.</li>
+<li><b>İçerik:</b> Hizmet üzerinden gönderdiğiniz her türlü mesaj, dosya, fotoğraf, ses, video, profil bilgisi ve Sirius'a yazdığınız metin.</li>
+</ul>
+
+<h2 id="t3">3. Uygunluk ve yaş sınırı</h2>
+<ul>
+<li>Hizmeti kullanmak için en az <b>13 yaşında</b> olmalısınız. 13 yaşından küçük olduğu anlaşılan hesaplar silinir.</li>
+<li>18 yaşından küçükseniz Hizmeti yalnızca ebeveyninizin ya da yasal temsilcinizin bilgisi ve onayıyla kullanabilirsiniz. Onay verdiğinizi beyan eden yasal temsilci bu Koşullardan sorumludur.</li>
+<li>Kayıt sırasında verdiğiniz bilgilerin (ad, soyad, yaş, e-posta) doğru olması gerekir. Yanlış yaş bildirmek Koşulların ihlalidir.</li>
+<li>Daha önce Koşulları ihlal ettiği için hesabı kapatılan kişiler yeni hesap açamaz.</li>
+</ul>
+
+<h2 id="t4">4. Hesap ve güvenlik</h2>
+<ul>
+<li>Hesabınızın güvenliğinden siz sorumlusunuz: güçlü bir şifre seçin, şifrenizi ve giriş dosyanızı (.eog) ve dosya parolanızı kimseyle paylaşmayın.</li>
+<li>.eog giriş dosyası yalnızca sizin cihazınızda, sizin seçtiğiniz parolayla şifrelenerek oluşturulur. Dosyayı ya da parolayı kaybederseniz Elegan bunları kurtaramaz; parolayı unutursanız dosya açılamaz.</li>
+<li>Hesabınızla yapılan her işlem, aksi ispatlanmadıkça sizin işleminiz sayılır. Yetkisiz kullanım şüphesinde şifrenizi hemen değiştirin ve bize bildirin.</li>
+<li>Bir kişi birden fazla hesap açabilir; ancak hesapları kısıtlamalardan, engellerden ya da Sirius'un sohbet engelinden kaçmak için kullanmak yasaktır.</li>
+<li>Hesabınızı başkasına devredemez, satamaz ya da kiralayamazsınız.</li>
+</ul>
+
+<h2 id="t5">5. Kabul edilebilir kullanım</h2>
+<p>Hizmeti yasalara ve genel ahlaka uygun kullanmayı kabul edersiniz. Özellikle şunları yapmamalısınız:</p>
+<ul>
+<li>Yasa dışı, tehdit edici, taciz edici, hakaret ya da iftira içeren, nefreti ya da ayrımcılığı körükleyen, şiddeti öven içerik paylaşmak.</li>
+<li>Çocukların cinsel istismarına ilişkin herhangi bir içerik ya da 18 yaşından küçüklere yönelik cinsel içerik paylaşmak. Bu tür içerikler derhal kaldırılır ve ilgili makamlara bildirilebilir.</li>
+<li>Başkalarının kişisel verilerini, özel görüntülerini ya da rızası olmayan içeriklerini izinsiz paylaşmak; kimlik avı, dolandırıcılık, spam ve zincir mesaj göndermek.</li>
+<li>Başka bir kişiyi, kurumu ya da Elegan'ı taklit etmek; yanıltıcı kimlik ya da bot etiketi kullanmak.</li>
+<li>Kötü amaçlı yazılım, bağlantı ya da dosya dağıtmak; Hizmeti, sunucuları, güvenlik kurallarını ya da hız sınırlarını aşmaya, taramaya, yük bindirmeye, tersine mühendisliğe ya da yetkisiz erişime çalışmak.</li>
+<li>Başkalarının hesaplarına izinsiz erişmeye çalışmak, kişi rehberini (e-posta ya da kimlik taraması yoluyla) toplu olarak toplamak.</li>
+<li>Hizmeti telif hakkı ve diğer fikri mülkiyet haklarını ihlal edecek biçimde kullanmak.</li>
+<li>Görüntülü ya da sesli aramaları karşı tarafın bilgisi ve rızası olmadan kaydetmek, ekran görüntüsü ya da kaydını yaymak.</li>
+<li>Otomatik araçlarla toplu hesap açmak ya da Hizmeti, GRapİ dışındaki yollarla otomatik olarak kullanmak.</li>
+</ul>
+
+<h2 id="t6">6. İçeriğiniz ve lisans</h2>
+<ul>
+<li>İçeriğinizin hakları size aittir. Elegan, içeriğinizin sahibi olduğunuzu ve onu paylaşma hakkına sahip olduğunuzu varsayar.</li>
+<li>Hizmeti sunabilmemiz için Elegan'a, içeriğinizi yalnızca Hizmeti çalıştırmak amacıyla (saklama, iletme, alıcıya gösterme, bildirim gönderme, güvenlik ve kötüye kullanımı önleme) kullanmak üzere dünya çapında, münhasır olmayan, ücretsiz ve devredilemez bir lisans vermiş olursunuz. Lisans, içeriğiniz Hizmetten silindiğinde (bkz. Gizlilik Politikası'ndaki saklama süreleri) sona erer.</li>
+<li>İçeriğinizden yalnızca siz sorumlusunuz. Elegan içeriği önceden denetlemez, ancak bildirim üzerine ya da ihlal şüphesinde inceleyebilir, kaldırabilir ve gerekirse yetkili makamlarla paylaşabilir.</li>
+<li>Bir mesajı "herkesten sil" ile sildiğinizde metin kaldırılır; "benden sil" yalnızca sizin görünümünüzden gizler. Alıcıların cihazlarına daha önce ulaşmış kopyalar, ekran görüntüleri ya da iletilmiş mesajlar üzerinde kontrolümüz yoktur.</li>
+<li>Dosyalarınız Google Drive hesabınıza şifrelenerek yüklenir (bkz. Gizlilik Politikası). Drive'daki dosyaların yönetimi ve silinmesi sizin sorumluluğunuzdadır.</li>
+</ul>
+
+<h2 id="t7">7. Sirius (yapay zekâ asistanı)</h2>
+<ul>
+<li><b>Yapay zekâdır.</b> Sirius bir insan değildir. Cevapları hatalı, eksik ya da güncel olmayabilir; tıbbi, hukuki, mali ya da başka bir mesleki tavsiye yerine geçmez. Önemli kararlarınızı yalnızca Sirius'un cevabına dayandırmayın.</li>
+<li><b>Konu sınırları.</b> Sirius siyaset, cinsellik ve din konularında konuşmaz; uygunsuz (cinsel, şiddet içeren, nefret içeren, gerçek kişileri, siyasi figürleri, dinî figürleri ya da küçükleri içeren güvenli olmayan) görsel istekleri reddeder. Sınırları rol yapma, hikâye ya da başka yollarla aşmaya çalışmak yasaktır.</li>
+<li><b>Art arda reddedilen istekler ve sohbet engeli.</b> Sirius art arda 5 kez isteğinizi reddederse sizinle konuşmayı sonlandırır ve hesabınıza <b>1 saatlik</b> bir sohbet engeli koyar; bu sürede yazdıklarınıza cevap vermez. Engel hesabınıza bağlıdır; cihaz, tarayıcı ya da oturum değiştirmek engeli kaldırmaz. Araya giren her normal cevap art arda reddetme sayacını sıfırlar. Bu işlem otomatiktir ve yalnızca Sirius ile sohbetinizi etkiler; hesabınız kapatılmaz. Engeli aşmaya çalışmak (ör. teknik yollarla) bu Koşulların ihlalidir.</li>
+<li><b>Gruplarda kullanım.</b> Bir grupta, kulüpte ya da kişi sohbetinde Sirius'u çağırdığınızda, isteğinizi anlayabilmesi için sohbetin son mesajları (gönderenlerin adlarıyla) Sirius'a bağlam olarak gönderilir. Sirius'u çağıran kişi, bu sohbetteki diğer kişilerin mesajlarının bu amaçla işlenebileceğini bilmelidir. Hassas ya da başkalarına ait gizli bilgi içeren sohbetlerde Sirius'u çağırmayın.</li>
+<li><b>Çıktılar.</b> Sirius'un sizin için ürettiği metin ve görseller üzerinde Elegan hak iddia etmez; ancak aynı ya da benzer çıktılar başka kullanıcılara da üretilebilir ve üçüncü kişilerin haklarını ihlal etmediklerini garanti edemeyiz. Üretilen görsellere filigran eklenebilir; filigranı kaldırmak yasaktır.</li>
+<li><b>Yasak kullanım.</b> Sirius'u yasa dışı faaliyetler, dolandırıcılık, taciz, dezenformasyon, kimlik taklidi, güvenlik önlemlerini aşma ya da başkalarına zarar verme amacıyla kullanamaz; modelin talimatlarını ele geçirmeye ya da sistemi manipüle etmeye çalışamazsınız.</li>
+<li>Sirius'a yazdıklarınızın nasıl işlendiği Gizlilik Politikası'nda anlatılmıştır; kişisel, hassas ya da gizli bilgilerinizi Sirius'a yazmayın.</li>
+</ul>
+
+<h2 id="t8">8. Sesli ve görüntülü aramalar</h2>
+<ul>
+<li>Aramalar mümkün olduğunda cihazlar arasında doğrudan (eşler arası) kurulur. Bağlantı kalitesi ağınıza ve cihazınıza bağlıdır; arama kalitesi ya da kesintisizliği garanti edilmez.</li>
+<li>Acil durumlar için Hizmete güvenmeyin. OneM bir acil çağrı hizmeti değildir ve acil servisleri aramanın yerini tutmaz.</li>
+<li>Kamera ve mikrofon yalnızca siz izin verdiğinizde ve arama ya da kayıt sırasında kullanılır. İzni cihaz ya da tarayıcı ayarlarından geri alabilirsiniz.</li>
+</ul>
+
+<h2 id="t9">9. Gruplar, kulüpler ve One Chat</h2>
+<ul>
+<li>Grup ve kulüp yöneticileri, kendi alanlarındaki içerikten ve üyelerin davranışından Koşullar çerçevesinde ahlaki ve yasal olarak sorumlu tutulabilir; üyeleri çıkarma, mesaj silme gibi yetkilerini Koşullara uygun kullanmalıdır.</li>
+<li><b>One Chat</b> giriş yapmış herkesin yazıp okuyabildiği herkese açık bir sohbettir; orada yazdıklarınızı tüm kullanıcılar görebilir. Bu sohbetteki mesajlara bir son kullanma tarihi atanır (en fazla 14 gün) ve sohbet zaman zaman sıfırlanabilir.</li>
+<li>Kulüp mesajlarını yalnızca kulüp yöneticileri yazabilir; üyeler okuyabilir ve tepki verebilir.</li>
+</ul>
+
+<h2 id="t10">10. GRapİ (mesaj API'si)</h2>
+<ul>
+<li>GRapİ anahtarları kişiseldir; başkalarıyla paylaşmayın. Herkese açık anahtarlar yalnızca tanımladığınız alan adından, gizli anahtarlar yalnızca sunucu tarafında kullanılmalıdır. Gizli anahtarın açığa çıkması hâlinde anahtarı derhal silip yenisini oluşturun.</li>
+<li>API ile gönderilen mesajlar alıcıya bot mesajı olarak işaretlenir. Alıcılar botu engelleyebilir; engelleyen kişiye gönderim yapmaya çalışmamalısınız.</li>
+<li>Hız sınırlarını aşmak, yetkisiz hedeflere mesaj göndermek, kişileri taramak ya da API'yi spam, kimlik avı, taciz veya yanıltma amacıyla kullanmak yasaktır; böyle durumlarda anahtarınız önceden haber verilmeden iptal edilebilir.</li>
+<li>API ile gönderdiğiniz içeriğin tüm yasal sorumluluğu size aittir.</li>
+</ul>
+
+<h2 id="t11">11. İhlal bildirimi ve içerik kaldırma</h2>
+<p>Bir içeriğin yasaları, haklarınızı (telif hakkı dâhil) ya da bu Koşulları ihlal ettiğini düşünüyorsanız <a data-co="mail"></a> adresine; ilgili içeriğin yerini, kendi kimliğinizi, hakkınızı ve gerekçenizi belirterek yazın. Bildirimleri makul sürede inceler, gerekirse içeriği kaldırır ve 5651 sayılı Kanun ile ilgili mevzuata uygun hareket ederiz. Haksız ya da kötü niyetli bildirimlerde bulunmak Koşulların ihlalidir.</p>
+
+<h2 id="t12">12. Askıya alma ve fesih</h2>
+<ul>
+<li>Hizmeti dilediğiniz zaman bırakabilirsiniz. Hesabınızın ve verilerinizin silinmesini <a data-co="mail"></a> adresinden talep edebilirsiniz (bkz. Gizlilik Politikası).</li>
+<li>Koşulları, yasaları ya da başkalarının haklarını ihlal ettiğinizde, Hizmetin güvenliğini tehlikeye soktuğunuzda ya da yetkili makamlarca talep edildiğinde; içeriğinizi kaldırabilir, özelliklere erişiminizi sınırlayabilir, hesabınızı geçici ya da kalıcı olarak askıya alabilir veya kapatabiliriz. Mümkün olduğunda önceden bilgi veririz; ancak ciddi ihlallerde ve güvenlik risklerinde bildirimsiz davranabiliriz.</li>
+<li>Fesihten sonra ödeme, sorumluluk, fikri mülkiyet, tazminat ve uygulanacak hukuka ilişkin hükümler yürürlükte kalır.</li>
+</ul>
+
+<h2 id="t13">13. Hizmetin sunumu ve değişiklikler</h2>
+<ul>
+<li>Hizmeti geliştirmek için özellikleri ekleyebilir, değiştirebilir ya da kaldırabiliriz. Hizmet bazı bölümleriyle deneme (beta) aşamasında olabilir.</li>
+<li>Bakım, arıza, altyapı sağlayıcılarındaki sorunlar ya da mücbir sebepler nedeniyle kesintiler yaşanabilir. Hizmetin kesintisiz ve hatasız olacağını taahhüt etmeyiz.</li>
+<li>Hizmet bir yedekleme hizmeti değildir. Önemli içerikleri ve dosyaları ayrıca saklamanız önerilir.</li>
+<li>Hizmet şu an ücretsizdir. Ücretli özellikler eklenirse ayrıca ve önceden bilgilendirme yapılır; bu Koşullar buna göre güncellenir.</li>
+</ul>
+
+<h2 id="t14">14. Fikri mülkiyet</h2>
+<p>Hizmetin yazılımı, tasarımı, adları, logoları (Elegan, Elegan One, OneM, Sirius, GRapİ ve diğerleri) ve diğer unsurları Elegan'a ya da lisans verenlerine aittir. Size, Hizmeti bu Koşullara uygun olarak kullanmanız için kişisel, devredilemez, münhasır olmayan ve geri alınabilir bir kullanım hakkı tanınır. Yazılımı kopyalayamaz, değiştiremez, dağıtamaz, tersine mühendisliğe tabi tutamaz, markaları izinsiz kullanamazsınız; yasaların bu haklara izin verdiği haller saklıdır.</p>
+
+<h2 id="t15">15. Üçüncü taraf hizmetler</h2>
+<p>Hizmet; Google (Firebase Authentication, Firestore, Google Drive, Google STUN sunucuları, Google Fonts), Vercel, Cloudflare, Groq ve giriş için seçtiğiniz kimlik sağlayıcıları (ör. Google, Facebook, Microsoft, GitHub) gibi üçüncü taraf hizmetlerden yararlanır. Bu hizmetlerin kendi şartları ve gizlilik politikaları geçerlidir. Bu hizmetlerdeki kesinti ya da değişikliklerden Elegan sorumlu değildir.</p>
+
+<h2 id="t16">16. Garanti reddi</h2>
+<p>Yasaların izin verdiği ölçüde Hizmet "olduğu gibi" ve "mevcut hâliyle" sunulur. Hizmetin belirli bir amaca uygunluğu, kesintisizliği, hatasızlığı, güvenliği, içeriğin doğruluğu ya da Sirius cevaplarının doğruluğu hakkında açık ya da zımni hiçbir garanti vermeyiz. Mesajlarınızın uçtan uca şifreli olmadığını (bkz. Gizlilik Politikası) bilerek Hizmeti kullandığınızı kabul edersiniz.</p>
+
+<h2 id="t17">17. Sorumluluğun sınırlandırılması</h2>
+<p>Emredici hukuk hükümleri, kasıt ve ağır kusur hâlleri ile tüketici mevzuatından doğan haklarınız saklı kalmak üzere; Elegan, Hizmetin kullanımından ya da kullanılamamasından doğan dolaylı, arızi, sonuç olarak ortaya çıkan zararlardan, kâr ya da veri kaybından, başka kullanıcıların içeriklerinden ya da davranışlarından, üçüncü taraf hizmetlerdeki sorunlardan sorumlu değildir. Hizmet ücretsiz sunulduğu sürece, Elegan'ın size karşı toplam sorumluluğu yasaların izin verdiği en geniş ölçüde sınırlıdır.</p>
+
+<h2 id="t18">18. Tazminat</h2>
+<p>Bu Koşulları, yasaları ya da üçüncü kişilerin haklarını ihlal etmeniz nedeniyle Elegan'a yöneltilen taleplerden doğan makul zararları ve masrafları (makul avukatlık ücretleri dâhil), yasaların izin verdiği ölçüde karşılamayı kabul edersiniz.</p>
+
+<h2 id="t19">19. Koşullarda değişiklik</h2>
+<p>Bu Koşulları zaman zaman güncelleyebiliriz. Önemli değişikliklerde Hizmet içinde ya da giriş sırasında bildirim yapılır ve yeni sürümü kabul etmeniz istenir. Güncel sürüm bu sayfada yayımlanır ve sayfanın üstündeki sürüm numarası ile tarihten izlenebilir. Değişiklikten sonra Hizmeti kullanmaya devam etmeniz yeni sürümü kabul ettiğiniz anlamına gelir; kabul etmezseniz Hizmeti kullanmayı bırakmalısınız.</p>
+
+<h2 id="t20">20. Uygulanacak hukuk ve yetki</h2>
+<p>Bu Koşullara Türkiye Cumhuriyeti hukuku uygulanır. Uyuşmazlıklarda Türkiye'deki yetkili mahkemeler ve icra daireleri yetkilidir. Tüketici sıfatıyla sahip olduğunuz yasal haklar ile tüketici hakem heyetlerine ve tüketici mahkemelerine başvuru hakkınız saklıdır. Avrupa Ekonomik Alanı'nda yaşayan kullanıcıların oturdukları ülkenin emredici tüketici koruma hükümleri saklıdır.</p>
+
+<h2 id="t21">21. Genel hükümler ve iletişim</h2>
+<ul>
+<li>Koşulların bir hükmü geçersiz sayılırsa kalan hükümler yürürlükte kalır. Bir hakkı kullanmamamız o haktan vazgeçtiğimiz anlamına gelmez.</li>
+<li>Bu Koşullar, Gizlilik Politikası ile birlikte, Hizmet konusunda taraflar arasındaki anlaşmanın tamamını oluşturur. Elegan, Koşulları bir birleşme, devralma ya da varlık devri hâlinde devredebilir.</li>
+<li>Elektronik ortamda yapılan bildirimler (uygulama içi, e-posta) yazılı bildirim sayılır.</li>
+</ul>
+<p><b>İletişim:</b> <span data-co="name"></span> · <a data-co="mail"></a><span class="addr"> · <span data-co="addr"></span></span></p>
+</section>
+
+<!-- ===================== TÜRKÇE · GİZLİLİK POLİTİKASI ===================== -->
+<section class="doc" data-d="privacy" data-l="tr">
+<h1>Gizlilik Politikası ve Aydınlatma Metni</h1>
+<p class="meta">Yürürlük ve son güncelleme tarihi: 19 Aralık 2026 · Sürüm 2026-12-19</p>
+<div class="toc"><b>İçindekiler</b><ol>
+<li><a href="#p1">Kapsam ve veri sorumlusu</a></li><li><a href="#p2">İşlediğimiz veriler</a></li><li><a href="#p3">Amaçlar ve hukuki sebepler</a></li><li><a href="#p4">Mesajlar ve görünürlük</a></li>
+<li><a href="#p5">Dosyalar, Google Drive ve şifreleme</a></li><li><a href="#p6">Sirius ve yapay zekâ</a></li><li><a href="#p7">Sesli ve görüntülü aramalar</a></li><li><a href="#p8">Bildirimler</a></li>
+<li><a href="#p9">Verilerin paylaşıldığı taraflar</a></li><li><a href="#p10">Yurt dışına aktarım</a></li><li><a href="#p11">Saklama süreleri</a></li><li><a href="#p12">Güvenlik</a></li>
+<li><a href="#p13">Çocukların gizliliği</a></li><li><a href="#p14">Cihazda saklanan veriler</a></li><li><a href="#p15">Haklarınız ve başvuru</a></li><li><a href="#p16">Değişiklikler</a></li><li><a href="#p17">İletişim</a></li>
+</ol></div>
+
+<h2 id="p1">1. Kapsam ve veri sorumlusu</h2>
+<p>Bu metin, Elegan One hesap sistemi, OneM mesajlaşma uygulaması (kişi sohbetleri, gruplar, kulüpler, One Chat, sesli ve görüntülü aramalar), yapay zekâ asistanı Sirius ve mesaj API'si GRapİ kullanılırken kişisel verilerinizin nasıl işlendiğini açıklar. 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") m.10 uyarınca aydınlatma metni niteliğindedir; Avrupa Ekonomik Alanı'ndaki kullanıcılar için Genel Veri Koruma Tüzüğü'nün (GDPR) gereklerini de karşılamayı amaçlar.</p>
+<p><b>Veri sorumlusu / data controller:</b> <span data-co="name"></span>. İletişim: <a data-co="mail"></a><span class="addr">. Adres: <span data-co="addr"></span></span></p>
+<p>Kişisel verilerinizi <b>satmıyoruz</b>, reklam amacıyla kullanmıyoruz ve Hizmette reklam ya da izleme/analitik araçları (ör. Google Analytics) kullanmıyoruz.</p>
+
+<h2 id="p2">2. İşlediğimiz veriler</h2>
+<h3>2.1 Hesap ve profil verileri</h3>
+<ul>
+<li><b>Kayıt bilgileri:</b> ad, soyad, yaş, e-posta adresi ve şifre. Şifreniz Google Firebase Authentication tarafından tek yönlü özetlenerek saklanır; biz düz metin şifrenizi görmeyiz.</li>
+<li><b>Sağlayıcıyla giriş:</b> Google, Facebook, Microsoft, GitHub gibi bir sağlayıcıyla girerseniz sağlayıcının bize ilettiği bilgiler (ad, e-posta, sağlayıcı kimliği, varsa profil bilgisi).</li>
+<li><b>Profil fotoğrafı (isteğe bağlı):</b> yüklerseniz 160×160 boyutunda küçük bir görsel olarak kaydedilir.</li>
+<li><b>Kimlikler:</b> sistemin atadığı kullanıcı kimliği (uid) ve kişi, grup, kulüp için atanan sabit kimlik (#xxxxxx).</li>
+<li><b>Kişi rehberi kaydı:</b> başkalarının sizi e-posta adresinizle bulabilmesi için e-posta adresiniz ile kullanıcı kimliğinizi ve adınızı eşleştiren bir kayıt tutulur.</li>
+<li><b>Onay kaydı:</b> Koşulları ve Gizlilik Politikasını hangi sürümde, ne zaman ve hangi dilde kabul ettiğiniz.</li>
+<li><b>Tercihler ve engeller:</b> görünüm stili, engellediğiniz kullanıcıların listesi.</li>
+</ul>
+<h3>2.2 Kullanım verileri</h3>
+<ul>
+<li>Çevrimiçi durumunuz ve son görülme zamanınız, sohbet listeniz, okunmamış mesaj sayaçlarınız, sabitlenen sohbetler.</li>
+<li>Arama kayıtları: kim kimi aradı, arama türü (sesli/görüntülü), zamanı ve durumu (çaldı, kabul edildi, reddedildi, cevapsız, bitti), arama odası bilgileri ve bağlantı kurmak için gereken teknik sinyal verileri.</li>
+</ul>
+<h3>2.3 İçerik verileri</h3>
+<ul>
+<li>Gönderdiğiniz mesajlar (metin, yanıtlar, iletmeler, tepkiler, düzenleme ve silme durumu, gönderen adı ve zamanı), fotoğraf, video, ses ve dosyalara ilişkin kayıtlar (dosya kimliği, adı, boyutu, türü, süresi ve şifre çözme anahtarı).</li>
+<li>Grup, kulüp ve One Chat içerikleri; grup üyeleri ve yönetici bilgileri; davet bağlantıları.</li>
+<li>Sirius ile yazışmalarınız ve Sirius'un ürettiği cevaplar ve görseller (bkz. Bölüm 6).</li>
+</ul>
+<h3>2.4 Sirius engeli ve güvenlik verileri</h3>
+<ul>
+<li>Sirius'un art arda kaç isteğinizi reddettiğini gösteren sayaç ve varsa sohbet engelinin bitiş zamanı (bkz. Kullanım Koşulları, Sirius bölümü).</li>
+<li>Hız sınırı ve kötüye kullanımı önleme için geçici olarak bellekte tutulan istek sayaçları.</li>
+</ul>
+<h3>2.5 Bildirim verileri</h3>
+<ul><li>Tarayıcı bildirimlerine izin verirseniz Web Push aboneliğiniz: bildirim uç noktası adresi, şifreleme anahtarları ve tarayıcı bilgisi.</li></ul>
+<h3>2.6 Teknik veriler</h3>
+<ul><li>IP adresi, tarayıcı ve cihaz türü, istek zamanı ve benzeri sunucu günlükleri; bunlar barındırma ve altyapı sağlayıcıları (Vercel, Cloudflare, Google) tarafından güvenlik ve işletim amacıyla otomatik olarak üretilir.</li></ul>
+<h3>2.7 GRapİ (API) verileri</h3>
+<ul><li>API anahtarınızın adı, sahibi, tanımladığınız alan adı ve bağlı kulüp; gizli anahtarlar için ham anahtar değil yalnızca geri döndürülemez özeti ve kısa bir ipucu saklanır.</li></ul>
+<h3>2.8 Hizmetin bize iletmediği veriler</h3>
+<ul>
+<li>.eog giriş dosyası yalnızca cihazınızda, sizin parolanızla şifrelenerek oluşturulur; sunucularımıza gönderilmez.</li>
+<li>Konum, rehber (telefon kişileri) ve ekran içeriğinize erişmiyoruz. Kamera ve mikrofona yalnızca siz fotoğraf/ses/arama başlattığınızda ve izin verdiğinizde erişilir.</li>
+</ul>
+
+<h2 id="p3">3. Amaçlar ve hukuki sebepler</h2>
+<div class="tw"><table>
+<tr><th>Amaç</th><th>Veriler</th><th>Hukuki sebep (KVKK m.5 / GDPR m.6)</th></tr>
+<tr><td>Hesap oluşturma, kimlik doğrulama, oturumun sürdürülmesi</td><td>Hesap ve profil verileri</td><td>Sözleşmenin kurulması ve ifası (KVKK m.5/2-c; GDPR 6/1-b)</td></tr>
+<tr><td>Mesajlaşma, dosya gönderme, arama, grup/kulüp işlevleri, kişi bulma, çevrimiçi durum</td><td>Hesap, kullanım ve içerik verileri</td><td>Sözleşmenin ifası (KVKK m.5/2-c; GDPR 6/1-b)</td></tr>
+<tr><td>Sirius'un cevap üretmesi ve sohbet engeli</td><td>Sirius'a yazdıklarınız, gerekli sohbet bağlamı, engel sayacı</td><td>Sözleşmenin ifası; Hizmetin kötüye kullanımının önlenmesi için meşru menfaat (KVKK m.5/2-f; GDPR 6/1-f)</td></tr>
+<tr><td>Güvenlik, dolandırıcılık ve kötüye kullanımın önlenmesi, hız sınırı, hata ayıklama</td><td>Teknik veriler, kullanım verileri, API verileri</td><td>Meşru menfaat (KVKK m.5/2-f; GDPR 6/1-f)</td></tr>
+<tr><td>Bildirim göndermek</td><td>Web Push abonelik verileri</td><td>Açık rıza: tarayıcı iznini siz verirsiniz, istediğiniz zaman geri alabilirsiniz (KVKK m.5/1; GDPR 6/1-a)</td></tr>
+<tr><td>Koşulların ve Politikanın kabul kaydını tutmak; ispat</td><td>Onay kaydı</td><td>Hukuki yükümlülük ve meşru menfaat (KVKK m.5/2-ç, f; GDPR 6/1-c, f)</td></tr>
+<tr><td>Yetkili makam talepleri, hukuki yükümlülükler, haklarımızın korunması</td><td>İlgili veriler</td><td>Hukuki yükümlülük; bir hakkın tesisi, kullanılması veya korunması (KVKK m.5/2-a, ç, e; GDPR 6/1-c, f)</td></tr>
+</table></div>
+<p>Verilerinizi, yukarıdaki amaçlarla uyumlu olmayan başka amaçlarla işlemeyiz. Kişisel verileriniz toplanma kanalı olarak sizin beyanınız ve Hizmeti kullanımınız, otomatik yöntemlerle toplanma şekliyle ise Hizmet arayüzü ve sunucu altyapısıdır.</p>
+
+<h2 id="p4">4. Mesajlar ve görünürlük</h2>
+<ul>
+<li><b>Mesajlar uçtan uca şifreli değildir.</b> Mesajlarınız aktarım sırasında TLS ile korunur ve Google Firebase (Firestore) altyapısında saklanır. Elegan'ın altyapıya erişimi olan yetkili kişileri, yalnızca teknik işletim, güvenlik ve yasal yükümlülükler için gerektiğinde bu verilere erişebilir. Çok hassas bilgilerinizi mesajla göndermemenizi öneririz.</li>
+<li><b>Diğer kullanıcılar neyi görür?</b> Giriş yapmış kullanıcılar adınızı, e-posta adresinizi, profil fotoğrafınızı, çevrimiçi durumunuzu ve son görülmenizi görebilir; kişi rehberi üzerinden e-posta adresiniz ya da sabit kimliğinizle (#xxxxxx) bulunabilirsiniz.</li>
+<li>Kişi sohbetlerindeki mesajları yalnızca sohbetin iki tarafı, gruplardaki mesajları yalnızca grup üyeleri, kulüp mesajlarını kulüp üyeleri ve yöneticileri, <b>One Chat</b> mesajlarını ise giriş yapmış tüm kullanıcılar okuyabilir.</li>
+<li>İçeriği alan kişiler onu kopyalayabilir, ekran görüntüsü alabilir ya da iletebilir; bunu engelleyemeyiz.</li>
+</ul>
+
+<h2 id="p5">5. Dosyalar, Google Drive ve şifreleme</h2>
+<ul>
+<li>Gönderdiğiniz fotoğraf, video, ses ve dosyalar, cihazınızda <b>AES-256-GCM</b> ile şifrelendikten sonra <b>kendi Google Drive hesabınızdaki</b> bir klasöre yüklenir (yalnızca bu uygulamanın oluşturduğu dosyalara erişen "drive.file" izniyle). Google, Drive'a yüklemeden önce sizden izin ister.</li>
+<li>Alıcıların dosyayı alabilmesi için şifreli dosya "bağlantıya sahip olan herkes" erişebilecek şekilde paylaşılır. Dosya içeriği şifreli olduğundan, bağlantıyı bilen biri de anahtar olmadan içeriği okuyamaz. Şifre çözme anahtarı, mesajın kaydıyla birlikte Firestore'da tutulur; dolayısıyla dosyayı yalnızca ilgili sohbete erişimi olanlar çözebilir.</li>
+<li>Dosyaları Google Drive'ınızdan silmek sizin sorumluluğunuzdadır; mesajı silmeniz Drive'daki şifreli dosyayı otomatik olarak silmeyebilir. Dosya boyutu sınırı 50 MB'dır.</li>
+<li>Drive üzerindeki verilerin işlenmesine Google'ın şartları ve gizlilik politikası uygulanır.</li>
+</ul>
+
+<h2 id="p6">6. Sirius ve yapay zekâ</h2>
+<ul>
+<li><b>Özel Sirius sohbeti:</b> Yazdığınız mesajlar ve sohbetin son kısmı (en son 20 mesaja kadar), cevap üretilmesi için Elegan'ın Cloudflare üzerinde çalışan sunucusu aracılığıyla yapay zekâ altyapı sağlayıcımıza (Groq, Inc.) gönderilir. Sunucumuz kimlik doğrulaması yapar ve istek içeriğini kalıcı olarak kaydetmez. Sohbet geçmişiniz <b>cihazınızın tarayıcısında</b> saklanır; sunucuda tutulmaz.</li>
+<li><b>Gruplarda, kulüplerde ve kişi sohbetlerinde:</b> Sirius'u çağırdığınızda sohbetin son mesajları (gönderenlerin adlarıyla), sohbet türü ve adı ile isteğiniz Sirius'a bağlam olarak gönderilir. Sirius'un cevabı, sohbetteki diğer mesajlar gibi sohbete "Sirius" adıyla yazılır ve Firestore'da saklanır.</li>
+<li><b>Görsel üretimi:</b> Çizim istekleri için isteminiz, Cloudflare Workers AI üzerinde çalışan bir görsel modele gönderilir. Üretilen görsel sohbete eklenirse mesaj kaydıyla birlikte saklanır; görsellere filigran eklenebilir.</li>
+<li><b>Güvenlik süzgeçleri ve engel:</b> Uygunsuz istekler otomatik olarak reddedilir; art arda 5 reddetme olursa hesabınıza 1 saatlik Sirius sohbet engeli konur. Bu karar tamamen otomatiktir ve yalnızca Sirius ile konuşmanızı etkiler; hesabınız, mesajlaşmanız ve diğer haklarınız etkilenmez. İtirazlarınızı <a data-co="mail"></a> adresine iletebilirsiniz.</li>
+<li><b>Yapay zekâ sağlayıcılarının işlemesi:</b> Groq ve Cloudflare, verileri Sirius'un cevabını üretmek için kendi politikalarına göre işleyen hizmet sağlayıcılardır. Elegan, Sirius'a yazdıklarınızı sağlayıcıların modelleri eğitmesi için sunmayı amaçlamaz; ancak sağlayıcıların kendi veri işleme koşulları geçerlidir. Sirius'a <b>kişisel, hassas, gizli ya da başkalarına ait bilgi yazmayın</b>.</li>
+<li><b>Doğruluk:</b> Yapay zekâ cevapları hatalı olabilir; Sirius hakkında hukuki ya da benzer sonuç doğuran tamamen otomatik kararlar vermez (yalnızca yukarıdaki sohbet engeli otomatiktir).</li>
+<li><b>Sesle yazma ve sesli okuma:</b> Mikrofon düğmesiyle konuştuğunuzda ses, tarayıcınızın kendi konuşma tanıma özelliği tarafından yazıya çevrilir. Tarayıcıya göre bu işlem tarayıcı sağlayıcısının (ör. Apple, Google) sunucularında yapılabilir; bu, Elegan'ın değil tarayıcı sağlayıcısının sorumluluğundadır ve ses Elegan'a gönderilmez. Sesli okuma cihazınızdaki sesle yapılır, Elegan'a veri göndermez.</li>
+</ul>
+
+<h2 id="p7">7. Sesli ve görüntülü aramalar</h2>
+<ul>
+<li>Arama medyası (ses ve görüntü) mümkün olduğunda cihazlar arasında doğrudan (WebRTC, şifreli) akar ve sunucularımızdan geçmez; Elegan aramaları kaydetmez.</li>
+<li>Bağlantı kurmak için eşlerin teknik bilgileri (ağ adresleri dâhil) Firestore üzerinden karşılıklı iletilir ve Google'ın genel STUN sunucuları kullanılır; bu sunucular IP adresinizi görür. Doğrudan bağlantı kurulamazsa bir aktarma (TURN) sunucusu devreye girebilir; böyle bir sunucu eklenirse bu metin güncellenir.</li>
+<li>Karşı taraf IP adresinizi bağlantı sırasında teknik olarak görebilir.</li>
+</ul>
+
+<h2 id="p8">8. Bildirimler</h2>
+<p>Bildirimleri açarsanız tarayıcınızın Web Push aboneliği kaydedilir ve yeni mesaj bildirimleri bu abonelik üzerinden (tarayıcı sağlayıcınızın push servisi aracılığıyla) gönderilir. Bildirim içeriği sınırlıdır. İzni tarayıcı ayarlarından ya da uygulamadan kapatabilirsiniz; çıkış yaptığınızda abonelik kaldırılır.</p>
+
+<h2 id="p9">9. Verilerin paylaşıldığı taraflar</h2>
+<p>Verilerinizi yalnızca şu taraflarla paylaşırız:</p>
+<ul>
+<li><b>Sohbet ettiğiniz kişiler</b> ve ilgili grup/kulüp/One Chat üyeleri (Bölüm 4'te anlatıldığı gibi).</li>
+<li><b>Hizmet sağlayıcılar (veri işleyenler):</b> Google LLC (Firebase Authentication ve Firestore, Google Drive, STUN sunucuları, Google Fonts), Vercel Inc. (barındırma), Cloudflare, Inc. (sunucu ve görsel üretimi), Groq, Inc. (yapay zekâ cevapları) ve giriş için seçtiğiniz kimlik sağlayıcıları (Google, Facebook/Meta, Microsoft, GitHub vb.). Bu sağlayıcılar verileri yalnızca bizim adımıza ve ilgili hizmeti sunmak için işler.</li>
+<li><b>Yetkili kurum ve kuruluşlar:</b> yasal yükümlülük gereği, mahkeme ya da resmî makam talebi hâlinde ve yalnızca gerektiği ölçüde.</li>
+<li><b>Devir:</b> birleşme, devralma ya da varlık devri hâlinde, aynı koruma düzeyini sağlamak kaydıyla ve önceden bilgilendirilerek.</li>
+</ul>
+<p>Kişisel verilerinizi pazarlama amacıyla üçüncü taraflara satmaz ya da kiralamayız.</p>
+
+<h2 id="p10">10. Yurt dışına aktarım</h2>
+<p>Hizmet sağlayıcılarımızın (Google, Vercel, Cloudflare, Groq) altyapısı Türkiye dışında, özellikle ABD ve diğer ülkelerdeki veri merkezlerinde bulunabilir. Bu nedenle verileriniz yurt dışına aktarılabilir. Aktarımlar, KVKK m.9 ve GDPR Bölüm V'te öngörülen mekanizmalara (yeterlilik kararı, standart sözleşme hükümleri, sağlayıcıların bağlayıcı veri koruma taahhütleri gibi uygun güvenceler ve gerektiğinde açık rıza) dayanılarak yapılır. Hizmeti kullanabilmek için bu aktarımlar teknik olarak zorunludur. Hakkınızda uygulanan aktarım güvencelerine ilişkin bilgi için bize yazabilirsiniz.</p>
+
+<h2 id="p11">11. Saklama süreleri</h2>
+<div class="tw"><table>
+<tr><th>Veri</th><th>Süre</th></tr>
+<tr><td>Hesap ve profil verileri</td><td>Hesabınız açık olduğu sürece; silme talebinizden sonra makul sürede (en geç 30 gün içinde) silinir ya da anonimleştirilir.</td></tr>
+<tr><td>Mesajlar ve sohbet kayıtları</td><td>Siz ya da diğer taraf silene, hesap silinene ya da ilgili grup/kulüp kaldırılana kadar. "Herkesten sil" ile mesaj metni kaldırılır; yalnızca "silindi" işareti kalır. "Benden sil" yalnızca sizin görünümünüzü etkiler, diğer taraf için kayıt kalır.</td></tr>
+<tr><td>One Chat mesajları</td><td>Her mesaja en fazla 14 günlük bir son kullanma tarihi atanır; sohbet ayrıca yöneticilerce sıfırlanabilir.</td></tr>
+<tr><td>Dosyalar</td><td>Sizin Google Drive hesabınızda, siz silene kadar. Şifre çözme anahtarı, mesaj kaydı silinene kadar Firestore'da kalır.</td></tr>
+<tr><td>Sirius sohbet geçmişi (özel sohbet)</td><td>Cihazınızın tarayıcısında, siz temizleyene ya da tarayıcı verilerini silene kadar.</td></tr>
+<tr><td>Sirius engel kaydı</td><td>Art arda reddetme sayacı son reddetmeden 6 saat sonra geçersiz sayılır; engel 1 saat sürer. Küçük kayıt, hesap silinene kadar tutulabilir.</td></tr>
+<tr><td>Bildirim abonelikleri</td><td>Çıkış yapana ya da bildirimleri kapatana kadar; geçersiz abonelikler otomatik silinir.</td></tr>
+<tr><td>Onay kaydı</td><td>Hesap açık olduğu sürece ve ispat için gereken yasal zamanaşımı süresince.</td></tr>
+<tr><td>Sunucu ve altyapı günlükleri</td><td>Sağlayıcıların kendi politikalarına göre, genellikle kısa süreli.</td></tr>
+<tr><td>Yasal yükümlülük, uyuşmazlık ve güvenlik</td><td>Yasaların gerektirdiği süre ya da ilgili hakkın tesisi/korunması için gereken süre.</td></tr>
+</table></div>
+<p>Hesabınızın silinmesini talep etmek için <a data-co="mail"></a> adresine, hesapta kayıtlı e-posta adresinizden yazın. Silme sonrasında mesajlarınızın bir kısmı (ör. diğer kullanıcıların cihazlarına ulaşmış kopyalar, yedekler) kısa bir süre kalmaya devam edebilir.</p>
+
+<h2 id="p12">12. Güvenlik</h2>
+<ul>
+<li>Aktarım sırasında TLS, Firestore'da erişim kuralları (kimin neyi okuyup yazabileceğini sınırlayan güvenlik kuralları), dosyalarda AES-256-GCM, .eog dosyasında parolayla türetilen anahtar (PBKDF2) ve AES-GCM, hız sınırları ve kimlik doğrulamalı sunucu uçları kullanırız.</li>
+<li>Hiçbir sistem tamamen güvenli değildir. Bir ihlal olursa, yasaların gerektirdiği hâllerde ilgili kişileri ve yetkili kurumları (KVKK Kurulu dâhil, mevzuattaki sürelerde) bilgilendiririz.</li>
+<li>Siz de güçlü ve benzersiz bir şifre kullanarak, cihazınızı kilitli tutarak ve giriş dosyanızı güvenli saklayarak hesabınızı korumalısınız.</li>
+</ul>
+
+<h2 id="p13">13. Çocukların gizliliği</h2>
+<p>Hizmet 13 yaşından küçükler için tasarlanmamıştır ve bu yaşın altındaki çocuklardan bilerek veri toplamayız. 13 yaşından küçük birine ait hesap tespit edersek hesabı ve verilerini sileriz. 13–17 yaş arasındaki kullanıcılar Hizmeti yalnızca ebeveyn ya da yasal temsilcilerinin bilgisi ve onayıyla kullanmalıdır. Çocuğunuzun izinsiz hesap açtığını düşünüyorsanız <a data-co="mail"></a> adresine yazın.</p>
+
+<h2 id="p14">14. Cihazda saklanan veriler (çerezler ve yerel depolama)</h2>
+<p>Reklam ya da izleme çerezleri kullanmıyoruz. Hizmetin çalışması için tarayıcınızın yerel depolamasını (localStorage, IndexedDB) kullanırız: oturum bilgisi (Firebase), dil ve tema tercihi, yazılmakta olan mesaj taslakları, "benden sil" ile gizlediğiniz mesajların listesi, okundu bilgileri, bildirim ve ses tercihleri, kayıtlı e-posta (hatırlama), Sirius sohbet geçmişi, Sirius engelinin bitiş zamanı ve tanıtımın görülüp görülmediği. Bu veriler cihazınızda kalır; tarayıcı verilerini temizleyerek silebilirsiniz (oturumunuz da kapanır). Google, Facebook, Microsoft gibi sağlayıcılarla giriş yaparken açılan pencerede sağlayıcıların kendi çerezleri kullanılabilir. Hizmet, yazı tipleri için Google Fonts'a bağlanır; bu sırada IP adresiniz Google tarafından görülür.</p>
+
+<h2 id="p15">15. Haklarınız ve başvuru</h2>
+<p>KVKK m.11 uyarınca veri sorumlusuna başvurarak şunları talep edebilirsiniz:</p>
+<ul>
+<li>Kişisel verinizin işlenip işlenmediğini öğrenme ve işlenmişse buna ilişkin bilgi talep etme;</li>
+<li>İşleme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme;</li>
+<li>Yurt içinde veya yurt dışında verilerin aktarıldığı üçüncü kişileri bilme;</li>
+<li>Eksik ya da yanlış işlenmişse düzeltilmesini isteme ve bunun aktarıldığı üçüncü kişilere bildirilmesini isteme;</li>
+<li>KVKK ve ilgili mevzuata uygun işlenmiş olsa da işlemeyi gerektiren sebeplerin ortadan kalkması hâlinde silinmesini ya da yok edilmesini isteme ve bunun üçüncü kişilere bildirilmesini isteme;</li>
+<li>İşlenen verilerin münhasıran otomatik sistemlerle analiz edilmesi suretiyle aleyhinize bir sonuç ortaya çıkmasına itiraz etme;</li>
+<li>Kanuna aykırı işleme nedeniyle zarara uğramanız hâlinde zararın giderilmesini talep etme.</li>
+</ul>
+<p>AEA'da yaşıyorsanız ayrıca GDPR kapsamında verilerinize erişme, düzeltme, silme ("unutulma hakkı"), işlemeyi kısıtlama, verilerinizi taşıma ve meşru menfaate dayalı işlemeye itiraz etme haklarına sahipsiniz; rızaya dayalı işlemelerde rızanızı dilediğiniz zaman geri çekebilirsiniz (geri çekmeden önceki işlemelerin hukuka uygunluğu etkilenmez).</p>
+<p><b>Nasıl başvurulur:</b> Taleplerinizi, hesabınızda kayıtlı e-posta adresinizden <a data-co="mail"></a> adresine yazarak iletebilirsiniz; kimliğinizi doğrulamak için ek bilgi isteyebiliriz. Başvurunuzu talebin niteliğine göre en geç <b>30 gün</b> içinde ücretsiz olarak sonuçlandırırız (işlemin ayrıca maliyet gerektirmesi hâlinde Kurul tarafından belirlenen tarife uygulanabilir). Cevabımızı yetersiz bulursanız Türkiye'de <b>Kişisel Verileri Koruma Kurulu'na</b>, AEA'da yaşadığınız ülkenin veri koruma otoritesine şikâyette bulunma hakkınız saklıdır.</p>
+
+<h2 id="p16">16. Değişiklikler</h2>
+<p>Bu politikayı Hizmette yaptığımız değişikliklere ya da mevzuata uyum amacıyla güncelleyebiliriz. Güncel sürüm bu sayfada yayımlanır ve üstteki sürüm numarası ile tarihten izlenebilir. Önemli değişikliklerde bir sonraki girişinizde yeni sürümü kabul etmeniz istenir.</p>
+
+<h2 id="p17">17. İletişim</h2>
+<p><span data-co="name"></span> · <a data-co="mail"></a><span class="addr"> · <span data-co="addr"></span></span></p>
+</section>
+
+<!-- ===================== ENGLISH · TERMS OF USE ===================== -->
+<section class="doc" data-d="terms" data-l="en">
+<h1>Terms of Use</h1>
+<p class="meta">Effective and last updated: 19 December 2026 · Version 2026-12-19</p>
+<div class="toc"><b>Contents</b><ol>
+<li><a href="#e1">Acceptance and scope</a></li><li><a href="#e2">Definitions</a></li><li><a href="#e3">Eligibility and minimum age</a></li><li><a href="#e4">Your account and security</a></li>
+<li><a href="#e5">Acceptable use</a></li><li><a href="#e6">Your content and licence</a></li><li><a href="#e7">Sirius (AI assistant)</a></li><li><a href="#e8">Voice and video calls</a></li>
+<li><a href="#e9">Groups, clubs and One Chat</a></li><li><a href="#e10">GRapİ (message API)</a></li><li><a href="#e11">Reporting and removal</a></li><li><a href="#e12">Suspension and termination</a></li>
+<li><a href="#e13">The Service and changes</a></li><li><a href="#e14">Intellectual property</a></li><li><a href="#e15">Third-party services</a></li><li><a href="#e16">Disclaimer</a></li>
+<li><a href="#e17">Limitation of liability</a></li><li><a href="#e18">Indemnity</a></li><li><a href="#e19">Changes to these Terms</a></li><li><a href="#e20">Governing law</a></li><li><a href="#e21">General and contact</a></li>
+</ol></div>
+
+<h2 id="e1">1. Acceptance and scope</h2>
+<p>These Terms of Use ("Terms") govern your use of the Elegan One account system, the OneM messenger, the AI assistant Sirius, the GRapİ message API and everything connected to them (the "Service"), provided by <span data-co="name"></span> ("Elegan", "we").</p>
+<p>By creating an account, signing in, or continuing with a provider (Google, Facebook, Microsoft, GitHub, etc.), you confirm that you have read and accepted these Terms and the <a href="#privacy" data-go="privacy">Privacy Policy</a>. If you do not accept them, do not use the Service. You cannot keep using the app without accepting the current version of the Terms.</p>
+
+<h2 id="e2">2. Definitions</h2>
+<ul>
+<li><b>Elegan One:</b> the sign-in system for account creation, sign-in, account linking and profile management.</li>
+<li><b>OneM:</b> the web messenger with direct chats, groups, clubs, the public One Chat, file and voice messages, and voice/video calls.</li>
+<li><b>Sirius:</b> the AI assistant that replies in a private chat, or when invoked in groups, clubs and chats, and can write text and generate images.</li>
+<li><b>GRapİ:</b> the API that lets websites and software send messages to OneM as bots.</li>
+<li><b>Content:</b> any message, file, photo, audio, video, profile information and text you write to Sirius through the Service.</li>
+</ul>
+
+<h2 id="e3">3. Eligibility and minimum age</h2>
+<ul>
+<li>You must be at least <b>13 years old</b>. Accounts found to belong to a child under 13 will be deleted.</li>
+<li>If you are under 18, you may use the Service only with the knowledge and consent of your parent or legal guardian, who is responsible for these Terms if they give that consent.</li>
+<li>The information you give at sign-up (first name, last name, age, email) must be accurate. Stating a false age violates these Terms.</li>
+<li>People whose accounts were closed for violating these Terms may not open new accounts.</li>
+</ul>
+
+<h2 id="e4">4. Your account and security</h2>
+<ul>
+<li>You are responsible for your account: choose a strong password and never share your password, your login file (.eog) or the file's passphrase.</li>
+<li>The .eog login file is created only on your device and encrypted with a passphrase you choose. If you lose the file or forget the passphrase, Elegan cannot recover it.</li>
+<li>Actions taken with your account are treated as yours unless proven otherwise. If you suspect unauthorised use, change your password immediately and tell us.</li>
+<li>You may not use extra accounts to evade restrictions, blocks, or Sirius' chat block. You may not transfer, sell or rent your account.</li>
+</ul>
+
+<h2 id="e5">5. Acceptable use</h2>
+<p>You agree to use the Service lawfully. In particular, you must not:</p>
+<ul>
+<li>share illegal, threatening, harassing, defamatory or hateful content, or content that glorifies violence;</li>
+<li>share any content that sexually exploits children, or sexual content directed at anyone under 18 (such content is removed immediately and may be reported to the authorities);</li>
+<li>share others' personal data, private images or non-consensual content; send phishing, scams, spam or chain messages;</li>
+<li>impersonate a person, organisation or Elegan, or use a misleading identity or bot label;</li>
+<li>distribute malware; try to bypass, scan, overload, reverse engineer or gain unauthorised access to the Service, its security rules or rate limits; try to access other accounts; or scrape the contact directory (by email or ID lookups);</li>
+<li>infringe copyright or other intellectual property rights;</li>
+<li>record calls without the other party's knowledge and consent, or distribute such recordings or screenshots;</li>
+<li>create accounts in bulk with automated tools, or use the Service automatically other than through GRapİ.</li>
+</ul>
+
+<h2 id="e6">6. Your content and licence</h2>
+<ul>
+<li>You keep the rights to your Content. You confirm that you own it or have the right to share it.</li>
+<li>You grant Elegan a worldwide, non-exclusive, royalty-free, non-transferable licence to use your Content only to run the Service (storing, delivering, showing it to recipients, sending notifications, security and abuse prevention). The licence ends when the Content is deleted from the Service (see the retention periods in the Privacy Policy).</li>
+<li>You are solely responsible for your Content. We do not review it in advance, but we may review, remove and, where required, share it with competent authorities after a report or suspected violation.</li>
+<li>"Delete for everyone" removes the message text; "Delete for me" only hides it from your view. We cannot control copies that already reached recipients, screenshots or forwarded messages.</li>
+<li>Your files are uploaded, encrypted, to your own Google Drive (see the Privacy Policy). Managing and deleting files in Drive is your responsibility.</li>
+</ul>
+
+<h2 id="e7">7. Sirius (AI assistant)</h2>
+<ul>
+<li><b>It is AI.</b> Sirius is not a person. Its answers may be wrong, incomplete or out of date, and are not medical, legal, financial or other professional advice. Do not rely on Sirius alone for important decisions.</li>
+<li><b>Topic limits.</b> Sirius does not discuss politics, sexuality or religion, and refuses unsafe image requests (sexual, violent, hateful content, real people, political or religious figures, or minors in unsafe contexts). Trying to get around these limits through role-play, fiction or other tricks is prohibited.</li>
+<li><b>Repeated refusals and the chat block.</b> If Sirius refuses your requests 5 times in a row, it ends the conversation and places a <b>1-hour</b> chat block on your account, during which it will not reply to anything you write. The block is tied to your account: switching device, browser or session does not lift it. Any normal reply in between resets the consecutive-refusal counter. This is automatic, affects only your chat with Sirius, and does not close your account. Trying to bypass the block (for example by technical means) violates these Terms.</li>
+<li><b>Use in groups.</b> When you invoke Sirius in a group, club or chat, the most recent messages of that chat (with the senders' names) are sent to Sirius as context so it can understand your request. Do not invoke Sirius in chats containing sensitive information or others' confidential information.</li>
+<li><b>Output.</b> Elegan claims no rights to the text and images Sirius produces for you, but similar output may be produced for others and we cannot guarantee it does not infringe third-party rights. Generated images may carry a watermark; removing it is prohibited.</li>
+<li><b>Prohibited use.</b> You may not use Sirius for illegal activity, fraud, harassment, disinformation, impersonation, bypassing safety measures or harming others, nor try to hijack its instructions or manipulate the system.</li>
+<li>How what you write to Sirius is processed is explained in the Privacy Policy. Do not write personal, sensitive or confidential information to Sirius.</li>
+</ul>
+
+<h2 id="e8">8. Voice and video calls</h2>
+<ul>
+<li>Calls are set up directly between devices where possible. Quality depends on your network and device and is not guaranteed.</li>
+<li>Do not rely on the Service for emergencies. OneM is not an emergency calling service.</li>
+<li>The camera and microphone are used only with your permission and while you are in a call or recording. You can withdraw the permission in your device or browser settings.</li>
+</ul>
+
+<h2 id="e9">9. Groups, clubs and One Chat</h2>
+<ul>
+<li>Group and club admins are responsible for using their powers (removing members, deleting messages) in line with these Terms.</li>
+<li><b>One Chat</b> is public: everyone who is signed in can read and write there. Its messages get an expiry date (up to 14 days) and the chat may be reset from time to time.</li>
+<li>Only club admins can post in a club; members can read and react.</li>
+</ul>
+
+<h2 id="e10">10. GRapİ (message API)</h2>
+<ul>
+<li>API keys are personal; do not share them. Public keys must only be used from the domain you registered, and secret keys only on the server side. If a secret key leaks, delete it and create a new one immediately.</li>
+<li>Messages sent through the API are marked as bot messages. Recipients can block a bot; you must not try to message people who blocked it.</li>
+<li>Exceeding rate limits, messaging unauthorised targets, scanning for people, or using the API for spam, phishing, harassment or deception is prohibited, and your key may be revoked without notice.</li>
+<li>You are fully legally responsible for the content you send through the API.</li>
+</ul>
+
+<h2 id="e11">11. Reporting and removal</h2>
+<p>If you believe content violates the law, your rights (including copyright) or these Terms, write to <a data-co="mail"></a> with the location of the content, your identity, your right and your reasons. We review reports within a reasonable time, remove content where needed and act in line with applicable law (including Turkish Law No. 5651). Bad-faith reports violate these Terms.</p>
+
+<h2 id="e12">12. Suspension and termination</h2>
+<ul>
+<li>You may stop using the Service at any time and ask for your account and data to be deleted at <a data-co="mail"></a> (see the Privacy Policy).</li>
+<li>If you violate these Terms, the law or others' rights, endanger the security of the Service, or an authority requires it, we may remove your Content, limit your access, and suspend or close your account temporarily or permanently. We notify you in advance where possible, but may act without notice for serious violations and security risks.</li>
+<li>Provisions on liability, intellectual property, indemnity and governing law survive termination.</li>
+</ul>
+
+<h2 id="e13">13. The Service and changes</h2>
+<ul>
+<li>We may add, change or remove features. Parts of the Service may be in beta.</li>
+<li>Outages may occur due to maintenance, failures, infrastructure providers or force majeure. We do not promise uninterrupted or error-free service.</li>
+<li>The Service is not a backup service. Keep your important content and files elsewhere too.</li>
+<li>The Service is currently free. If paid features are added, you will be informed in advance and these Terms will be updated.</li>
+</ul>
+
+<h2 id="e14">14. Intellectual property</h2>
+<p>The Service's software, design, names and logos (Elegan, Elegan One, OneM, Sirius, GRapİ and others) belong to Elegan or its licensors. You get a personal, non-transferable, non-exclusive, revocable right to use the Service under these Terms. You may not copy, modify, distribute or reverse engineer the software or use the trademarks without permission, except where the law allows.</p>
+
+<h2 id="e15">15. Third-party services</h2>
+<p>The Service relies on third parties such as Google (Firebase Authentication, Firestore, Google Drive, Google STUN servers, Google Fonts), Vercel, Cloudflare, Groq and the identity provider you choose (e.g. Google, Facebook, Microsoft, GitHub). Their own terms and privacy policies apply. Elegan is not responsible for outages or changes in those services.</p>
+
+<h2 id="e16">16. Disclaimer</h2>
+<p>To the extent permitted by law, the Service is provided "as is" and "as available". We give no express or implied warranty of fitness for a particular purpose, uninterrupted or error-free operation, security, accuracy of content or accuracy of Sirius' answers. You use the Service knowing that messages are not end-to-end encrypted (see the Privacy Policy).</p>
+
+<h2 id="e17">17. Limitation of liability</h2>
+<p>Subject to mandatory law, intent and gross negligence, and your consumer rights, Elegan is not liable for indirect, incidental or consequential damages, loss of profit or data, other users' content or conduct, or problems in third-party services arising from use or inability to use the Service. While the Service is free, Elegan's total liability to you is limited to the maximum extent permitted by law.</p>
+
+<h2 id="e18">18. Indemnity</h2>
+<p>To the extent permitted by law, you agree to cover reasonable losses and costs (including reasonable legal fees) arising from claims made against Elegan because you breached these Terms, the law or third-party rights.</p>
+
+<h2 id="e19">19. Changes to these Terms</h2>
+<p>We may update these Terms from time to time. For material changes we will notify you in the Service or at sign-in and ask you to accept the new version. The current version is published on this page and identified by the version number and date at the top. Continuing to use the Service after a change means you accept the new version; if you do not, you must stop using the Service.</p>
+
+<h2 id="e20">20. Governing law</h2>
+<p>These Terms are governed by the laws of the Republic of Türkiye. The competent courts and enforcement offices in Türkiye have jurisdiction. Your statutory rights as a consumer, including the right to apply to consumer arbitration committees and consumer courts, remain unaffected. Mandatory consumer protection rules of your country of residence in the European Economic Area also remain unaffected.</p>
+
+<h2 id="e21">21. General and contact</h2>
+<ul>
+<li>If a provision is held invalid, the rest remains in force. Not exercising a right is not a waiver of it.</li>
+<li>These Terms and the Privacy Policy are the entire agreement between us about the Service. Elegan may assign these Terms in a merger, acquisition or sale of assets.</li>
+<li>Electronic notices (in-app, email) count as written notices.</li>
+</ul>
+<p><b>Contact:</b> <span data-co="name"></span> · <a data-co="mail"></a><span class="addr"> · <span data-co="addr"></span></span></p>
+</section>
+
+<!-- ===================== ENGLISH · PRIVACY POLICY ===================== -->
+<section class="doc" data-d="privacy" data-l="en">
+<h1>Privacy Policy</h1>
+<p class="meta">Effective and last updated: 19 December 2026 · Version 2026-12-19</p>
+<div class="toc"><b>Contents</b><ol>
+<li><a href="#q1">Scope and controller</a></li><li><a href="#q2">Data we process</a></li><li><a href="#q3">Purposes and legal bases</a></li><li><a href="#q4">Messages and visibility</a></li>
+<li><a href="#q5">Files, Google Drive and encryption</a></li><li><a href="#q6">Sirius and AI</a></li><li><a href="#q7">Voice and video calls</a></li><li><a href="#q8">Notifications</a></li>
+<li><a href="#q9">Who we share data with</a></li><li><a href="#q10">International transfers</a></li><li><a href="#q11">Retention</a></li><li><a href="#q12">Security</a></li>
+<li><a href="#q13">Children</a></li><li><a href="#q14">Data stored on your device</a></li><li><a href="#q15">Your rights and how to exercise them</a></li><li><a href="#q16">Changes</a></li><li><a href="#q17">Contact</a></li>
+</ol></div>
+
+<h2 id="q1">1. Scope and controller</h2>
+<p>This policy explains how your personal data is processed when you use the Elegan One account system, the OneM messenger (direct chats, groups, clubs, One Chat, voice and video calls), the AI assistant Sirius and the GRapİ message API. It serves as the information notice under Article 10 of Turkish Law No. 6698 on the Protection of Personal Data (KVKK) and aims to meet the requirements of the EU General Data Protection Regulation (GDPR) for users in the European Economic Area.</p>
+<p><b>Data controller:</b> <span data-co="name"></span>. Contact: <a data-co="mail"></a><span class="addr">. Address: <span data-co="addr"></span></span></p>
+<p>We <b>do not sell</b> your personal data, we do not use it for advertising, and the Service does not use ads or tracking/analytics tools (such as Google Analytics).</p>
+
+<h2 id="q2">2. Data we process</h2>
+<h3>2.1 Account and profile data</h3>
+<ul>
+<li><b>Sign-up details:</b> first name, last name, age, email address and password. Your password is stored by Google Firebase Authentication as a one-way hash; we never see it in plain text.</li>
+<li><b>Sign-in with a provider:</b> if you use a provider such as Google, Facebook, Microsoft or GitHub, the details it passes to us (name, email, provider ID, profile info if any).</li>
+<li><b>Profile photo (optional):</b> if you upload one, it is stored as a small 160×160 image.</li>
+<li><b>Identifiers:</b> your user ID (uid) and the permanent ID (#xxxxxx) assigned to people, groups and clubs.</li>
+<li><b>Contact-directory record:</b> a record linking your email address to your user ID and name, so others can find you by email.</li>
+<li><b>Consent record:</b> which version of the Terms and Privacy Policy you accepted, when, and in which language.</li>
+<li><b>Preferences and blocks:</b> your appearance style and the list of users you blocked.</li>
+</ul>
+<h3>2.2 Usage data</h3>
+<ul>
+<li>Your online status and last-seen time, chat list, unread counters, pinned chats.</li>
+<li>Call records: who called whom, call type (voice/video), time and state (ringing, accepted, declined, missed, ended), call room details and the technical signalling data needed to connect.</li>
+</ul>
+<h3>2.3 Content data</h3>
+<ul>
+<li>Messages you send (text, replies, forwards, reactions, edit/delete state, sender name and time) and records for photos, video, audio and files (file ID, name, size, type, duration and decryption key).</li>
+<li>Group, club and One Chat content; group members and admin information; invite links.</li>
+<li>Your conversations with Sirius and the replies and images Sirius produces (see Section 6).</li>
+</ul>
+<h3>2.4 Sirius block and security data</h3>
+<ul>
+<li>A counter of how many of your requests Sirius refused in a row and, if applicable, the end time of a chat block (see the Terms, Sirius section).</li>
+<li>Request counters kept temporarily in memory for rate limiting and abuse prevention.</li>
+</ul>
+<h3>2.5 Notification data</h3>
+<ul><li>If you allow browser notifications, your Web Push subscription: the notification endpoint address, encryption keys and browser information.</li></ul>
+<h3>2.6 Technical data</h3>
+<ul><li>IP address, browser and device type, request time and similar server logs, generated automatically by hosting and infrastructure providers (Vercel, Cloudflare, Google) for security and operation.</li></ul>
+<h3>2.7 GRapİ (API) data</h3>
+<ul><li>The name, owner, registered domain and linked club of your API key; for secret keys, only an irreversible hash and a short hint are stored, never the raw key.</li></ul>
+<h3>2.8 Data the Service does not send to us</h3>
+<ul>
+<li>The .eog login file is created and encrypted on your device with your passphrase and is never sent to our servers.</li>
+<li>We do not access your location, phone contacts or screen content. The camera and microphone are accessed only when you start a photo, voice message or call and grant permission.</li>
+</ul>
+
+<h2 id="q3">3. Purposes and legal bases</h2>
+<div class="tw"><table>
+<tr><th>Purpose</th><th>Data</th><th>Legal basis (GDPR Art. 6 / KVKK Art. 5)</th></tr>
+<tr><td>Creating accounts, authentication, keeping you signed in</td><td>Account and profile data</td><td>Performance of a contract (GDPR 6(1)(b); KVKK 5/2-c)</td></tr>
+<tr><td>Messaging, files, calls, groups/clubs, finding contacts, online status</td><td>Account, usage and content data</td><td>Performance of a contract (GDPR 6(1)(b); KVKK 5/2-c)</td></tr>
+<tr><td>Sirius replies and the chat block</td><td>What you write to Sirius, needed chat context, block counter</td><td>Performance of a contract; legitimate interest in preventing abuse (GDPR 6(1)(f); KVKK 5/2-f)</td></tr>
+<tr><td>Security, fraud and abuse prevention, rate limiting, debugging</td><td>Technical, usage and API data</td><td>Legitimate interests (GDPR 6(1)(f); KVKK 5/2-f)</td></tr>
+<tr><td>Sending notifications</td><td>Web Push subscription data</td><td>Consent: you grant the browser permission and can withdraw it at any time (GDPR 6(1)(a); KVKK 5/1)</td></tr>
+<tr><td>Keeping a record of accepting the Terms and Policy; proof</td><td>Consent record</td><td>Legal obligation and legitimate interest (GDPR 6(1)(c),(f); KVKK 5/2-ç,f)</td></tr>
+<tr><td>Requests from authorities, legal obligations, protecting our rights</td><td>Relevant data</td><td>Legal obligation; establishing, exercising or defending a right (GDPR 6(1)(c),(f); KVKK 5/2-a,ç,e)</td></tr>
+</table></div>
+<p>We do not process your data for purposes incompatible with the above. We collect data from what you tell us and how you use the Service, and automatically through the Service interface and server infrastructure.</p>
+
+<h2 id="q4">4. Messages and visibility</h2>
+<ul>
+<li><b>Messages are not end-to-end encrypted.</b> Your messages are protected by TLS in transit and stored on Google Firebase (Firestore). Authorised Elegan personnel with infrastructure access may access this data only where needed for technical operation, security and legal obligations. We recommend not sending highly sensitive information by message.</li>
+<li><b>What others can see:</b> signed-in users can see your name, email address, profile photo, online status and last seen, and can find you through the contact directory by email address or permanent ID (#xxxxxx).</li>
+<li>Direct messages can be read only by the two people in the chat, group messages by group members, club messages by club members and admins, and <b>One Chat</b> messages by every signed-in user.</li>
+<li>People who receive content can copy it, screenshot it or forward it; we cannot prevent that.</li>
+</ul>
+
+<h2 id="q5">5. Files, Google Drive and encryption</h2>
+<ul>
+<li>Photos, videos, audio and files you send are encrypted on your device with <b>AES-256-GCM</b> and then uploaded to a folder in <b>your own Google Drive account</b> (using the limited "drive.file" permission that only reaches files created by this app). Google asks for your permission before upload.</li>
+<li>So that recipients can fetch the file, the encrypted file is shared as "anyone with the link". Because the content is encrypted, someone who knows the link still cannot read it without the key. The decryption key is stored in Firestore with the message record, so only people with access to that chat can decrypt the file.</li>
+<li>Deleting files from your Google Drive is your responsibility; deleting the message may not automatically delete the encrypted file in Drive. The file size limit is 50 MB.</li>
+<li>Google's terms and privacy policy apply to data in Drive.</li>
+</ul>
+
+<h2 id="q6">6. Sirius and AI</h2>
+<ul>
+<li><b>Private Sirius chat:</b> your messages and the latest part of the conversation (up to the most recent 20 messages) are sent, through Elegan's server running on Cloudflare, to our AI infrastructure provider (Groq, Inc.) to generate a reply. Our server authenticates requests and does not permanently store their content. Your chat history is kept <b>in your browser on your device</b>, not on a server.</li>
+<li><b>In groups, clubs and chats:</b> when you invoke Sirius, the latest messages of the chat (with senders' names), the chat type and name, and your request are sent to Sirius as context. Sirius' reply is posted to the chat as "Sirius" like any other message and stored in Firestore.</li>
+<li><b>Image generation:</b> for drawing requests, your prompt is sent to an image model running on Cloudflare Workers AI. A generated image that is added to a chat is stored with the message record; images may carry a watermark.</li>
+<li><b>Safety filters and block:</b> unsuitable requests are refused automatically; after 5 refusals in a row your account gets a 1-hour Sirius chat block. This decision is fully automatic and only affects your conversation with Sirius; your account, messaging and other rights are not affected. You can object at <a data-co="mail"></a>.</li>
+<li><b>AI providers:</b> Groq and Cloudflare are service providers that process data to produce Sirius' replies under their own policies. Elegan does not intend to hand what you write to Sirius to providers for training models, but their data-processing terms apply. <b>Do not write personal, sensitive, confidential or third-party information to Sirius.</b></li>
+<li><b>Accuracy:</b> AI replies may be wrong; Sirius does not make fully automated decisions with legal or similarly significant effects (only the chat block above is automatic).</li>
+<li><b>Speech-to-text and read-aloud:</b> when you talk with the microphone button, your browser's own speech recognition turns the audio into text. Depending on the browser, this may happen on the browser vendor's servers (e.g. Apple, Google), which is the vendor's responsibility, and the audio is not sent to Elegan. Read-aloud uses your device's voice and sends nothing to Elegan.</li>
+</ul>
+
+<h2 id="q7">7. Voice and video calls</h2>
+<ul>
+<li>Call media (audio and video) flows directly between devices where possible (WebRTC, encrypted) and does not pass through our servers; Elegan does not record calls.</li>
+<li>To connect, the peers' technical information (including network addresses) is exchanged through Firestore and Google's public STUN servers are used, which can see your IP address. If a direct connection fails, a relay (TURN) server may be used; if one is added, this text will be updated.</li>
+<li>The other party can technically see your IP address during the connection.</li>
+</ul>
+
+<h2 id="q8">8. Notifications</h2>
+<p>If you turn on notifications, your browser's Web Push subscription is stored and new-message notifications are sent through it (via your browser vendor's push service). Notification content is limited. You can turn permission off in browser settings or in the app; signing out removes the subscription.</p>
+
+<h2 id="q9">9. Who we share data with</h2>
+<p>We share your data only with:</p>
+<ul>
+<li><b>The people you chat with</b> and members of the relevant group, club or One Chat (as described in Section 4).</li>
+<li><b>Service providers (processors):</b> Google LLC (Firebase Authentication and Firestore, Google Drive, STUN servers, Google Fonts), Vercel Inc. (hosting), Cloudflare, Inc. (server and image generation), Groq, Inc. (AI replies) and the identity provider you choose to sign in with (Google, Facebook/Meta, Microsoft, GitHub, etc.). They process data only on our behalf and to provide the relevant service.</li>
+<li><b>Authorities:</b> where required by law, a court or an official request, and only to the extent necessary.</li>
+<li><b>Successors:</b> in a merger, acquisition or asset sale, with equal protection and with prior notice to you.</li>
+</ul>
+<p>We do not sell or rent your personal data to third parties for marketing.</p>
+
+<h2 id="q10">10. International transfers</h2>
+<p>Our providers (Google, Vercel, Cloudflare, Groq) may operate data centres outside Türkiye and the EEA, especially in the United States and other countries, so your data may be transferred internationally. Transfers rely on the mechanisms provided in KVKK Article 9 and GDPR Chapter V (such as adequacy decisions, standard contractual clauses, providers' binding data-protection commitments and, where needed, explicit consent). These transfers are technically necessary to use the Service. You can write to us for information about the safeguards that apply.</p>
+
+<h2 id="q11">11. Retention</h2>
+<div class="tw"><table>
+<tr><th>Data</th><th>Period</th></tr>
+<tr><td>Account and profile data</td><td>While your account is open; deleted or anonymised within a reasonable time (at most 30 days) after you ask for deletion.</td></tr>
+<tr><td>Messages and chat records</td><td>Until you or the other party delete them, the account is deleted, or the group/club is removed. "Delete for everyone" removes the text and keeps only a "deleted" marker. "Delete for me" affects only your view; the record stays for the other side.</td></tr>
+<tr><td>One Chat messages</td><td>Each message gets an expiry date of at most 14 days; the chat may also be reset by admins.</td></tr>
+<tr><td>Files</td><td>In your Google Drive until you delete them. The decryption key stays in Firestore until the message record is deleted.</td></tr>
+<tr><td>Sirius history (private chat)</td><td>In your browser until you clear it or delete browser data.</td></tr>
+<tr><td>Sirius block record</td><td>The consecutive-refusal counter expires 6 hours after the last refusal; a block lasts 1 hour. The small record may remain until the account is deleted.</td></tr>
+<tr><td>Notification subscriptions</td><td>Until you sign out or turn notifications off; invalid subscriptions are deleted automatically.</td></tr>
+<tr><td>Consent record</td><td>While the account is open and for the statutory limitation period needed for proof.</td></tr>
+<tr><td>Server and infrastructure logs</td><td>Under the providers' own policies, usually short-lived.</td></tr>
+<tr><td>Legal obligations, disputes and security</td><td>As long as the law requires or as needed to establish or defend a right.</td></tr>
+</table></div>
+<p>To request deletion of your account, write to <a data-co="mail"></a> from the email address registered on the account. After deletion, some copies (for example copies that already reached other users' devices, and backups) may remain for a short time.</p>
+
+<h2 id="q12">12. Security</h2>
+<ul>
+<li>We use TLS in transit, Firestore security rules (limiting who can read and write what), AES-256-GCM for files, a passphrase-derived key (PBKDF2) with AES-GCM for the .eog file, rate limits and authenticated server endpoints.</li>
+<li>No system is completely secure. If a breach occurs, we will notify the people concerned and the competent authorities (including the Turkish KVKK Board, within the legal deadlines) where required.</li>
+<li>You help protect your account by using a strong, unique password, keeping your device locked and storing your login file safely.</li>
+</ul>
+
+<h2 id="q13">13. Children</h2>
+<p>The Service is not designed for children under 13 and we do not knowingly collect their data. If we find an account belonging to a child under 13, we delete the account and its data. Users aged 13–17 must use the Service only with the knowledge and consent of a parent or legal guardian. If you think your child opened an account without permission, write to <a data-co="mail"></a>.</p>
+
+<h2 id="q14">14. Data stored on your device (cookies and local storage)</h2>
+<p>We do not use advertising or tracking cookies. To work, the Service uses your browser's local storage (localStorage, IndexedDB): your session (Firebase), language and theme, message drafts, the list of messages you hid with "Delete for me", read markers, notification and sound preferences, remembered email, your Sirius chat history, the end time of a Sirius block and whether you saw the tour. This data stays on your device and you can delete it by clearing browser data (which also signs you out). When you sign in with providers such as Google, Facebook or Microsoft, the provider's own cookies may be used in the pop-up. The Service connects to Google Fonts for typefaces, so Google can see your IP address.</p>
+
+<h2 id="q15">15. Your rights and how to exercise them</h2>
+<p>Under KVKK Article 11 you may apply to the controller to:</p>
+<ul>
+<li>learn whether your data is processed and request information about it;</li>
+<li>learn the purpose of processing and whether it is used accordingly;</li>
+<li>know the third parties in Türkiye or abroad to whom data is transferred;</li>
+<li>request correction of incomplete or inaccurate data and ask that third parties be told;</li>
+<li>request deletion or destruction when the reasons for processing disappear, and ask that third parties be told;</li>
+<li>object to a result against you produced by exclusively automated analysis;</li>
+<li>claim compensation for damage caused by unlawful processing.</li>
+</ul>
+<p>If you live in the EEA, under the GDPR you also have the right to access, rectify, erase ("right to be forgotten"), restrict processing, data portability and to object to processing based on legitimate interests; where processing is based on consent, you may withdraw it at any time (without affecting earlier processing).</p>
+<p><b>How to apply:</b> write to <a data-co="mail"></a> from the email address registered on your account; we may ask for more information to verify your identity. We respond free of charge within <b>30 days</b> at most, depending on the nature of the request (if the action requires extra cost, the tariff set by the Board may apply). If you find our answer insufficient, you may complain to the <b>Personal Data Protection Board</b> in Türkiye or to the data-protection authority of your country in the EEA.</p>
+
+<h2 id="q16">16. Changes</h2>
+<p>We may update this policy as the Service changes or to comply with law. The current version is published on this page and identified by the version number and date at the top. For material changes we ask you to accept the new version the next time you sign in.</p>
+
+<h2 id="q17">17. Contact</h2>
+<p><span data-co="name"></span> · <a data-co="mail"></a><span class="addr"> · <span data-co="addr"></span></span></p>
+</section>
+
+</main>
+<footer id="foot"></footer>
+<script>
+// Elegan bilgileri: adresi dolduracak olursan gizlilik metni (KVKK m.10) tamamlanmış olur
+const CO={name:"Elegan Studios",mail:"admin@elegan.app",addr:""};
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}};
+const L={
+  tr:{terms:"Kullanım Koşulları",privacy:"Gizlilik Politikası",ttl:"Elegan One • Kullanım Koşulları ve Gizlilik Politikası",foot:"© Elegan Studios · Sürüm 2026-12-19 · Bu sayfa yalnızca bilgilendirme ve hukuki şartlar içindir."},
+  en:{terms:"Terms of Use",privacy:"Privacy Policy",ttl:"Elegan One • Terms of Use and Privacy Policy",foot:"© Elegan Studios · Version 2026-12-19 · This page contains the legal terms of the Service."}
+};
+const q=new URLSearchParams(location.search);
+let lang=((q.get("l")||store.get("lang")||(navigator.language||"en")).slice(0,2).toLowerCase())==="tr"?"tr":"en";
+let dc=location.hash==="#privacy"?"privacy":"terms";
+{const t=store.get("theme");let th=t;if(!th){try{th=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}catch(e){th="dark"}}document.documentElement.dataset.theme=th}
+function render(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("section.doc").forEach(s=>s.classList.toggle("on",s.dataset.d===dc&&s.dataset.l===lang));
+  const t=L[lang];
+  document.getElementById("tTerms").textContent=t.terms;document.getElementById("tPriv").textContent=t.privacy;
+  document.getElementById("tTerms").classList.toggle("on",dc==="terms");document.getElementById("tPriv").classList.toggle("on",dc==="privacy");
+  document.querySelectorAll(".lg button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
+  document.title=t.ttl;document.getElementById("foot").textContent=t.foot;
+  document.querySelectorAll("[data-co=name]").forEach(e=>e.textContent=CO.name);
+  document.querySelectorAll("[data-co=addr]").forEach(e=>e.textContent=CO.addr);
+  document.querySelectorAll(".addr").forEach(e=>e.hidden=!CO.addr);
+  document.querySelectorAll("a[data-co=mail]").forEach(e=>{e.textContent=CO.mail;e.href="mailto:"+CO.mail});
+}
+function go(d){dc=d;history.replaceState(null,"","?l="+lang+"#"+d);render();scrollTo(0,0)}
+document.getElementById("tTerms").onclick=()=>go("terms");
+document.getElementById("tPriv").onclick=()=>go("privacy");
+document.querySelectorAll(".lg button").forEach(b=>b.onclick=()=>{lang=b.dataset.l;history.replaceState(null,"","?l="+lang+"#"+dc);render()});
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-go]");if(a){e.preventDefault();go(a.dataset.go)}});
+addEventListener("hashchange",()=>{if(location.hash==="#privacy"||location.hash==="#terms"){dc=location.hash.slice(1);render()}});
+render();
+// bölüm bağlantısıyla (#p4, #t7...) gelindiyse ilgili belgeyi aç
+{const m=location.hash.match(/^#([tepq])\d+$/);if(m){dc=(m[1]==="t"||m[1]==="e")?"terms":"privacy";render();const el=document.getElementById(location.hash.slice(1));if(el)setTimeout(()=>el.scrollIntoView(),50)}}
+</script>
+</body>
+</html>

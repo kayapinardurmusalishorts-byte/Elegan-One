@@ -497,6 +497,15 @@ Politika zaman zaman güncellenebilir; güncel sürüm bu dosyada ve uygulamada 
 
 > Anahtarları asla koda yazma. `GROQ_API_KEY` ve `FIREBASE_SA` yalnızca Cloudflare'de secret olarak tutulmalıdır. Servis hesabı `.json` dosyasını depoya yükleme.
 
+#### Reddetme engeli (art arda 5 ret → 1 saat sessizlik)
+
+Sirius art arda 5 kez cevap vermeyi reddederse (siyaset, cinsellik, din ya da uygunsuz çizim isteği) 5. reddetmede "Bu konuda yardımcı olamamakla birlikte sizinle şu an konuşmak istemiyorum, bu sohbeti sonlandırmak zorundayım." der ve o kullanıcıya 1 saat boyunca hiç cevap vermez. Aradaki her normal cevap sayacı sıfırlar; son reddetmeden 6 saat geçerse sayaç da sıfırlanır.
+
+- Durum Worker'da, Firestore'daki `sirius_blocks/<uid>` belgesinde tutulur. Hesaba bağlı olduğu için cihaz, tarayıcı ya da oturum değişse de engel kalkmaz. Bu, push ve GRapİ için zaten kullanılan `FIREBASE_SA` secret'ını gerektirir; yoksa durum yalnızca Worker belleğinde tutulur ve kalıcı olmaz.
+- Firestore kurallarında `sirius_blocks` için istemciye izin **verme** (servis hesabı kuralları aşar). İstemci bu koleksiyona dokunmaz.
+- Reddetme, modelin cevabının başına koyduğu `[RED]` işaretiyle (Worker bu işareti siler) ve görsel reddi/NSFW durumlarıyla anlaşılır.
+- Engelliyken özel Sirius sohbetinde yazılan mesajlara cevap gelmez, başlıkta bitiş saati görünür. Grup/kişi/kulüp sohbetlerinde de Sirius o kullanıcıya cevap vermez.
+
 #### Sesli konuşma (Groq Whisper + ResponsiveVoice)
 
 Sirius sohbetinde (`#sirius`) yazma kutusundaki mikrofona dokunup konuşabilirsin. Kayıt sustuğunda kendiliğinden biter, Worker'daki `POST /stt` uç noktası kaydı **Groq Whisper** ile yazıya çevirir ve metin Sirius'a gönderilir. Konuşulan dili Whisper kendisi algılar (dil ipucu verilmez). Cevap, başlıktaki hoparlör düğmesi açıksa (ya da mikrofonla sorduysan) **ResponsiveVoice.js** ile tarayıcıda, cevabın diline uygun sesle okunur.

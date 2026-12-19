@@ -3719,7 +3719,7 @@ function openSirius(){
   resetConv();cur=null;sirOpen=true;sirLoad();
   $("ph").hidden=true;$("conv").hidden=true;
   const el=$("sir");el.hidden=false;el.style.animation="none";void el.offsetWidth;el.style.animation="";
-  $("sirSt").textContent=dt("sirSub");$("sirTa").placeholder=dt("sirPh");sirVoiceSync();if(!RV_KEY.includes("YOUR"))rvLoad().catch(()=>{});
+  sirBlockSync();$("sirTa").placeholder=dt("sirPh");sirVoiceSync();if(!RV_KEY.includes("YOUR"))rvLoad().catch(()=>{});
   $("app").classList.add("open");if(!(history.state&&history.state.chat))history.pushState({chat:1},"");
   sirRender(true);renderList();
   if(fine())$("sirTa").focus({preventScroll:true});
@@ -3734,15 +3734,18 @@ async function sirSend(text,opt){
   sirBusy=true;sirWait=true;sirRender(true);renderList();
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),40000);
   try{
+    if(sirBlockUntil>Date.now())return;   // engel sürerken cevap yok
     const tok=await auth.currentUser.getIdToken();
     const hist=sirMsgs.slice(-20).map(m=>({role:m.role,content:m.role==="assistant"?(m.img?sirClean(m.text)+" [Görsel çizildi: "+(m.ip||"")+"]":sirClean(m.text)):m.text}));
     const r=await fetch(SIRIUS_URL,{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},
       body:JSON.stringify({name:myName(),messages:hist})});
     const raw=await r.text();
     let d=null;try{d=JSON.parse(raw)}catch(e){}
+    if(!r.ok&&d&&d.error==="sirius_blocked"){sirBlockSet(d.until);return}
     if(!r.ok)throw new Error(((d&&d.error)||r.status)+((d&&d.detail)?": "+d.detail:""));
     const reply=sirClean(d&&typeof d==="object"?(d.reply!=null?d.reply:""):raw);
     if(!reply)throw new Error("empty");
+    if(d&&d.blocked)sirBlockSet(d.until);
     const am={role:"assistant",text:reply,at:Date.now()};
     if(d&&typeof d.image==="string"&&/^(https:\/\/|data:image\/(jpeg|png|webp);base64,)/.test(d.image)){
       const im=d.image.startsWith("data:")?await sirShrink(d.image):d.image;
@@ -3826,14 +3829,17 @@ async function askSiriusChat(c0,tg,tx){
   sirChatWait=c0.id;stick=true;if(cur&&cur.id===c0.id)renderMsgs();
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),45000);
   try{
+    if(sirBlockUntil>Date.now()){toast(A("Sirius şu an seninle konuşmuyor","Sirius is not talking to you right now"));return}
     const tok=await auth.currentUser.getIdToken();
     const r=await fetch(SIRIUS_URL,{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},
       body:JSON.stringify({name:myName(),request:req.slice(0,1000),where,chat})});
     const raw=await r.text();
     let d=null;try{d=JSON.parse(raw)}catch(e){}
+    if(!r.ok&&d&&d.error==="sirius_blocked"){sirBlockSet(d.until);toast(A("Sirius şu an seninle konuşmuyor","Sirius is not talking to you right now"));return}
     if(!r.ok)throw new Error(((d&&d.error)||r.status)+((d&&d.detail)?": "+d.detail:""));
     const reply=sirClean(d&&typeof d==="object"?(d.reply!=null?d.reply:""):raw);
     if(!reply)throw new Error("empty");
+    if(d&&d.blocked)sirBlockSet(d.until);
     const extra={ai:true};
     if(d&&typeof d.image==="string"&&/^(data:image\/(jpeg|png|webp);base64,)/.test(d.image)){
       const im=await sirShrink(d.image);
@@ -4771,6 +4777,26 @@ $("q").addEventListener("focus",()=>{listF="";filterList()});
   b.onclick=()=>{$("menu").hidden=true;if(sirOpen)closeSir();if(cur)goBack();listF=k;filterList()};
   $("mOut").before(b);
 });
+// ---- Sirius engeli: art arda reddetme sonrası 1 saat susma (asıl kayıt Worker'da; burada yalnızca gösterim)
+var sirBlockUntil=0,sirBlockTm=0;
+try{sirBlockUntil=+localStorage.getItem("sirBlock")||0}catch(e){}
+function sirBlockSet(until){
+  sirBlockUntil=+until||0;
+  try{localStorage.setItem("sirBlock",String(sirBlockUntil))}catch(e){}
+  sirBlockSync();
+}
+function sirBlockSync(){
+  clearTimeout(sirBlockTm);
+  const left=sirBlockUntil-Date.now(),st=$("sirSt");
+  if(left>0){
+    if(st)st.textContent=A("Seninle şu an konuşmuyor · ","Not talking to you right now · ")+new Date(sirBlockUntil).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+    sirBlockTm=setTimeout(sirBlockSync,Math.min(left+500,2147000000));
+  }else{
+    if(sirBlockUntil){sirBlockUntil=0;try{localStorage.removeItem("sirBlock")}catch(e){}}
+    if(st)st.textContent=dt("sirSub");
+  }
+}
+
 // ---- Sirius sesli konuşma: konuşma -> yazı (Groq Whisper, Worker /stt) · cevap -> ses (ResponsiveVoice.js, tarayıcıda)
 const RV_KEY="Nz0gCyto";   // responsivevoice.org'dan alınan anahtar
 const RV_VOICES={tr:"Turkish Female",en:"UK English Female",de:"Deutsch Female",fr:"French Female",es:"Spanish Female",it:"Italian Female",pt:"Brazilian Portuguese Female",ru:"Russian Female",ar:"Arabic Female",uk:"Ukrainian Female",sv:"Swedish Female",el:"Greek Female",he:"Hebrew Male",id:"Indonesian Female",ja:"Japanese Female",ko:"Korean Female",zh:"Chinese Female",nl:"Dutch Female",pl:"Polish Female",hi:"Hindi Female"};

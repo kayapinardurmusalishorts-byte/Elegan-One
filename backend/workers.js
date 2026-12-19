@@ -1,5 +1,7 @@
 // Sirius API: OneM ile Groq arasındaki güvenli köprü.
 // Groq anahtarı SADECE Cloudflare'de "secret" olarak durur: GROQ_API_KEY
+// Konuşma -> yazı (POST /stt): aynı GROQ_API_KEY ile Groq Whisper kullanılır, ek anahtar gerekmez
+// (Sesli cevap tarayıcıda ResponsiveVoice.js ile okunur, Worker'da bir şey gerekmez)
 // Kodun hiçbir yerine anahtar yazma.
 
 const JWK_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
@@ -10,6 +12,7 @@ export default {
     const reqUrl = new URL(req.url);
     if (reqUrl.pathname.startsWith("/grapi/")) return handleGrapi(req, env, reqUrl);
     if (reqUrl.pathname.startsWith("/push/")) return handlePush(req, env, reqUrl);
+    if (reqUrl.pathname === "/stt") return handleStt(req, env);
     const origin = req.headers.get("Origin") || "";
     const cors = corsHeaders(origin, env);
 
@@ -299,6 +302,74 @@ function corsHeaders(origin, env) {
 
 function json(obj, status, cors) {
   return new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...cors } });
+}
+
+
+// ============================================================
+// Sirius konuşma -> yazı: POST /stt?lang=tr   Authorization: Bearer <Firebase kimlik belirteci>
+// Gövde: ses dosyasının kendisi (Content-Type: audio/webm | audio/mp4 | audio/ogg ...), en fazla 5 MB.
+// Groq Whisper'a gönderilir. Yanıt: { text }   Hata: { error }
+// Gizli değişken: GROQ_API_KEY (Sirius ile aynı). İsteğe bağlı: STT_MODEL (varsayılan whisper-large-v3-turbo)
+// Sınır: kullanıcı başına dakikada 10, günde 300 istek.
+// ============================================================
+const STT_MAX = 5 * 1024 * 1024;
+const STT_EXT = {
+  "audio/webm": "webm", "video/webm": "webm", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "m4a",
+  "video/mp4": "mp4", "audio/ogg": "ogg", "audio/mpeg": "mp3", "audio/wav": "wav", "audio/x-wav": "wav",
+};
+async function handleStt(req, env) {
+  const cors = corsHeaders(req.headers.get("Origin") || "", env);
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (req.method !== "POST") return json({ error: "method" }, 405, cors);
+  if (!env.GROQ_API_KEY) return json({ error: "server_not_configured" }, 500, cors);
+
+  let user;
+  try { user = await verifyFirebase((req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""), env.FIREBASE_PROJECT_ID || "elegan-one"); }
+  catch { return json({ error: "unauthorized" }, 401, cors); }
+
+  const type = (req.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+  const ext = STT_EXT[type];
+  if (!ext) return json({ error: "bad_audio" }, 415, cors);
+  if (parseInt(req.headers.get("Content-Length") || "0", 10) > STT_MAX) return json({ error: "too_large" }, 413, cors);
+
+  const uid = user.sub;
+  if (!grLimit("stt:" + uid, 10, 60000)) return json({ error: "rate_limited" }, 429, cors);
+  if (!grLimit("sttd:" + uid, 300, 86400000)) return json({ error: "rate_limited" }, 429, cors);
+
+  const buf = await req.arrayBuffer();
+  if (!buf.byteLength) return json({ error: "no_audio" }, 400, cors);
+  if (buf.byteLength > STT_MAX) return json({ error: "too_large" }, 413, cors);
+
+  const lang = new URL(req.url).searchParams.get("lang") || "";
+  const fd = new FormData();
+  fd.append("file", new Blob([buf], { type }), "ses." + ext);
+  fd.append("model", env.STT_MODEL || "whisper-large-v3-turbo");
+  fd.append("response_format", "verbose_json");   // sessizlik algısı için bölümlerin no_speech_prob değeri gerekir
+  fd.append("temperature", "0");
+  if (/^[a-z]{2}$/.test(lang)) fd.append("language", lang);   // dil ipucu: kısa kayıtlarda yanlış dil algısını önler
+
+  let r;
+  try {
+    r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + env.GROQ_API_KEY },
+      body: fd,
+    });
+  } catch {
+    return json({ error: "upstream_unreachable" }, 502, cors);
+  }
+  if (!r.ok) {
+    let detail = "";
+    try { const e = await r.json(); detail = String((e.error && e.error.message) || "").slice(0, 160); } catch {}
+    const code = r.status === 429 ? "stt_busy" : r.status === 413 ? "too_large" : "upstream_" + r.status;
+    return json({ error: code, detail }, 502, cors);
+  }
+  const d = await r.json().catch(() => null);
+  let text = String((d && d.text) || "").trim();
+  const segs = d && Array.isArray(d.segments) ? d.segments : [];
+  // Sessiz kayıtta Whisper "Altyazı M.K." gibi uydurma metin üretebilir; tüm bölümler sessizse boş say
+  if (segs.length && segs.every(s => s.no_speech_prob > 0.6)) text = "";
+  return json({ text }, 200, cors);
 }
 
 // ---- Firebase ID token (RS256) doğrulama, ek paket gerekmez

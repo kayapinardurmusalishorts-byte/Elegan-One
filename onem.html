@@ -1377,6 +1377,7 @@ function showMenu(id,x,y){
   if(!r.deleted)h+=`<button data-a="react">${esc(dt("react"))}</button>`;
   if(!r.deleted)h+=`<button data-a="reply">${esc(t("reply"))}</button><button data-a="copy">${esc(t("copy"))}</button>`;
   if(!r.deleted)h+=`<button data-a="fwd">${esc(t("forward"))}</button>`;
+  if(!r.deleted&&(!r.type||r.type==="text")&&String(r.text||"").trim())h+=`<button data-a="speak">${esc(rvSpeaking?A("Okumayı durdur","Stop reading"):A("Seslendir","Read aloud"))}</button>`;
   if(mine&&!r.deleted&&!r.pending&&!r.ai&&(!r.type||r.type==="text"))h+=`<button data-a="edit">${esc(t("edit"))}</button>`;
   h+=`<button data-a="me">${esc(t("delMe"))}</button>`;
   if(mine&&!r.deleted&&!r.pending)h+=`<button data-a="all">${esc(t("delAll"))}</button>`;
@@ -1403,6 +1404,7 @@ $("cm").onclick=async e=>{
   else if(b.dataset.a==="edit")startEdit(id);
   else if(b.dataset.a==="react")openRxp(id);
   else if(b.dataset.a==="fwd")startForward(id);
+  else if(b.dataset.a==="speak"){if(rvSpeaking)sirStopVoice();else sirSpeak(r.text,"",true)}
   else if(b.dataset.a==="copy"){try{await navigator.clipboard.writeText(r.text);toast(t("copied"))}catch(err){}}
   else if(b.dataset.a==="me"){
     const done=()=>{hidden.add(id);store.set("hid",JSON.stringify([...hidden].slice(-600)));renderMsgs()};
@@ -2054,12 +2056,50 @@ function audOf(fid){
   a.addEventListener("ended",()=>{a.currentTime=0;audPaint(fid)});
   return a;
 }
+const TRX=new Map();   // sesli mesaj yazıya çevirileri (oturum boyunca saklanır)
+function trxHtml(fid,bad){
+  const s=TRX.get(fid);
+  if(s&&s.busy)return `<div class="atx">${esc(A("Yazıya çevriliyor…","Transcribing…"))}</div>`;
+  if(s&&s.text)return `<div class="atx">${esc(s.text)}</div>`;
+  if(bad)return"";
+  return `<button class="atb" type="button" data-trfid="${esc(fid)}">${esc(A("Yazıya Çevir","Transcribe"))}</button>`;
+}
+function trxPaint(fid){
+  document.querySelectorAll('.atr[data-trf="'+CSS.escape(fid)+'"]').forEach(el=>{el.innerHTML=trxHtml(fid,el.dataset.bad==="1")});
+}
+async function trxRun(fid,f){
+  if(SIRIUS_URL.includes("YOUR-SUBDOMAIN")){toast(dt("sirNoCfg"));return}
+  if(TRX.get(fid))return;
+  TRX.set(fid,{busy:1});trxPaint(fid);
+  try{
+    const u=await getPlain(f);
+    const blob=await (await fetch(u)).blob();
+    if(blob.size>5*1024*1024)throw new Error("too_large");
+    const type=ctype(blob.type||f.mime);
+    const tok=await auth.currentUser.getIdToken();
+    const r=await fetch(SIRIUS_URL.replace(/\/+$/,"")+"/stt",{method:"POST",headers:{"Content-Type":type,Authorization:"Bearer "+tok},body:blob});
+    let d=null;try{d=await r.json()}catch(e){}
+    if(!r.ok)throw new Error((d&&d.error)||r.status);
+    const tx=String(d&&d.text||"").trim();
+    if(!tx)throw new Error("no_speech");
+    TRX.set(fid,{text:tx});
+  }catch(e){
+    TRX.delete(fid);
+    toast(({no_speech:A("Ses anlaşılamadı","Could not understand the audio"),rate_limited:A("Çok hızlı istedin, biraz bekle","Too many requests, wait a bit"),too_large:A("Kayıt çok uzun","Recording is too long"),stt_busy:A("Ses servisi meşgul, tekrar dene","Voice service is busy, try again")})[e&&e.message]||A("Yazıya çevrilemedi","Could not transcribe"));
+  }
+  trxPaint(fid);
+}
+msgs.addEventListener("click",e=>{
+  const b=e.target.closest(".atb");if(!b)return;
+  const m=b.closest(".m"),r=m&&find(m.dataset.id);if(!r||!r.file)return;
+  trxRun(b.dataset.trfid,r.file);
+});
 function audHtml(f,u,bad){
   const id=esc(f.id),a=AUD.get(f.id),d=+f.dur||0,N=30;
   const p=a&&d?Math.min(1,a.currentTime/d):0,pl=!!(a&&!a.paused),on=Math.round(p*N);
   let bars="";for(let i=0;i<N;i++)bars+=`<i${i<on?' class="on"':""} style="height:${barH(f.id,i)}%"></i>`;
   const tm=bad?dt("decErr"):(a&&(a.currentTime>0||pl)?fmtDur(a.currentTime):fmtDur(d));
-  return `<div class="aud${pl?" pl":""}${!u&&!bad?" ld":""}${bad?" bad":""}" data-fid="${id}" data-dur="${d}"><button class="apl" type="button" aria-label="play">${pl?ICO_PAUSE:ICO_PLAY}</button><div class="awv">${bars}</div><div class="ainf"><span class="atm">${esc(tm)}</span><button class="asp" type="button">${a?a.playbackRate:1}x</button></div></div>`;
+  return `<div class="aud${pl?" pl":""}${!u&&!bad?" ld":""}${bad?" bad":""}" data-fid="${id}" data-dur="${d}"><button class="apl" type="button" aria-label="play">${pl?ICO_PAUSE:ICO_PLAY}</button><div class="awv">${bars}</div><div class="ainf"><span class="atm">${esc(tm)}</span><button class="asp" type="button">${a?a.playbackRate:1}x</button></div></div><div class="atr" data-trf="${id}"${bad?' data-bad="1"':""}>${trxHtml(f.id,bad)}</div>`;
 }
 function audPaint(fid){
   const a=AUD.get(fid);
@@ -3709,7 +3749,7 @@ async function sirSend(text,opt){
       if(im){am.img=im;am.ip=String(d.prompt||"").slice(0,200)}
     }
     sirMsgs.push(am);sirSave();
-    if(sirOpen&&((opt&&opt.voice)||sirVoiceOn))sirSpeak(reply);
+    if(sirOpen&&((opt&&opt.voice)||sirVoiceOn))sirSpeak(reply,opt&&opt.lang||sirHeard);
   }catch(e){toast(dt("sirErr")+" ("+String(e&&e.message||e).slice(0,110)+")")}
   finally{clearTimeout(to);sirBusy=false;sirWait=false;if(sirOpen)sirRender(true);renderList()}
 }
@@ -4732,12 +4772,12 @@ $("q").addEventListener("focus",()=>{listF="";filterList()});
   $("mOut").before(b);
 });
 // ---- Sirius sesli konuşma: konuşma -> yazı (Groq Whisper, Worker /stt) · cevap -> ses (ResponsiveVoice.js, tarayıcıda)
-const RV_KEY="YOUR-RESPONSIVEVOICE-KEY";   // responsivevoice.org'dan alınan anahtar
-const RV_VOICES={tr:"Turkish Female",en:"UK English Female",de:"Deutsch Female",fr:"French Female",es:"Spanish Female",it:"Italian Female",pt:"Brazilian Portuguese Female",ru:"Russian Female",ar:"Arabic Female",ja:"Japanese Female",ko:"Korean Female",zh:"Chinese Female",nl:"Dutch Female",pl:"Polish Female",hi:"Hindi Female"};
+const RV_KEY="Nz0gCyto";   // responsivevoice.org'dan alınan anahtar
+const RV_VOICES={tr:"Turkish Female",en:"UK English Female",de:"Deutsch Female",fr:"French Female",es:"Spanish Female",it:"Italian Female",pt:"Brazilian Portuguese Female",ru:"Russian Female",ar:"Arabic Female",uk:"Ukrainian Female",sv:"Swedish Female",el:"Greek Female",he:"Hebrew Male",id:"Indonesian Female",ja:"Japanese Female",ko:"Korean Female",zh:"Chinese Female",nl:"Dutch Female",pl:"Polish Female",hi:"Hindi Female"};
 const VO_ON='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7"/></svg>';
 const VO_OFF='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/></svg>';
 const VO_STOP='<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
-var sirVoiceOn=false,rvSpeaking=false,sirRec=null,sirTr=false,rvP=null;
+var sirHeard="",sirVoiceOn=false,rvSpeaking=false,sirRec=null,sirTr=false,rvP=null;
 try{sirVoiceOn=localStorage.getItem("sirVoice")==="1"}catch(e){}
 function rvLoad(){
   if(window.responsiveVoice)return Promise.resolve(window.responsiveVoice);
@@ -4757,32 +4797,56 @@ function rvClean(t){
   if(t.length>800){t=t.slice(0,800);const i=Math.max(t.lastIndexOf(". "),t.lastIndexOf("! "),t.lastIndexOf("? "));if(i>400)t=t.slice(0,i+1)}
   return t;
 }
-// Cevabın dili arayüz dilinden farklı olabilir; yazıdan tahmin et
-function rvLang(t){
-  if(/[ğışĞİŞ]/.test(t))return"tr";
-  if(lang==="tr"&&/[çöüÇÖÜ]/.test(t))return"tr";
+// Konuşulan dile göre ses seç: önce yazı sistemi, sonra sık kelimeler, olmazsa ipucu (Whisper'ın algıladığı dil) ve arayüz dili
+const RV_WORDS={
+  tr:"ve bir bu için ile değil ama çok var yok evet hayır merhaba nasıl ne de da mi mı ben sen biz sana bana şu o gibi daha en kadar çünkü olarak olan bunu şunu nasılsın teşekkürler",
+  en:"the and is are you to of in it that this for with was have not what how can your i me my do does will would hello thanks please just about from they there",
+  de:"der die das und ist nicht ich du sie wir ein eine mit für auf den dem zu von es wie was auch aber dass kann hallo danke bitte noch sehr",
+  fr:"le la les et est une des que pas je tu il nous vous pour dans avec sur ce qui mais ou bonjour merci comment très être avoir plus",
+  es:"el la los las y es una que no yo tú nosotros para con por en un se lo como pero hola gracias qué muy más está tiene también",
+  it:"il lo la gli le e è una che non io tu noi per con di in un si come ma ciao grazie cosa molto più anche sono questo",
+  pt:"o a os as e é uma que não eu você nós para com por em um se como mas olá obrigado muito mais também está isso",
+  nl:"de het een en is niet ik jij wij voor met op van dat dit hoe wat ook maar hallo dank je heel meer zijn",
+  pl:"i w nie to jest się na z że do jak co ale tak czy dla jestem cześć dziękuję bardzo już tylko może"
+};
+const RV_SETS=Object.fromEntries(Object.entries(RV_WORDS).map(([k,v])=>[k,new Set(v.split(" "))]));
+function rvLang(t,hint){
   if(/[\u0600-\u06ff]/.test(t))return"ar";
-  if(/[\u0400-\u04ff]/.test(t))return"ru";
+  if(/[\u0590-\u05ff]/.test(t))return"he";
+  if(/[\u0370-\u03ff]/.test(t))return"el";
+  if(/[\u0400-\u04ff]/.test(t))return/[іїєґ]/i.test(t)?"uk":"ru";
   if(/[\u3040-\u30ff]/.test(t))return"ja";
   if(/[\uac00-\ud7af]/.test(t))return"ko";
   if(/[\u4e00-\u9fff]/.test(t))return"zh";
   if(/[\u0900-\u097f]/.test(t))return"hi";
-  if(lang==="tr")return/\b(ve|bir|bu|için|ile|değil|ama|çok|var|yok|evet|hayır|merhaba|nasıl)\b/i.test(t)?"tr":"en";
-  return lang;
+  const words=t.toLowerCase().match(/[a-zçğıöşüâêîôûáéíóúàèìòùäëïñãõłżźćńśą]+/g)||[];
+  const sc={};
+  for(const k in RV_SETS){sc[k]=0;for(const w of words)if(RV_SETS[k].has(w))sc[k]++}
+  if(/[ğışİ]/i.test(t))sc.tr+=3;
+  if(/[ąćęłńśźż]/i.test(t))sc.pl+=3;
+  if(/ß|[äöü]/i.test(t))sc.de+=1;
+  if(/[ñ¿¡]/i.test(t))sc.es+=2;
+  if(/[ãõ]/i.test(t))sc.pt+=2;
+  const top=Object.entries(sc).sort((x,y)=>y[1]-x[1]);
+  const [bk,bs]=top[0],s2=top[1][1];
+  if(bs>=2&&bs>s2)return bk;
+  if(hint&&RV_VOICES[hint])return hint;
+  if(bs>=1&&bs>s2)return bk;
+  return RV_VOICES[lang]?lang:"en";
 }
 function sirStopVoice(){
   try{window.responsiveVoice&&window.responsiveVoice.cancel()}catch(e){}
   rvSpeaking=false;sirVoiceSync();
 }
-async function sirSpeak(text){
+async function sirSpeak(text,hint,any){
   const t=rvClean(text);if(!t)return;
   if(RV_KEY.includes("YOUR")){toast(A("ResponsiveVoice anahtarı eklenmemiş","ResponsiveVoice key is missing"));return}
   try{
     const rv=await rvLoad();
-    if(!sirOpen)return;
+    if(!any&&!sirOpen)return;
     rv.cancel();
     const ev=v=>()=>{rvSpeaking=v;sirVoiceSync()};
-    rv.speak(t,RV_VOICES[rvLang(t)]||RV_VOICES.en,{onstart:ev(true),onend:ev(false),onerror:ev(false)});
+    rv.speak(t,RV_VOICES[rvLang(t,hint)]||RV_VOICES.en,{onstart:ev(true),onend:ev(false),onerror:ev(false)});
   }catch(e){toast(A("Ses motoru yüklenemedi","Could not load the voice engine"))}
 }
 function sirVoiceSync(){
@@ -4855,13 +4919,15 @@ async function sirTranscribe(blob,type){
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000);
   try{
     const tok=await auth.currentUser.getIdToken();
-    const r=await fetch(SIRIUS_URL.replace(/\/+$/,"")+"/stt?lang="+encodeURIComponent(lang),{method:"POST",signal:ac.signal,headers:{"Content-Type":type,Authorization:"Bearer "+tok},body:blob});
+    const r=await fetch(SIRIUS_URL.replace(/\/+$/,"")+"/stt",{method:"POST",signal:ac.signal,headers:{"Content-Type":type,Authorization:"Bearer "+tok},body:blob});
     let d=null;try{d=await r.json()}catch(e){}
     if(!r.ok)throw new Error((d&&d.error)||r.status);
     const tx=String(d&&d.text||"").trim();
     if(!tx)throw new Error("no_speech");
     sirTr=false;
-    sirSend(tx,{voice:true});
+    const dl=/^[a-z]{2}$/.test(d.lang||"")?d.lang:"";
+    if(dl)sirHeard=dl;   // konuşan kişinin dili: cevap bu dilde okunur
+    sirSend(tx,{voice:true,lang:dl});
   }catch(e){
     toast(({no_speech:A("Ses anlaşılamadı, tekrar dene","Could not understand the audio, try again"),rate_limited:A("Çok hızlı istedin, biraz bekle","Too many requests, wait a bit"),server_not_configured:A("Sesten yazıya özelliği henüz kurulmadı","Speech to text is not set up yet"),too_large:A("Kayıt çok uzun","Recording is too long"),stt_busy:A("Ses servisi meşgul, tekrar dene","Voice service is busy, try again")})[e&&e.message]||A("Ses yazıya çevrilemedi","Could not transcribe the audio"));
   }finally{clearTimeout(to);sirTr=false;$("sirMic").classList.remove("ld");$("sirTa").placeholder=dt("sirPh")}
@@ -4872,7 +4938,9 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){sirStopVoi
 {const c=document.createElement("style");c.textContent=`#sirVoice.on{background:var(--btn);color:var(--btnt)}
 #sirVoice.sp{color:var(--err)}#sirVoice.sp svg{animation:rpulse 1s ease-in-out infinite}#sirVoice.sp svg rect{fill:currentColor}
 #sirMic.rec{color:var(--err);background:rgba(229,56,59,.14)}#sirMic.rec svg{animation:rpulse 1s ease-in-out infinite}
-#sirMic.ld{opacity:.4;pointer-events:none}`;document.head.appendChild(c)}
+#sirMic.ld{opacity:.4;pointer-events:none}
+.atr:empty{display:none}.atb{margin-top:4px;padding:4px 12px;border:0;border-radius:12px;font:inherit;font-size:12px;background:rgba(127,127,127,.18);color:inherit;cursor:pointer}
+.atx{margin-top:4px;font-size:13.5px;line-height:1.4;white-space:pre-wrap;word-break:break-word;opacity:.92}`;document.head.appendChild(c)}
 // ---- Hakkında: Ayarlar içinde sayfa. Stile, temaya ve dile göre kendiliğinden yenilenir
 const ABOUT_CSS=`
 .stp[data-p=hakkinda].on{max-width:820px}

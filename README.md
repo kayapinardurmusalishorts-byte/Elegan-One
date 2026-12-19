@@ -78,6 +78,7 @@ Ayarlar (tam ekran)
 - Her sohbette (kişi, grup, kulüp, One Chat) yazma kutusunun solundaki Sirius logosuyla ya da mesaja `@Sirius` yazarak çağrılır
 - Sohbeti okur, yorum yapar ya da çizim yapar; cevabı **Sirius** adıyla, ayrı renkli bir balonla gönderir
 - Siyaset, cinsellik ve din konularında konuşmaz; uygunsuz çizim isteklerini reddeder
+- **Seslendir / Yazıya Çevir:** bir mesaja uzun basınca menüde "Seslendir" çıkar (ResponsiveVoice ile okur); sesli mesajların altındaki "Yazıya Çevir" düğmesi kaydı Worker `/stt` ile yazıya çevirir (çeviri o oturum boyunca saklanır)
 - **Sesli konuşma:** Sirius sohbetinde mikrofona dokunup konuşursun (Groq Whisper yazıya çevirir), cevap ResponsiveVoice ile sesli okunur; başlıktaki hoparlör düğmesi sesli cevabı kalıcı açar/kapatır
 - Çizdiği her resmin sağ altına yarı saydam, renksiz Sirius logosu işlenir; resim indirilse de logo kalır
 
@@ -498,10 +499,10 @@ Politika zaman zaman güncellenebilir; güncel sürüm bu dosyada ve uygulamada 
 
 #### Sesli konuşma (Groq Whisper + ResponsiveVoice)
 
-Sirius sohbetinde (`#sirius`) yazma kutusundaki mikrofona dokunup konuşabilirsin. Kayıt sustuğunda kendiliğinden biter, Worker'daki `POST /stt` uç noktası kaydı **Groq Whisper** ile yazıya çevirir ve metin Sirius'a gönderilir. Cevap, başlıktaki hoparlör düğmesi açıksa (ya da mikrofonla sorduysan) **ResponsiveVoice.js** ile tarayıcıda sesli okunur.
+Sirius sohbetinde (`#sirius`) yazma kutusundaki mikrofona dokunup konuşabilirsin. Kayıt sustuğunda kendiliğinden biter, Worker'daki `POST /stt` uç noktası kaydı **Groq Whisper** ile yazıya çevirir ve metin Sirius'a gönderilir. Konuşulan dili Whisper kendisi algılar (dil ipucu verilmez). Cevap, başlıktaki hoparlör düğmesi açıksa (ya da mikrofonla sorduysan) **ResponsiveVoice.js** ile tarayıcıda, cevabın diline uygun sesle okunur.
 
 1. **Yazıya çevirme (Worker):** ek anahtar gerekmez, Sirius'un `GROQ_API_KEY` secret'ı kullanılır. İsteğe bağlı değişken: `STT_MODEL` (varsayılan `whisper-large-v3-turbo`). Kayıt en fazla 5 MB, kullanıcı başına dakikada 10 ve günde 300 istek sınırı vardır. Sessiz kayıtlarda uydurma metin üretilmez.
-2. **Sesli cevap (tarayıcı):** [responsivevoice.org](https://responsivevoice.org) üzerinden bir anahtar al ve `onem.html` içindeki `RV_KEY` sabitine yaz. Ses Worker'dan geçmez, Worker'a ek bir şey gerekmez. Cevabın dili yazıdan tahmin edilir (Türkçe için "Turkish Female"; diğer diller `RV_VOICES` tablosunda). ResponsiveVoice'un lisans ve atıf koşulları geçerlidir.
+2. **Sesli cevap (tarayıcı):** [responsivevoice.org](https://responsivevoice.org) üzerinden bir anahtar al ve `onem.html` içindeki `RV_KEY` sabitine yaz. Ses Worker'dan geçmez, Worker'a ek bir şey gerekmez. Anahtar tarayıcı tarafında çalışacak şekilde tasarlanmıştır, doğrudan koda yazılır (ve ResponsiveVoice panelinde sitenin alan adına bağlanır). Ses dili cevabın yazısından (yazı sistemi + sık kelimeler), olmazsa konuşan kişinin Whisper ile algılanan dilinden seçilir; sesler `RV_VOICES` tablosundadır. ResponsiveVoice'un lisans ve atıf koşulları geçerlidir.
 3. Sitede içerik güvenlik politikası (CSP) kullanıyorsan `https://code.responsivevoice.org` adresine script izni ver. Mikrofon için sayfa HTTPS üzerinden açılmalıdır.
 4. Mobil tarayıcılar sesin kullanıcı dokunuşuyla başlamasını ister; mikrofona dokunarak soru sorduğunda cevap sorunsuz okunur. Hoparlör düğmesini açtıktan sonra ilk cevap okunmazsa bir kez ekrana dokunup yeniden dene.
 

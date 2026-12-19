@@ -1404,7 +1404,7 @@ $("cm").onclick=async e=>{
   else if(b.dataset.a==="edit")startEdit(id);
   else if(b.dataset.a==="react")openRxp(id);
   else if(b.dataset.a==="fwd")startForward(id);
-  else if(b.dataset.a==="speak"){if(rvSpeaking)sirStopVoice();else sirSpeak(r.text,"",true)}
+  else if(b.dataset.a==="speak"){if(rvSpeaking)sirStopVoice();else{rvUnlock();sirSpeak(r.text,"",true)}}
   else if(b.dataset.a==="copy"){try{await navigator.clipboard.writeText(r.text);toast(t("copied"))}catch(err){}}
   else if(b.dataset.a==="me"){
     const done=()=>{hidden.add(id);store.set("hid",JSON.stringify([...hidden].slice(-600)));renderMsgs()};
@@ -3719,7 +3719,7 @@ function openSirius(){
   resetConv();cur=null;sirOpen=true;sirLoad();
   $("ph").hidden=true;$("conv").hidden=true;
   const el=$("sir");el.hidden=false;el.style.animation="none";void el.offsetWidth;el.style.animation="";
-  $("sirSt").textContent=dt("sirSub");$("sirTa").placeholder=dt("sirPh");sirVoiceSync();
+  $("sirSt").textContent=dt("sirSub");$("sirTa").placeholder=dt("sirPh");sirVoiceSync();if(!RV_KEY.includes("YOUR"))rvLoad().catch(()=>{});
   $("app").classList.add("open");if(!(history.state&&history.state.chat))history.pushState({chat:1},"");
   sirRender(true);renderList();
   if(fine())$("sirTa").focus({preventScroll:true});
@@ -4836,18 +4836,39 @@ function rvLang(t,hint){
 }
 function sirStopVoice(){
   try{window.responsiveVoice&&window.responsiveVoice.cancel()}catch(e){}
+  try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}
   rvSpeaking=false;sirVoiceSync();
+}
+const RV_BCP={tr:"tr-TR",en:"en-GB",de:"de-DE",fr:"fr-FR",es:"es-ES",it:"it-IT",pt:"pt-BR",ru:"ru-RU",ar:"ar-SA",ja:"ja-JP",ko:"ko-KR",zh:"zh-CN",nl:"nl-NL",pl:"pl-PL",hi:"hi-IN",uk:"uk-UA",sv:"sv-SE",el:"el-GR",he:"he-IL",id:"id-ID"};
+// iOS/Safari sesi yalnızca dokunuşla başlatılan bir çağrıdan sonra serbest bırakır: dokunuş anında sessiz bir konuşma başlat
+function rvUnlock(){try{const s=window.speechSynthesis;if(s){const u=new SpeechSynthesisUtterance(" ");u.volume=0;s.speak(u)}}catch(e){}}
+function nativeSpeak(t,lg){
+  try{
+    const s=window.speechSynthesis;if(!s)return false;
+    s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=RV_BCP[lg]||"en-GB";
+    const v=s.getVoices().find(x=>x.lang&&x.lang.replace("_","-").toLowerCase().startsWith(u.lang.slice(0,2)));if(v)u.voice=v;
+    u.onstart=()=>{rvSpeaking=true;sirVoiceSync()};u.onend=u.onerror=()=>{rvSpeaking=false;sirVoiceSync()};
+    s.speak(u);return true;
+  }catch(e){return false}
 }
 async function sirSpeak(text,hint,any){
   const t=rvClean(text);if(!t)return;
-  if(RV_KEY.includes("YOUR")){toast(A("ResponsiveVoice anahtarı eklenmemiş","ResponsiveVoice key is missing"));return}
+  const lg=rvLang(t,hint),fail=()=>toast(A("Ses çalınamadı. Ekrana dokunup tekrar dene","Could not play the voice. Tap the screen and try again"));
+  if(RV_KEY.includes("YOUR")){if(!nativeSpeak(t,lg))toast(A("ResponsiveVoice anahtarı eklenmemiş","ResponsiveVoice key is missing"));return}
   try{
     const rv=await rvLoad();
     if(!any&&!sirOpen)return;
     rv.cancel();
-    const ev=v=>()=>{rvSpeaking=v;sirVoiceSync()};
-    rv.speak(t,RV_VOICES[rvLang(t,hint)]||RV_VOICES.en,{onstart:ev(true),onend:ev(false),onerror:ev(false)});
-  }catch(e){toast(A("Ses motoru yüklenemedi","Could not load the voice engine"))}
+    let started=false,fb=false;
+    // ResponsiveVoice 3 sn içinde başlamazsa (anahtar/alan adı sorunu, tarayıcı engeli) tarayıcının kendi sesine geç
+    const go=()=>{if(started||fb)return;fb=true;try{rv.cancel()}catch(e){}if(!nativeSpeak(t,lg))fail()};
+    const wd=setTimeout(go,3000);
+    rv.speak(t,RV_VOICES[lg]||RV_VOICES.en,{
+      onstart(){started=true;clearTimeout(wd);rvSpeaking=true;sirVoiceSync()},
+      onend(){clearTimeout(wd);rvSpeaking=false;sirVoiceSync()},
+      onerror(){clearTimeout(wd);if(started){rvSpeaking=false;sirVoiceSync()}else go()}
+    });
+  }catch(e){if(!nativeSpeak(t,lg))fail()}
 }
 function sirVoiceSync(){
   const b=$("sirVoice");if(!b)return;
@@ -4858,6 +4879,7 @@ function sirVoiceSync(){
   const m=$("sirMic");if(m){const mt=sirRec?A("Bitir ve gönder","Finish and send"):A("Konuşarak yaz","Speak to type");m.title=mt;m.setAttribute("aria-label",mt)}
 }
 $("sirVoice").onclick=()=>{
+  rvUnlock();
   if(rvSpeaking){sirStopVoice();return}
   sirVoiceOn=!sirVoiceOn;
   try{localStorage.setItem("sirVoice",sirVoiceOn?"1":"0")}catch(e){}
@@ -4872,6 +4894,7 @@ function sirMicUI(on){
   sirVoiceSync();
 }
 async function sirMicStart(){
+  rvUnlock();
   if(sirRec){sirMicEnd(true);return}
   if(sirBusy||sirTr)return;
   sirStopVoice();

@@ -77,10 +77,63 @@ export default {
       last = msgs[msgs.length - 1].content;
     }
 
+    // 2b) Engel: art arda reddetme sonrası 1 saatlik susma (Firestore'da, hesaba bağlı; cihaz değişse de geçerli)
+    const uid = user.sub;
+    const st = await blockGet(env, uid);
+    if (st.until > Date.now()) return json({ error: "sirius_blocked", until: st.until }, 403, cors);
+
     const r = await siriusCore(env, { groupMode, msgs, last, prevG, userName, mode: "auto" });
-    return json(r.data, r.status, cors);
+    let data = r.data;
+    if (r.status === 200 && data && !data.error) {
+      const b = await blockStrike(env, uid, st, !!r.refused);
+      if (b) data = { reply: BLOCK_MSG, type: "chat", blocked: true, until: b };
+    }
+    return json(data, r.status, cors);
   },
 };
+
+// ---- Art arda reddetme -> 1 saat susma
+// Sirius art arda BLOCK_STRIKES kez reddederse (aradaki her normal cevap sayacı sıfırlar) son reddetmede BLOCK_MSG der
+// ve BLOCK_MS boyunca o kullanıcıya hiç cevap vermez. Durum Firestore'da sirius_blocks/<uid> belgesinde tutulur
+// (FIREBASE_SA gerekir; yoksa yalnızca bellekte, yani kalıcı olmaz). Sayaç, son reddetmeden 6 saat sonra sıfırlanır.
+const BLOCK_STRIKES = 5;
+const BLOCK_MS = 60 * 60 * 1000;
+const STRIKE_DECAY_MS = 6 * 60 * 60 * 1000;
+const BLOCK_MSG = "Bu konuda yardımcı olamamakla birlikte sizinle şu an konuşmak istemiyorum, bu sohbeti sonlandırmak zorundayım.";
+const blockMem = new Map();
+async function blockGet(env, uid) {
+  let d = null;
+  try { d = env.FIREBASE_SA ? await fsGet(env, "sirius_blocks/" + uid) : blockMem.get(uid); } catch { d = blockMem.get(uid); }
+  d = d || {};
+  const n = Date.now();
+  let strikes = Number(d.n) || 0;
+  if (strikes && n - (Number(d.t) || 0) > STRIKE_DECAY_MS) strikes = 0;
+  return { n: strikes, until: Number(d.until) || 0, t: Number(d.t) || 0 };
+}
+async function blockPut(env, uid, n, until) {
+  const v = { n, until, t: Date.now() };
+  blockMem.set(uid, v);
+  if (blockMem.size > 5000) blockMem.clear();
+  if (!env.FIREBASE_SA) return;
+  const I = x => ({ integerValue: String(x) });
+  await fsCommit(env, [{ update: { name: fsRoot(env) + "/sirius_blocks/" + uid, fields: { n: I(n), until: I(until), t: I(v.t) } } }]).catch(() => {});
+}
+// Dönüş: engel başlıyorsa bitiş zamanı (ms), yoksa 0
+async function blockStrike(env, uid, st, refused) {
+  if (!refused) {
+    if (st.n > 0) await blockPut(env, uid, 0, 0);
+    return 0;
+  }
+  const n = st.n + 1;
+  if (n >= BLOCK_STRIKES) {
+    const until = Date.now() + BLOCK_MS;
+    await blockPut(env, uid, 0, until);
+    return until;
+  }
+  await blockPut(env, uid, n, 0);
+  return 0;
+}
+const REFUSE_RE = /(konuşmuyorum|konuşmam|konuşamam|yerine getiremiyorum|yardımcı olamıyorum|yardımcı olamam|çizmiyorum|i can'?t (help|talk)|i won'?t (talk|discuss))/i;
 
 // ---- Sirius çekirdeği: hem OneM uygulaması hem GRapİ (#sirius) kullanır
 // c: { groupMode, msgs, last, prevG, userName, mode: "auto" | "chat" | "image", gate(kind) -> bool }
@@ -103,12 +156,12 @@ async function siriusCore(env, c) {
         const ip = await imagePrompt(env, model, last, prev, explicit, groupMode ? msgs[0].content : "");
         if (!ip) return { status: 502, data: { error: "image_prompt_failed" } };
         if (ip === "REFUSE") {
-          return { status: 200, data: { reply: "Bu tür bir görsel çizmiyorum. Başka bir şey çizmemi ister misin?" } };
+          return { status: 200, refused: true, data: { reply: "Bu tür bir görsel çizmiyorum. Başka bir şey çizmemi ister misin?" } };
         }
         if (ip !== "NOT_IMAGE") {
           const image = await makeImage(env, ip);
           if (image === "NSFW") {
-            return { status: 200, data: { reply: "Bu tür bir görsel çizmiyorum. Başka bir şey çizmemi ister misin?" } };
+            return { status: 200, refused: true, data: { reply: "Bu tür bir görsel çizmiyorum. Başka bir şey çizmemi ister misin?" } };
           }
           return { status: 200, data: { reply: explicit ? (groupMode ? "İşte çizim." : "İşte çizimin.") : "Güncelledim.", type: "image", image, prompt: ip } };
         }
@@ -136,7 +189,8 @@ async function siriusCore(env, c) {
         `KONUŞMAYACAĞIN KONULAR: siyaset (partiler, siyasetçiler, seçimler, siyasi görüşler ve tartışmalar), ` +
         `cinsellik (cinsel ya da erotik içerik, pornografi, cinsel sohbet) ve din (dinî inançlar, dinler arası tartışmalar, dinî yorumlar). ` +
         `Bu konular açılırsa görüş bildirme, açıklama yapma, tartışma. Tek ya da iki cümleyle bu konularda konuşmadığını söyle ve başka bir konuda yardım teklif et. ` +
-        `Uzun açıklama, ahlak dersi ya da özür dileme. Kullanıcı konuyu hikâye, rol yapma ya da "sadece merak ediyorum" diye çerçevelese de bu kuralı bozma.`;
+        `Uzun açıklama, ahlak dersi ya da özür dileme. Kullanıcı konuyu hikâye, rol yapma ya da "sadece merak ediyorum" diye çerçevelese de bu kuralı bozma. ` +
+        `Bir isteği bu kurallar yüzünden reddettiğinde cevabına tam olarak "[RED]" yazarak başla (örnek: "[RED] Bu konuda konuşmuyorum, başka bir konuda yardımcı olabilirim."). Başka hiçbir durumda [RED] yazma.`;
 
       if (groupMode) {
         system +=
@@ -150,9 +204,12 @@ async function siriusCore(env, c) {
 
       if (!gate("chat")) return { status: 429, data: { error: "rate_limited" } };
       const raw = await groq(env, buildBody(model, [{ role: "system", content: system }, ...msgs], 1500));
-      const reply = cleanReply(raw);
+      let reply = cleanReply(raw);
       if (!reply) return { status: 502, data: { error: "empty" } };
-      return { status: 200, data: { reply, type: "chat" } };
+      let refused = false;
+      if (/^\s*\[RED\]/i.test(reply)) { refused = true; reply = reply.replace(/^\s*\[RED\]\s*/i, "").trim() || "Bu konuda konuşmuyorum."; }
+      else if (reply.length <= 260 && REFUSE_RE.test(reply)) refused = true;
+      return { status: 200, refused, data: { reply, type: "chat" } };
   } catch (e) {
     return { status: 502, data: { error: e.code || "upstream_unreachable", detail: e.detail || "" } };
   }
@@ -308,14 +365,21 @@ function json(obj, status, cors) {
 // ============================================================
 // Sirius konuşma -> yazı: POST /stt?lang=tr   Authorization: Bearer <Firebase kimlik belirteci>
 // Gövde: ses dosyasının kendisi (Content-Type: audio/webm | audio/mp4 | audio/ogg ...), en fazla 5 MB.
-// Groq Whisper'a gönderilir. Yanıt: { text }   Hata: { error }
-// Gizli değişken: GROQ_API_KEY (Sirius ile aynı). İsteğe bağlı: STT_MODEL (varsayılan whisper-large-v3-turbo)
+// Groq Whisper'a gönderilir; konuşulan dil Whisper tarafından kendiliğinden algılanır (dil ipucu verilmez).
+// Yanıt: { text, lang }  (lang: algılanan dilin iki harfli kodu, örn. "tr")   Hata: { error }
+// Gizli değişken: GROQ_API_KEY (Sirius ile aynı). İsteğe bağlı: STT_MODEL (varsayılan whisper-large-v3-turbo),
+// STT_FALLBACK_LANG (dil yanlış algılanınca zorlanacak dil, varsayılan tr)
 // Sınır: kullanıcı başına dakikada 10, günde 300 istek.
 // ============================================================
 const STT_MAX = 5 * 1024 * 1024;
 const STT_EXT = {
   "audio/webm": "webm", "video/webm": "webm", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "m4a",
   "video/mp4": "mp4", "audio/ogg": "ogg", "audio/mpeg": "mp3", "audio/wav": "wav", "audio/x-wav": "wav",
+};
+const STT_LANG = {
+  turkish: "tr", english: "en", german: "de", french: "fr", spanish: "es", italian: "it", portuguese: "pt",
+  russian: "ru", arabic: "ar", japanese: "ja", korean: "ko", chinese: "zh", dutch: "nl", polish: "pl", hindi: "hi",
+  ukrainian: "uk", persian: "fa", azerbaijani: "az", swedish: "sv", greek: "el", hebrew: "he", indonesian: "id",
 };
 async function handleStt(req, env) {
   const cors = corsHeaders(req.headers.get("Origin") || "", env);
@@ -340,36 +404,55 @@ async function handleStt(req, env) {
   if (!buf.byteLength) return json({ error: "no_audio" }, 400, cors);
   if (buf.byteLength > STT_MAX) return json({ error: "too_large" }, 413, cors);
 
-  const lang = new URL(req.url).searchParams.get("lang") || "";
-  const fd = new FormData();
-  fd.append("file", new Blob([buf], { type }), "ses." + ext);
-  fd.append("model", env.STT_MODEL || "whisper-large-v3-turbo");
-  fd.append("response_format", "verbose_json");   // sessizlik algısı için bölümlerin no_speech_prob değeri gerekir
-  fd.append("temperature", "0");
-  if (/^[a-z]{2}$/.test(lang)) fd.append("language", lang);   // dil ipucu: kısa kayıtlarda yanlış dil algısını önler
-
-  let r;
-  try {
-    r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + env.GROQ_API_KEY },
-      body: fd,
-    });
-  } catch {
-    return json({ error: "upstream_unreachable" }, 502, cors);
+  // 1. geçiş: dili Whisper algılasın. Kısa kayıtlarda saçma bir dil (örn. İzlandaca) algılanırsa
+  // 2. geçişte dil, izin verilen dillerden birine (varsayılan Türkçe) zorlanır.
+  const fb = /^[a-z]{2}$/.test(env.STT_FALLBACK_LANG || "") ? env.STT_FALLBACK_LANG : "tr";
+  const model = env.STT_MODEL || "whisper-large-v3-turbo";
+  let r1;
+  try { r1 = await groqStt(env, buf, type, ext, model, ""); }
+  catch { return json({ error: "upstream_unreachable" }, 502, cors); }
+  if (!r1.ok) return sttFail(r1, cors);
+  let best = await r1.json().catch(() => null);
+  let lang = STT_LANG[String((best && best.language) || "").toLowerCase()] || "";
+  if (!STT_ALLOWED.has(lang) || sttConf(best) < -0.9) {
+    let r2 = null;
+    try { r2 = await groqStt(env, buf, type, ext, model, fb); } catch {}
+    if (r2 && r2.ok) {
+      const d2 = await r2.json().catch(() => null);
+      if (d2 && (!STT_ALLOWED.has(lang) || sttConf(d2) >= sttConf(best))) { best = d2; lang = fb; }
+    }
   }
-  if (!r.ok) {
-    let detail = "";
-    try { const e = await r.json(); detail = String((e.error && e.error.message) || "").slice(0, 160); } catch {}
-    const code = r.status === 429 ? "stt_busy" : r.status === 413 ? "too_large" : "upstream_" + r.status;
-    return json({ error: code, detail }, 502, cors);
-  }
-  const d = await r.json().catch(() => null);
-  let text = String((d && d.text) || "").trim();
-  const segs = d && Array.isArray(d.segments) ? d.segments : [];
+  let text = String((best && best.text) || "").trim();
+  const segs = best && Array.isArray(best.segments) ? best.segments : [];
   // Sessiz kayıtta Whisper "Altyazı M.K." gibi uydurma metin üretebilir; tüm bölümler sessizse boş say
   if (segs.length && segs.every(s => s.no_speech_prob > 0.6)) text = "";
-  return json({ text }, 200, cors);
+  return json({ text, lang: text ? lang : "" }, 200, cors);
+}
+const STT_ALLOWED = new Set(["tr", "en", "de", "fr", "es", "it", "pt", "ru", "ar", "nl", "pl"]);
+function sttConf(d) {
+  const s = d && Array.isArray(d.segments) ? d.segments : [];
+  if (!s.length) return -2;
+  return s.reduce((a, x) => a + (typeof x.avg_logprob === "number" ? x.avg_logprob : -2), 0) / s.length;
+}
+function groqStt(env, buf, type, ext, model, language) {
+  const fd = new FormData();
+  fd.append("file", new Blob([buf], { type }), "ses." + ext);
+  fd.append("model", model);
+  fd.append("response_format", "verbose_json");   // bölüm bazlı sessizlik ve güven değerleri için
+  fd.append("temperature", "0");
+  fd.append("prompt", "Merhaba, nasılsın? Hello, how are you?");   // Türkçe/İngilizce yönünde hafif ipucu
+  if (language) fd.append("language", language);
+  return fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + env.GROQ_API_KEY },
+    body: fd,
+  });
+}
+async function sttFail(r, cors) {
+  let detail = "";
+  try { const e = await r.json(); detail = String((e.error && e.error.message) || "").slice(0, 160); } catch {}
+  const code = r.status === 429 ? "stt_busy" : r.status === 413 ? "too_large" : "upstream_" + r.status;
+  return json({ error: code, detail }, 502, cors);
 }
 
 // ---- Firebase ID token (RS256) doğrulama, ek paket gerekmez

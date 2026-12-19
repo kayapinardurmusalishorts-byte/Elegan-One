@@ -78,6 +78,7 @@ Ayarlar (tam ekran)
 - Her sohbette (kişi, grup, kulüp, One Chat) yazma kutusunun solundaki Sirius logosuyla ya da mesaja `@Sirius` yazarak çağrılır
 - Sohbeti okur, yorum yapar ya da çizim yapar; cevabı **Sirius** adıyla, ayrı renkli bir balonla gönderir
 - Siyaset, cinsellik ve din konularında konuşmaz; uygunsuz çizim isteklerini reddeder
+- **Sesli konuşma:** Sirius sohbetinde mikrofona dokunup konuşursun (Groq Whisper yazıya çevirir), cevap ResponsiveVoice ile sesli okunur; başlıktaki hoparlör düğmesi sesli cevabı kalıcı açar/kapatır
 - Çizdiği her resmin sağ altına yarı saydam, renksiz Sirius logosu işlenir; resim indirilse de logo kalır
 
 **GRapİ (mesaj API'si)**
@@ -120,6 +121,8 @@ Ayarlar (tam ekran)
 | API köprüsü | Cloudflare Worker (`workers.js`): Sirius ve GRapİ |
 | Sohbet modeli | Groq (varsayılan: `openai/gpt-oss-20b`) |
 | Görsel üretimi | Cloudflare Workers AI (`@cf/black-forest-labs/flux-1-schnell`) |
+| Konuşma → yazı | Groq Whisper (`whisper-large-v3-turbo`), Worker `/stt` |
+| Sesli cevap | ResponsiveVoice.js (tarayıcıda) |
 | Barındırma | Vercel (statik) |
 
 Sirius isteği: istemci → Worker (Firebase kimlik belirtecini doğrular) → Groq veya Workers AI → istemci. Groq anahtarı yalnızca Worker'da gizli değişken olarak durur.
@@ -486,21 +489,21 @@ Politika zaman zaman güncellenebilir; güncel sürüm bu dosyada ve uygulamada 
 | `MODEL` | Değişken | İsteğe bağlı, varsayılan `openai/gpt-oss-20b` |
 | `IMAGE_MODEL` | Değişken | İsteğe bağlı, varsayılan FLUX.1 schnell |
 | `APP_NAME` | Değişken | İsteğe bağlı, varsayılan `OneM` |
+| `STT_MODEL` | Değişken | İsteğe bağlı, konuşma → yazı modeli, varsayılan `whisper-large-v3-turbo` |
 | `ALLOWED_ORIGINS` | Değişken | Sirius için izin verilen kaynaklar, virgülle ayrılır (varsayılan `*`; canlıda kendi alan adınla sınırla) |
 
 4. Worker adresini `onem.html` içindeki `SIRIUS_URL` sabitine ve `grapi.js` içindeki `ENDPOINT` değerine yaz.
 
 > Anahtarları asla koda yazma. `GROQ_API_KEY` ve `FIREBASE_SA` yalnızca Cloudflare'de secret olarak tutulmalıdır. Servis hesabı `.json` dosyasını depoya yükleme.
 
-#### Sesli okuma (ElevenLabs)
+#### Sesli konuşma (Groq Whisper + ResponsiveVoice)
 
-Sirius cevaplarının yanındaki hoparlör düğmesi Worker'daki `POST /tts` uç noktasını çağırır; ses MP3 olarak döner.
+Sirius sohbetinde (`#sirius`) yazma kutusundaki mikrofona dokunup konuşabilirsin. Kayıt sustuğunda kendiliğinden biter, Worker'daki `POST /stt` uç noktası kaydı **Groq Whisper** ile yazıya çevirir ve metin Sirius'a gönderilir. Cevap, başlıktaki hoparlör düğmesi açıksa (ya da mikrofonla sorduysan) **ResponsiveVoice.js** ile tarayıcıda sesli okunur.
 
-1. elevenlabs.io'da hesap aç (kart gerekmez), Developers > API Keys'ten anahtar oluştur.
-2. Worker > Settings > Variables and Secrets: `ELEVENLABS_API_KEY` adıyla **secret** olarak ekle.
-3. İsteğe bağlı değişkenler: `ELEVEN_VOICE_ID` (varsayılan Sarah), `ELEVEN_MODEL` (varsayılan `eleven_flash_v2_5`), `TTS_MAX` (varsayılan 800 karakter).
-
-Ücretsiz plan ayda 10.000 kredi verir; Flash v2.5 karakter başına yarım kredi harcar, yani yaklaşık 20.000 karakter. Ücretsiz planda ürettiğin sesi yayınlarsan ElevenLabs'e atıf vermen gerekir ve ticari kullanım yoktur. Aynı metin Cloudflare önbelleğinden çalınır, kullanıcı başına dakikada 6 ve günde 40 istek sınırı vardır. Firestore kuralları değişmez.
+1. **Yazıya çevirme (Worker):** ek anahtar gerekmez, Sirius'un `GROQ_API_KEY` secret'ı kullanılır. İsteğe bağlı değişken: `STT_MODEL` (varsayılan `whisper-large-v3-turbo`). Kayıt en fazla 5 MB, kullanıcı başına dakikada 10 ve günde 300 istek sınırı vardır. Sessiz kayıtlarda uydurma metin üretilmez.
+2. **Sesli cevap (tarayıcı):** [responsivevoice.org](https://responsivevoice.org) üzerinden bir anahtar al ve `onem.html` içindeki `RV_KEY` sabitine yaz. Ses Worker'dan geçmez, Worker'a ek bir şey gerekmez. Cevabın dili yazıdan tahmin edilir (Türkçe için "Turkish Female"; diğer diller `RV_VOICES` tablosunda). ResponsiveVoice'un lisans ve atıf koşulları geçerlidir.
+3. Sitede içerik güvenlik politikası (CSP) kullanıyorsan `https://code.responsivevoice.org` adresine script izni ver. Mikrofon için sayfa HTTPS üzerinden açılmalıdır.
+4. Mobil tarayıcılar sesin kullanıcı dokunuşuyla başlamasını ister; mikrofona dokunarak soru sorduğunda cevap sorunsuz okunur. Hoparlör düğmesini açtıktan sonra ilk cevap okunmazsa bir kez ekrana dokunup yeniden dene.
 
 ### 3. Yayınlama
 Tüm dosyaları ve `logo/` klasörünü bir statik barındırmaya (Vercel, Netlify, GitHub Pages) yükle. Yerelde denemek için:

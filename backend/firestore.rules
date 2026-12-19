@@ -101,6 +101,20 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------
+    // Kullanım Koşulları / Gizlilik Politikası onay kaydı: yalnızca sahibi okur ve yazar.
+    // v = kabul edilen sürüm, at = kabul zamanı (sunucu), l = dil.
+    // ------------------------------------------------------------
+    match /consents/{userId} {
+      allow read: if signedIn() && userId == uid();
+      allow create, update: if signedIn() && userId == uid()
+        && request.resource.data.keys().hasOnly(['v','at','l'])
+        && request.resource.data.v is string && request.resource.data.v.size() <= 20
+        && request.resource.data.at == request.time
+        && request.resource.data.l is string && request.resource.data.l.size() <= 5;
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------
     // Kullanıcılar
     // ------------------------------------------------------------
     match /users/{userId} {

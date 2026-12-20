@@ -909,12 +909,12 @@ padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,calc(50% - 280px)) ca
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut,updateProfile,linkWithPopup,sendPasswordResetEmail,GoogleAuthProvider,GithubAuthProvider,FacebookAuthProvider,OAuthProvider} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import {getFirestore,initializeFirestore,doc,setDoc,getDoc,updateDoc,addDoc,deleteDoc,collection,query,orderBy,limit,onSnapshot,writeBatch,increment,serverTimestamp,arrayUnion,arrayRemove,deleteField,Timestamp,getCountFromServer,getDocs,where,documentId} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import {getFirestore,initializeFirestore,doc,setDoc,getDoc,updateDoc,addDoc,deleteDoc,collection,query,orderBy,limit,onSnapshot,writeBatch,increment,serverTimestamp,arrayUnion,arrayRemove,deleteField,Timestamp,getCountFromServer,getDocs,where,documentId,persistentLocalCache,persistentMultipleTabManager} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const app=initializeApp({apiKey:"AIzaSyBLpM7If5-y1UJqkrtPzI4Ie_5kNEpMem0",authDomain:"elegan-one.firebaseapp.com",projectId:"elegan-one",storageBucket:"elegan-one.firebasestorage.app",messagingSenderId:"338807229720",appId:"1:338807229720:web:2c53e96342176983e3626d"});
 const auth=getAuth(app);
 let db;
-try{db=initializeFirestore(app,{experimentalForceLongPolling:true})}catch(e){db=getFirestore(app)}
+try{db=initializeFirestore(app,{experimentalForceLongPolling:true,localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){try{db=initializeFirestore(app,{experimentalForceLongPolling:true})}catch(e2){db=getFirestore(app)}}
 
 const K="chats,search,new,typing,online,seen,today,yest,reply,copy,delMe,delAll,deleted,you,nf,self,err,empty,nomsg,pick,copied,badEm,acct,out,pub,tmsg,start,weekly,newGroup,grpName,memEmail,members,create,owner,leave,remove,block,unblock,blockedL,noBlocked,youBlocked,share,shareContact,shareTo,shared,groupMade,added,grpMin,grpMax,already,sendFail,clubs,clubName,clubType,join,openB,clubNew,clubNone,clubLeave,badClub,invLink,invCard,invReset,copiedLink,joinFail,joinGroup,shareClub,joined,groupType,addPerson,lang,theme,settings,search2,clubsH,emailPh,clubTaken,tagP,tagG,tagC,edit,edited,editing,makeAdm,remAdm,adminOnly,save,saved,pin,unpin,delChat,forward,fwded,older,notif,sound,on,off,offline".split(",");
 const T={
@@ -1056,7 +1056,7 @@ function renderList(){
   const eff=c=>ms((lastOf(c)&&lastOf(c).at)||c.updated);
   const items=chats.filter(c=>!q||nameOf(c).toLowerCase().includes(q)||(c.peer&&(c.peer.email||"").toLowerCase().includes(q))||(lastOf(c)&&(lastOf(c).text||"").toLowerCase().includes(q))).sort((a,b)=>(!!b.pin-!!a.pin)||eff(b)-eff(a));
   items.forEach(c=>{
-    const p=c.peer||{},l=lastOf(c),u=c.club?clubInfo(c).unread:(c.unread||0);
+    const p=c.peer||{},l=lastOf(c),u=c.club?clubInfo(c).unread:((cur&&cur.id===c.id&&!document.hidden)?0:(c.unread||0));
     const[c1,s1]=rA(c.id);
     const bl=c.peer&&blocked.has(c.peer.uid)?" blkd":"";
     const tg=c.group?t("tagG"):c.club?t("tagC"):t("tagP");
@@ -1073,7 +1073,7 @@ function renderList(){
     h+=`<button class="row${c2}"${s2} data-start="${esc(q)}"><div class="av pubav"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div class="rc"><div class="r1"><b>${esc(t("start"))}</b></div><div class="r2"><span>${esc(q)}</span></div></div></button>`;
   }else if(!items.length&&!q){h+=`<div class="empty">${esc(t("empty"))}</div>`}
   $("list").innerHTML=h;
-  const n=chats.reduce((a,c)=>a+(c.unread||0),0)+pu+clubUnreadAll();
+  const n=chats.reduce((a,c)=>a+((cur&&cur.id===c.id&&!document.hidden)?0:(c.unread||0)),0)+pu+clubUnreadAll();
   syncBadgeUI(n);
 }
 
@@ -1158,13 +1158,22 @@ function updateStatus(){
   syncTyping();
 }
 // ---- yazıyor göstergesi: sohbette üç noktalı baloncuk
-const URLRE=/\bhttps?:\/\/(?:[^\s<&]|&amp;)+/gi;
+const URLRE=/\b(?:https?:\/\/|www\.)(?:[^\s<&]|&amp;)+|\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|app|dev|me|tv|gg|ly|xyz|info|ai|link|site|online|co|tr)(?:\/(?:[^\s<&]|&amp;)*)?(?![\w@-])/gi;
 function linkify(s){
-  return s.replace(URLRE,u=>{
+  return s.replace(URLRE,(u,off,str)=>{
+    if(off>0&&/[@\w.\/-]/.test(str[off-1]))return u;
     const m=/[.,;:!?)\]]+$/.exec(u),tail=m?m[0]:"",core=tail?u.slice(0,-tail.length):u;
-    return `<a href="${core}" target="_blank" rel="noopener noreferrer nofollow">${core}</a>${tail}`;
+    const href=/^https?:\/\//i.test(core)?core:"https://"+core;
+    return `<a href="${href}" data-lk="1" target="_blank" rel="noopener noreferrer nofollow">${core}</a>${tail}`;
   });
 }
+$("msgs").addEventListener("click",e=>{
+  const a=e.target.closest&&e.target.closest("a[data-lk]");if(!a)return;
+  const h=a.getAttribute("href")||"";if(!/^https?:\/\//i.test(h))return;
+  e.preventDefault();e.stopPropagation();
+  const w=window.open(h,"_blank");
+  if(w){try{w.opener=null}catch(_){}}else location.href=h;
+},true);
 const typHtml=an=>`<div class="m typ${an?" in":""}" id="typ"><span></span><span></span><span></span></div>`;
 function isTyping(){if(!cur||cur.pub||cur.group||cur.club)return false;const tp=meta["t_"+cur.peer.uid];return !!tp&&Date.now()-tp<4500}
 function syncTyping(){
@@ -4672,6 +4681,7 @@ function init(){
   setInterval(updateStatus,1000);
   setInterval(()=>{if(weekId()!==pubWeek)startPub()},30000);
   document.addEventListener("visibilitychange",()=>{ping(!document.hidden);if(!document.hidden){markRead();markPubRead()}});
+  ["focus","pageshow","online"].forEach(ev=>addEventListener(ev,()=>{if(!document.hidden){markRead();markPubRead()}}));
   addEventListener("pagehide",()=>ping(false));
   U.chats=onSnapshot(query(collection(db,"users",me.uid,"chats"),orderBy("updated","desc")),s=>{
     chats=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}));

@@ -601,13 +601,13 @@ async function handlePush(req, env, url) {
       if (other === uid) return json({ ok: true, sent: 0, gone: 0 }, 200, cors);
       if (await fsGet(env, "users/" + other + "/blocks/" + uid)) return json({ ok: true, sent: 0, gone: 0 }, 200, cors);
       rcpts = [other];
-      payload = { t: myName, b: text.slice(0, 120), tag: chat, c: chat, k: "dm" };
+      payload = { t: myName, b: text.slice(0, 120), tag: chat, c: chat, k: "dm", u: uid, n: myName };
     } else {
       const g = await fsGet(env, "groups/" + chat);
       const members = g && Array.isArray(g.members) ? g.members.map(String) : [];
       if (!g || !members.includes(uid)) return json({ error: "forbidden" }, 403, cors);
       rcpts = members.filter(m => m !== uid).slice(0, 12);
-      payload = { t: String(g.name || "OneM").slice(0, 80), b: (myName + ": " + text).slice(0, 120), tag: chat, c: chat, k: "group" };
+      payload = { t: String(g.name || "OneM").slice(0, 80), b: (myName + ": " + text).slice(0, 120), tag: chat, c: chat, k: "group", u: uid, n: myName };
     }
     // Arama bildirimi: istemci call:1 gönderir ve metin "📞" ile başlar; service worker bunu ekranda kalan, titreşimli bildirim yapar
     if ((body.call === 1 || body.call === true) && text.startsWith("\u{1F4DE}")) payload.call = 1;

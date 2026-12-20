@@ -11,6 +11,26 @@ self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 // Boş fetch dinleyicisi: ağ isteklerine karışmaz, ama eski Chrome sürümlerinde "uygulamayı yükle" ölçütünü sağlar
 self.addEventListener("fetch", () => {});
 
+// Kişi/grup fotoğrafları: sayfa postMessage ile verir, burada Cache API'de sohbet kimliğiyle saklanır
+const AV = "onem-av";
+const avReq = id => new Request(self.registration.scope + "__av/" + encodeURIComponent(id));
+async function avGet(id) {
+  try { const r = await (await caches.open(AV)).match(avReq(id)); return r ? await r.text() : ""; } catch (e) { return ""; }
+}
+// Fotoğraf yoksa baş harfli renkli daire (sayfadaki avatarla aynı renk)
+async function letterIcon(name) {
+  try {
+    const c = new OffscreenCanvas(128, 128), g = c.getContext("2d");
+    let h = 0; for (const ch of String(name || "?")) h = (h * 31 + ch.charCodeAt(0)) % 360;
+    g.fillStyle = "hsl(" + h + " 42% 40%)"; g.beginPath(); g.arc(64, 64, 64, 0, 7); g.fill();
+    g.fillStyle = "#fff"; g.font = "600 64px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText((String(name || "?").trim()[0] || "?").toUpperCase(), 64, 68);
+    const u = new Uint8Array(await (await c.convertToBlob({ type: "image/png" })).arrayBuffer());
+    let s = ""; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]);
+    return "data:image/png;base64," + btoa(s);
+  } catch (e) { return ""; }
+}
+
 async function syncBadge() {
   try {
     if (!("setAppBadge" in self.navigator)) return;
@@ -27,6 +47,9 @@ self.addEventListener("push", e => {
   e.waitUntil((async () => {
     // Uygulama açık ve ekranda ise bildirimi sayfa kendisi gösterir (ses, rozet, nokta)
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const who = String(d.n || title);
+    let icon = /^https:\/\//.test(d.i || "") ? d.i : await avGet(d.c || tag);
+    if (!icon) icon = (await letterIcon(who)) || "logo/onemap.png";
     const seen = wins.some(w => w.visibilityState === "visible" && w.focused);
     // iOS/iPadOS: her push'ta bildirim gösterilmezse Apple birkaç sessiz push sonrası aboneliği iptal eder.
     // Uygulama ekrandayken bildirimi gösterip hemen kapatırız (sayfa kendi bildirimini zaten gösteriyor).
@@ -34,8 +57,12 @@ self.addEventListener("push", e => {
     await self.registration.showNotification(title, {
       body: String(d.b || "").slice(0, 160),
       tag,
+      icon,
+      badge: "logo/onem_fav_w.png",
       renotify: true,
       silent: seen,
+      requireInteraction: !!d.call,
+      vibrate: d.call ? [300, 150, 300, 150, 300] : undefined,
       timestamp: Date.now(),
       data: { c: d.c || tag, at: Date.now() },
     });
@@ -80,4 +107,6 @@ self.addEventListener("pushsubscriptionchange", e => {
 self.addEventListener("message", e => {
   const m = e.data || {};
   if (m.type === "badge") e.waitUntil(syncBadge());
+  else if (m.type === "av" && m.id && typeof m.data === "string" && /^data:image\//.test(m.data))
+    e.waitUntil(caches.open(AV).then(c => c.put(avReq(m.id), new Response(m.data))).catch(() => {}));
 });

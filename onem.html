@@ -1087,7 +1087,7 @@ function renderList(){
   }else if(!items.length&&!q){h+=`<div class="empty">${esc(t("empty"))}</div>`}
   $("list").innerHTML=h;
   const n=chats.reduce((a,c)=>a+((cur&&cur.id===c.id&&!document.hidden)?0:(c.unread||0)),0)+pu+clubUnreadAll();
-  syncBadgeUI(n);
+  syncBadgeUI(n);ntfPhotos();
 }
 
 // ---- iletişim: kişi başlatma
@@ -3490,6 +3490,7 @@ async function startCall(kind){
     });
     const pInv=b.commit();
     await Promise.all([pRoom,pJoin,pInv]);
+    if(tg.kind==="dm"||tg.kind==="grp")pushPing(tg.id,tg.kind==="dm"?"dm":"group","📞 "+dt(kind==="video"?"incomingV":"incomingA"),0,{call:1});
     if(call!==c)return;
     if(first.length===1)c.unsubs.push(onSnapshot(first[0],sn=>{
       const d=sn.data();if(d&&d.state==="declined"&&call===c&&!c.peers.size)endCall("declined");
@@ -3552,7 +3553,8 @@ function showIncoming(id,d){
   $("iSt").textContent=d.gname?(d.fromName||"")+" · "+dt(v?"incomingGV":"incomingGA"):dt(v?"incomingV":"incomingA");
   $("inc").hidden=false;ringStart(false);
   if(document.hidden&&window.Notification&&Notification.permission==="granted"){
-    try{new Notification(d.gname||d.fromName||"OneM",{body:dt(v?"incomingV":"incomingA"),tag:"call"})}catch(e){}
+    const nm=d.gname||d.fromName||"OneM";
+    showNtf(nm,{body:(d.gname?(d.fromName||"")+" · ":"")+dt(v?"incomingV":"incomingA"),tag:"call",renotify:true,requireInteraction:true,vibrate:[300,150,300,150,300],icon:ntAv(d.fromName||nm,d.from?"u:"+d.from:""),badge:"logo/onem_fav_w.png",data:{c:"",at:Date.now()}}).catch(()=>{});
   }
 }
 function stopIncoming(){
@@ -4523,18 +4525,41 @@ async function pushUnsub(del){
   pushOn=false;
 }
 // Gönderdiğim mesajı Worker'a bildirir; Worker alıcıların aboneliklerine arka plan bildirimi yollar. Hata olursa 3 kez yeniden dener.
-async function pushPing(chat,kind,text,n){
+async function pushPing(chat,kind,text,n,x){
   n=n||0;
   try{
     const tok=await auth.currentUser.getIdToken();
-    const r=await fetch(SIRIUS_URL.replace(/\/+$/,"")+"/push/send",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({chat,kind,text:String(text).slice(0,200)})});
+    const r=await fetch(SIRIUS_URL.replace(/\/+$/,"")+"/push/send",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({chat,kind,text:String(text).slice(0,200),name:myName().slice(0,60),uid:me.uid,...(x||{})})});
     if(r.status>=500||r.status===429)throw new Error("retry");
-  }catch(e){if(n<3)setTimeout(()=>pushPing(chat,kind,text,n+1),[1500,5000,15000][n])}
+  }catch(e){if(n<3)setTimeout(()=>pushPing(chat,kind,text,n+1,x),[1500,5000,15000][n])}
+}
+function ntAv(name,key){
+  const p=key&&safePh(photos.get(key));if(p)return p;
+  try{
+    const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");
+    g.fillStyle=avColor(name);g.beginPath();g.arc(64,64,64,0,7);g.fill();
+    g.fillStyle="#fff";g.font="600 64px system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";
+    g.fillText((String(name||"?").trim()[0]||"?").toUpperCase(),64,68);return c.toDataURL("image/png");
+  }catch(e){return "logo/onemap.png"}
+}
+// Kişi/grup fotoğraflarını service worker'a ver: sayfa kapalıyken gelen bildirimde logo olarak kullanılır
+const avSent=(()=>{try{return JSON.parse(store.get("avSent")||"{}")}catch(e){return{}}})();
+function ntfPhotos(){
+  try{
+    const sc=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!sc)return;
+    let ch=false;
+    chats.forEach(c=>{
+      const k=phKey(c),p=k&&safePh(photos.get(k));
+      if(!p||avSent[c.id]===p.length)return;
+      avSent[c.id]=p.length;ch=true;sc.postMessage({type:"av",id:c.id,data:p});
+    });
+    if(ch)store.set("avSent",JSON.stringify(avSent));
+  }catch(e){}
 }
 async function showNtf(title,o){
   if(swReg){try{await swReg.showNotification(title,o);return}catch(e){}}
   try{
-    const n=new Notification(title,{body:o.body,tag:o.tag});
+    const n=new Notification(title,{body:o.body,tag:o.tag,icon:o.icon});
     n.onclick=()=>{window.focus();openById(o.data&&o.data.c);n.close()};
   }catch(e){}
 }
@@ -4550,7 +4575,7 @@ async function notify(c){
       await ntSleep(2500);
       try{if((await swReg.getNotifications({tag:c.id})).some(n=>n.data&&n.data.at>t0-8000))return}catch(e){}
     }
-    await showNtf(title,{body,tag:c.id,renotify:true,data:{c:c.id,at:Date.now()}});
+    await showNtf(title,{body,tag:c.id,renotify:true,icon:ntAv(title,c.pub?"":phKey(c)),badge:"logo/onem_fav_w.png",data:{c:c.id,at:Date.now()}});
   }catch(e){}
 }
 // Okunan sohbetlerin bildirimlerini kaldır

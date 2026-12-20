@@ -47,8 +47,8 @@ self.addEventListener("push", e => {
   e.waitUntil((async () => {
     // Uygulama açık ve ekranda ise bildirimi sayfa kendisi gösterir (ses, rozet, nokta)
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    const who = String(d.n || title);
-    let icon = /^https:\/\//.test(d.i || "") ? d.i : await avGet(d.c || tag);
+    const who = String(d.n || (d.k === "group" && String(d.b || "").split(": ")[0]) || title);
+    let icon = /^https:\/\//.test(d.i || "") ? d.i : ((d.u && await avGet("u:" + d.u)) || await avGet(d.c || tag));
     if (!icon) icon = (await letterIcon(who)) || "logo/onemap.png";
     const seen = wins.some(w => w.visibilityState === "visible" && w.focused);
     // iOS/iPadOS: her push'ta bildirim gösterilmezse Apple birkaç sessiz push sonrası aboneliği iptal eder.

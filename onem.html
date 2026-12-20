@@ -23,7 +23,7 @@
 :root{--bg:#000;--fg:#fff;--mut:#8b90a0;--fld:#0d0f14;--bd:#232734;--btn:#f3f4f8;--btnt:#000;--err:#ff6b6b;--ok:#5bd68a;--glow:rgba(110,130,255,.16);--ease:cubic-bezier(.2,.7,.2,1);--gl:rgba(8,10,16,.4);--gl2:rgba(255,255,255,.08);--glb:rgba(255,255,255,.1);--glh:rgba(255,255,255,.06);--gls:rgba(0,0,0,.55);--sh:rgba(255,255,255,.07);color-scheme:dark}
 :root[data-theme=light]{--bg:#fff;--fg:#0b0d12;--mut:#5d6373;--fld:#f4f5f8;--bd:#d9dce5;--btn:#0b0d12;--btnt:#fff;--err:#d93636;--ok:#1f9d55;--glow:rgba(90,110,255,.13);--gl:rgba(236,239,248,.5);--gl2:rgba(255,255,255,.7);--glb:rgba(15,20,40,.1);--glh:rgba(255,255,255,.6);--gls:rgba(40,50,90,.25);--sh:rgba(255,255,255,.45);color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,"Inter","Segoe UI",Roboto,sans-serif;transition:background-color .4s,color .4s}
+html,body{height:100%;margin:0;overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavior:none;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,"Inter","Segoe UI",Roboto,sans-serif;transition:background-color .4s,color .4s}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--mut);outline-offset:2px}
 [hidden]{display:none!important}
@@ -45,7 +45,7 @@ button:focus-visible{outline:2px solid var(--mut);outline-offset:2px}
 @keyframes typOut{to{opacity:0;transform:scale(.9)}}
 @keyframes fly{40%{transform:translate(16px,-16px);opacity:0}41%{transform:translate(-16px,16px);opacity:0}}
 .glow{position:fixed;inset:-20%;pointer-events:none;z-index:0;background:radial-gradient(40% 35% at 28% 30%,var(--glow),transparent 70%),radial-gradient(35% 30% at 76% 72%,var(--glow),transparent 70%);animation:drift 22s ease-in-out infinite alternate}
-.app{position:relative;z-index:1;display:flex;height:100dvh}
+.app{position:fixed;left:0;right:0;top:var(--vvt,0px);z-index:1;display:flex;height:var(--vvh,100dvh)}
 .side{width:min(100%,400px);flex:none;display:flex;flex-direction:column;border-inline-end:1px solid var(--glb);min-height:0}
 .sh{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;padding-block:calc(env(safe-area-inset-top,0px) + 10px) 10px;padding-inline:18px 12px;background:var(--gl);-webkit-backdrop-filter:blur(18px) saturate(190%);backdrop-filter:blur(18px) saturate(190%);border-bottom:1px solid var(--glb);box-shadow:inset 0 -1px 0 var(--glh);transition:background-color .4s,border-color .4s}
 .sh::before,.ch::before,.comp::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,var(--sh),transparent 60%)}
@@ -155,7 +155,7 @@ button:focus-visible{outline:2px solid var(--mut);outline-offset:2px}
  .side{width:100%;border:0;transition:transform .38s var(--ease),opacity .38s var(--ease)}
  .app.open .side{transform:translateX(-14%);opacity:.45}
  [dir=rtl] .app.open .side{transform:translateX(14%)}
- .main{position:fixed;inset:0;z-index:10;background:radial-gradient(60% 40% at 25% 20%,var(--glow),transparent 70%),radial-gradient(50% 35% at 80% 85%,var(--glow),transparent 70%),var(--bg);transform:translateX(100%);transition:transform .38s var(--ease)}
+ .main{position:fixed;inset:var(--vvt,0px) 0 auto 0;height:var(--vvh,100dvh);z-index:10;background:radial-gradient(60% 40% at 25% 20%,var(--glow),transparent 70%),radial-gradient(50% 35% at 80% 85%,var(--glow),transparent 70%),var(--bg);transform:translateX(100%);transition:transform .38s var(--ease)}
  [dir=rtl] .main{transform:translateX(-100%)}
  .app.open .main{transform:none}
  .bk{display:grid}
@@ -821,6 +821,13 @@ html.mb .sh{padding-block-start:10px}html.mb .ch{padding-block-start:8px}
 .sirb img{width:100%;height:100%;object-fit:contain;display:block;padding:4px;box-sizing:border-box;pointer-events:none}
 .sirb:active{transform:scale(.92)}
 .sirb.on{border-color:#8f78ff;box-shadow:0 0 0 4px rgba(124,92,255,.28),0 2px 10px var(--gls);transform:scale(1.08)}
+/* Açılış: kişiler yüklenene kadar OneM logosu */
+#boot{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg);transition:opacity .35s ease,visibility .35s}
+#boot.gone{opacity:0;visibility:hidden;pointer-events:none}
+#boot img{width:84px;height:84px;display:block;animation:bootP 1.6s ease-in-out infinite}
+#boot b{font-size:30px;letter-spacing:-.02em}
+:root[data-theme=light] #boot img{filter:invert(1)}
+@keyframes bootP{50%{transform:scale(1.08);opacity:.75}}
 </style>
 <style>
 #menu{position:fixed!important;inset:0!important;width:auto!important;max-width:none!important;max-height:none!important;height:auto!important;margin:0!important;border:0!important;border-radius:0!important;z-index:60;overflow-y:auto;box-sizing:border-box;transform:none!important;background:var(--bg)!important;
@@ -833,6 +840,7 @@ padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,calc(50% - 280px)) ca
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400&text=guiteGRapİ&display=swap" rel="stylesheet">
 </head>
 <body>
+<div id="boot" aria-hidden="true"><img src="logo/onem_fav_w.png" alt="" draggable="false"><b>OneM</b></div>
 <div class="glow" aria-hidden="true"></div>
 <div class="app" id="app">
   <aside class="side">
@@ -4553,6 +4561,11 @@ function ntfPhotos(){
       if(!p||avSent[c.id]===p.length)return;
       avSent[c.id]=p.length;ch=true;sc.postMessage({type:"av",id:c.id,data:p});
     });
+    // Grup mesajlarında gönderenin fotoğrafı için kişi bazlı kayıt
+    photos.forEach((v,k)=>{
+      if(k.slice(0,2)!=="u:")return;const p=safePh(v),id="u:"+k.slice(2);
+      if(!p||avSent[id]===p.length)return;avSent[id]=p.length;ch=true;sc.postMessage({type:"av",id,data:p});
+    });
     if(ch)store.set("avSent",JSON.stringify(avSent));
   }catch(e){}
 }
@@ -4575,7 +4588,7 @@ async function notify(c){
       await ntSleep(2500);
       try{if((await swReg.getNotifications({tag:c.id})).some(n=>n.data&&n.data.at>t0-8000))return}catch(e){}
     }
-    await showNtf(title,{body,tag:c.id,renotify:true,icon:ntAv(title,c.pub?"":phKey(c)),badge:"logo/onem_fav_w.png",data:{c:c.id,at:Date.now()}});
+    await showNtf(title,{body,tag:c.id,renotify:true,icon:ntAv((c.group&&l.name)||title,c.pub?"":(c.group&&l.from&&safePh(photos.get("u:"+l.from))?"u:"+l.from:phKey(c))),badge:"logo/onem_fav_w.png",data:{c:c.id,at:Date.now()}});
   }catch(e){}
 }
 // Okunan sohbetlerin bildirimlerini kaldır
@@ -4707,6 +4720,22 @@ $("list").addEventListener("pointermove",e=>{if(rlt&&(Math.abs(e.clientX-rpx)>8|
 $("list").addEventListener("contextmenu",e=>{const b=e.target.closest(".row[data-id]");if(b){e.preventDefault();rowMenu(b.dataset.id,e.clientX,e.clientY)}});
 
 // ---- başlatma
+function bootHide(){const b=document.getElementById("boot");if(b&&!b.classList.contains("gone")){b.classList.add("gone");setTimeout(()=>b.remove(),500)}}
+setTimeout(bootHide,8000);
+// Klavye açılınca iOS/iPadOS sayfayı yukarı kaydırıp ekranı karartıyor: yüksekliği görünür alana sabitle
+(function(){
+  const vv=window.visualViewport,r=document.documentElement;
+  const fit=()=>{
+    const h=vv?vv.height:innerHeight,t=vv?vv.offsetTop:0;
+    r.style.setProperty("--vvh",h+"px");r.style.setProperty("--vvt",t+"px");
+    if(scrollY||document.scrollingElement.scrollTop)scrollTo(0,0);
+  };
+  if(vv){vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}
+  addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeout(fit,250));
+  addEventListener("scroll",()=>{if(scrollY)scrollTo(0,0)},{passive:true});
+  document.addEventListener("focusout",()=>setTimeout(fit,120));
+  fit();
+})();
 function init(){
   if(inited)return;inited=true;
   if(me.email)setDoc(doc(db,"emails",me.email.toLowerCase()),{uid:me.uid,name:myName()},{merge:true}).catch(()=>{});
@@ -4730,10 +4759,11 @@ function init(){
     chats.forEach(c=>{if(c.group)photos.set("g:"+c.id,c.photo||"")});
     chats.forEach(c=>{const u=c.unread||0,pv=unrd.get(c.id);if(pv!==undefined&&u>pv&&(!cur||cur.id!==c.id||document.hidden)){sound("in");notify(c);rowAt.set(c.id,Date.now())}unrd.set(c.id,u)});
     renderList();markDelivered();markRead();syncClubFeeds();ntfPrune();
+    if(!s.metadata.fromCache||s.docs.length)bootHide();
     if(pendOpen&&openById(pendOpen)){pendOpen=null;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
     if(pendJoin){const tk=pendJoin;pendJoin=null;openJoin(tk)}
     if(pendRoute!==null){const h=pendRoute;pendRoute=null;goRoute(h)}
-  },()=>toast(t("err")));
+  },()=>{bootHide();toast(t("err"))});
   startPub();
   U.reset=onSnapshot(doc(db,"onechat","reset"),s=>{
     const at=s.exists()?s.data({serverTimestamps:"estimate"}).at:null,ms=at?at.toMillis():0;

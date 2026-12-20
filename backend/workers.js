@@ -607,7 +607,7 @@ async function handlePush(req, env, url) {
       const members = g && Array.isArray(g.members) ? g.members.map(String) : [];
       if (!g || !members.includes(uid)) return json({ error: "forbidden" }, 403, cors);
       rcpts = members.filter(m => m !== uid).slice(0, 12);
-      payload = { t: String(g.name || "OneM").slice(0, 80), b: (myName + ": " + text).slice(0, 120), tag: chat, c: chat, k: "group", u: uid, n: myName };
+      payload = { t: (myName + " • " + String(g.name || "OneM")).slice(0, 80), b: text.slice(0, 120), tag: chat, c: chat, k: "group", u: uid, n: myName };
     }
     // Arama bildirimi: istemci call:1 gönderir ve metin "📞" ile başlar; service worker bunu ekranda kalan, titreşimli bildirim yapar
     if ((body.call === 1 || body.call === true) && text.startsWith("\u{1F4DE}")) payload.call = 1;

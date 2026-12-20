@@ -208,9 +208,9 @@ service cloud.firestore {
       match /meta/{docId} {
         allow read:   if dmMember(cid);
         allow create: if dmMember(cid)
-          && request.resource.data.keys().hasOnly(['r_' + uid(), 'd_' + uid(), 't_' + uid()]);
+          && request.resource.data.keys().hasOnly(['r_' + uid(), 'd_' + uid(), 't_' + uid(), 'c_' + uid()]);
         allow update: if dmMember(cid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r_' + uid(), 'd_' + uid(), 't_' + uid()]);
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r_' + uid(), 'd_' + uid(), 't_' + uid(), 'c_' + uid()]);
         allow delete: if false;
       }
     }
@@ -225,7 +225,8 @@ service cloud.firestore {
         let r = resource.data;
         return uid() in r.members
           && (r.owner == uid() || uid() in r.get('admins', []))
-          && d.diff(r).affectedKeys().hasOnly(['name','photo','admins','members','memberInfo','inv','pid'])
+          && d.diff(r).affectedKeys().hasOnly(['name','photo','admins','members','memberInfo','inv','pid','resetAt'])
+          && (!d.diff(r).affectedKeys().hasAny(['resetAt']) || d.resetAt == request.time)
           && pidLocked()
           && (!('pid' in d) || idIs(d.pid, 'group', gid))
           && d.owner == r.owner
@@ -318,7 +319,8 @@ service cloud.firestore {
         && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
         && request.resource.data.keys().hasOnly(['name','owner','created','photo','admins']);
       allow update: if isClubAdmin(key)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','photo','admins','owner','pid'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','photo','admins','owner','pid','resetAt'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['resetAt']) || request.resource.data.resetAt == request.time)
         && pidLocked()
         && (!('pid' in request.resource.data) || idIs(request.resource.data.pid, 'club', key))
         && (request.resource.data.owner == resource.data.owner || resource.data.owner == uid())
@@ -352,6 +354,12 @@ service cloud.firestore {
     // ------------------------------------------------------------
     // One Chat sıfırlama işareti ("onerest"): yalnızca admins/{uid} belgesi olan hesap yazar.
     // admins koleksiyonu yalnızca Firebase Konsolu'ndan doldurulur (istemci okuyamaz, yazamaz).
+    // Yönetici kontrolü: hesap yalnızca kendi admins belgesini okuyabilir; yazılamaz.
+    match /admins/{adminId} {
+      allow get: if signedIn() && adminId == uid();
+      allow list, write: if false;
+    }
+
     match /onechat/reset {
       allow get: if signedIn();
       allow create, update: if signedIn()

@@ -1040,7 +1040,8 @@ function tone(f,t0,d,v){const T=AC.currentTime+t0,o=AC.createOscillator(),g=AC.c
 function sound(k){try{if(store.get("snd")==="0")return;if(!AC||AC.state!=="running")return;const n=Date.now();if(n-lastSnd<120)return;lastSnd=n;if(k==="in"){tone(880,0,.2,.12);tone(1318.5,.09,.3,.1)}else{tone(520,0,.09,.05);tone(780,.05,.12,.04)}}catch(e){}}
 const myName=()=>((me.displayName)||(me.email||"").split("@")[0]||"?").trim();
 const meInfo=()=>({uid:me.uid,name:myName(),email:(me.email||"").toLowerCase()});
-const list=()=>cur&&cur.pub?pubRows:rows;
+const rstMs=()=>!cur||cur.pub?0:cur.group?ms(grpDoc&&grpDoc.resetAt):cur.club?ms((clubMeta[cur.key]||{}).resetAt):ms(meta["c_"+me.uid]);
+const list=()=>{if(cur&&cur.pub)return pubRows;const r=rstMs();return r?rows.filter(x=>ms(x.at)>r):rows};
 const find=id=>list().find(r=>r.id===id);
 // One Chat haftalık: her hafta (pazartesi 00:00, UTC+3) yeni bir koleksiyon; eski haftalar görünmez
 const WK=604800000,WOFF=334800000;
@@ -1147,8 +1148,8 @@ function openChat(c){
   subMsgs();
   let msig="";
   U.meta=onSnapshot(doc(db,"chats",id,"meta","state"),s=>{
-    meta=s.exists()?s.data():{};
-    const ns=ms(meta["r_"+pid])+"|"+ms(meta["d_"+pid]);
+    meta=s.exists()?s.data({serverTimestamps:"estimate"}):{};
+    const ns=ms(meta["r_"+pid])+"|"+ms(meta["d_"+pid])+"|"+ms(meta["c_"+me.uid]);
     if(ns!==msig){msig=ns;renderMsgs()}
     updateStatus();
   },()=>{});
@@ -1520,14 +1521,32 @@ function switchTheme(x){
 }
 // Ayarlar araması: menü öğelerini süzer; "onerest" One Chat'i sıfırlar (yalnızca yönetici, kurallar denetler)
 const menuFilter=q=>document.querySelectorAll("#stn button").forEach(el=>{el.hidden=!!q&&!el.textContent.toLocaleLowerCase("tr").includes(q)});
+async function resetOneChat(){
+  if(!confirm(lang==="tr"?"One Chat herkes için sıfırlansın mı?":"Reset One Chat for everyone?"))return false;
+  try{await setDoc(doc(db,"onechat","reset"),{at:serverTimestamp(),by:me.uid});toast(lang==="tr"?"One Chat sıfırlandı":"One Chat was reset");return true}
+  catch(err){toast(lang==="tr"?"Bu işlem için yetkin yok":"You are not allowed to do this");return false}
+}
 $("mq").oninput=async e=>{
   const raw=e.target.value.trim();
   if(raw.toLowerCase()!=="onerest")return menuFilter(raw.toLocaleLowerCase("tr"));
   e.target.value="";e.target.blur();menuFilter("");$("menu").hidden=true;
-  if(!confirm(lang==="tr"?"One Chat herkes için sıfırlansın mı?":"Reset One Chat for everyone?"))return;
-  try{await setDoc(doc(db,"onechat","reset"),{at:serverTimestamp(),by:me.uid});toast(lang==="tr"?"One Chat sıfırlandı":"One Chat was reset")}
-  catch(err){toast(lang==="tr"?"Bu işlem için yetkin yok":"You are not allowed to do this")}
+  resetOneChat();
 };
+// Sohbeti sıfırla: kişi sohbetinde yalnızca kendin için, grup ve kulüpte yöneticiler herkes için (eski mesajlar gizlenir)
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-a=rstc]");if(!b||!cur||cur.pub)return;
+  const c=cur,tr=lang==="tr";
+  const adm=c.group?!!grpDoc&&(grpDoc.owner===me.uid||(grpDoc.admins||[]).includes(me.uid)):c.club?clubAdm(c.key):true;
+  if(!adm)return;
+  if(!confirm(c.group||c.club?(tr?"Bu sohbet herkes için sıfırlansın mı? Eski mesajlar kimseye görünmez.":"Reset this chat for everyone? Old messages will be hidden for all."):(tr?"Bu sohbet senin için sıfırlansın mı? Karşı taraf mesajları görmeye devam eder.":"Reset this chat for you? The other person keeps their messages.")))return;
+  try{
+    if(c.group)await updateDoc(doc(db,"groups",c.id),{resetAt:serverTimestamp()});
+    else if(c.club)await updateDoc(doc(db,"clubs",c.key),{resetAt:serverTimestamp()});
+    else await setDoc(doc(db,"chats",c.id,"meta","state"),{["c_"+me.uid]:serverTimestamp()},{merge:true});
+    if(!c.club)updateDoc(doc(db,"users",me.uid,"chats",c.id),{last:deleteField()}).catch(()=>{});
+    closeSheet();renderMsgs();toast(tr?"Sohbet sıfırlandı":"Chat was reset");
+  }catch(err){toast(t("err"))}
+});
 $("bMenu").onclick=()=>{$("mq").value="";menuFilter("");$("pmenu").hidden=true;$("menu").hidden=!$("menu").hidden};
 $("mAcct").onclick=()=>{location.href="index.html"};
 $("mOut").onclick=()=>{ping(false).finally(()=>Promise.race([pushUnsub(true),ntSleep(1500)]).finally(()=>signOut(auth).finally(()=>location.replace("index.html"))))};
@@ -1624,7 +1643,7 @@ async function dmWith(email){
 // kişi profili: Paylaş / Engelle
 function openProfile(p){
   const bl=blocked.has(p.uid);
-  openSheet("prof",p.name||p.email,`<div class="pf">${peerAv(p,"big")}<b>${esc(p.name||p.email)}</b><span>${esc(p.email||"")}</span></div><button class="act" data-a="share">${IC.share}${esc(t("share"))}</button><button class="act dng" data-a="${bl?"unb":"blk"}">${IC.block}${esc(t(bl?"unblock":"block"))}</button>`);
+  openSheet("prof",p.name||p.email,`<div class="pf">${peerAv(p,"big")}<b>${esc(p.name||p.email)}</b><span>${esc(p.email||"")}</span></div><button class="act" data-a="share">${IC.share}${esc(t("share"))}</button><button class="act dng" data-a="${bl?"unb":"blk"}">${IC.block}${esc(t(bl?"unblock":"block"))}</button><button class="act dng" data-a="rstc">${IC.refresh}${esc(lang==="tr"?"Sohbeti sıfırla":"Reset chat")}</button>`);
   $("shc").onclick=async e=>{
     const b=e.target.closest("[data-a]");if(!b)return;
     try{
@@ -4006,9 +4025,9 @@ function openGroup(c){
   watchGroupCall(c.id);
   U.grp=onSnapshot(doc(db,"groups",c.id),s=>{
     if(!cur||cur.id!==c.id)return;
-    const g=s.exists()?s.data():null;
+    const g=s.exists()?s.data({serverTimestamps:"estimate"}):null;
     if(!g||!(g.members||[]).includes(me.uid)){deleteDoc(doc(db,"users",me.uid,"chats",c.id)).catch(()=>{});closeSheet();goBack();return}
-    grpDoc=g;cur.name=g.name;photos.set("g:"+cur.id,g.photo||"");setHead();updateStatus();
+    const pRs=ms(grpDoc&&grpDoc.resetAt);grpDoc=g;if(ms(g.resetAt)!==pRs)renderMsgs();cur.name=g.name;photos.set("g:"+cur.id,g.photo||"");setHead();updateStatus();
     if(sheetKind==="grp")openGroupInfo();
   },()=>{if(cur&&cur.id===c.id){deleteDoc(doc(db,"users",me.uid,"chats",c.id)).catch(()=>{});closeSheet();goBack()}});
 }
@@ -4023,7 +4042,7 @@ function openGroupInfo(){
     if(adm&&other&&(isOwn||!ua))acts.push(`<button class="mini" data-rm="${esc(uid)}">${esc(t("remove"))}</button>`);
     return `<div class="mr${blocked.has(uid)?" blkd":""}" data-u="${esc(uid)}">${peerAv({uid,...u},"sm")}<div class="rc"><b>${esc(u.name||u.email)}${uid===me.uid?" ("+esc(t("you"))+")":""}</b><span>${esc(u.email||"")}</span></div>${ua?`<i class="tag">${esc(t("owner"))}</i>`:""}${acts.length?`<div class="macts">${acts.join("")}</div>`:""}</div>`;
   }).join("");
-  openSheet("grp",grpDoc.name,`<div class="pf"><div class="av big${adm?" edit":""}" id="bigAv" ${avS("g:"+cur.id,avColor(cur.id))}>${PEOPLE}${adm?CAM:""}</div><b>${esc(grpDoc.name)}</b></div>${adm?`<div class="field"><input class="fi" id="gRn" maxlength="60" value="${esc(grpDoc.name)}" placeholder="${esc(t("grpName"))}" autocomplete="off"><button class="pb" id="gRnB" type="button">${esc(t("save"))}</button></div><div class="field"><input class="fi" id="gAdd" type="email" placeholder="${esc(t("memEmail"))}" autocomplete="off"><button class="pb" id="gAddB" type="button">+</button></div>`:""}<div class="sec2">${esc(t("members"))} (${mem.length})</div>${mrows}<button class="act" data-a="lnk">${IC.link}${esc(t("invLink"))}</button><button class="act" data-a="card">${IC.share}${esc(t("invCard"))}</button>${adm?`<button class="act" data-a="rst">${IC.refresh}${esc(t("invReset"))}</button>`:""}<button class="act dng" data-a="leave">${IC.out}${esc(t("leave"))}</button>`);
+  openSheet("grp",grpDoc.name,`<div class="pf"><div class="av big${adm?" edit":""}" id="bigAv" ${avS("g:"+cur.id,avColor(cur.id))}>${PEOPLE}${adm?CAM:""}</div><b>${esc(grpDoc.name)}</b></div>${adm?`<div class="field"><input class="fi" id="gRn" maxlength="60" value="${esc(grpDoc.name)}" placeholder="${esc(t("grpName"))}" autocomplete="off"><button class="pb" id="gRnB" type="button">${esc(t("save"))}</button></div><div class="field"><input class="fi" id="gAdd" type="email" placeholder="${esc(t("memEmail"))}" autocomplete="off"><button class="pb" id="gAddB" type="button">+</button></div>`:""}<div class="sec2">${esc(t("members"))} (${mem.length})</div>${mrows}<button class="act" data-a="lnk">${IC.link}${esc(t("invLink"))}</button><button class="act" data-a="card">${IC.share}${esc(t("invCard"))}</button>${adm?`<button class="act" data-a="rst">${IC.refresh}${esc(t("invReset"))}</button>`:""}${adm?`<button class="act dng" data-a="rstc">${IC.refresh}${esc(lang==="tr"?"Sohbeti sıfırla":"Reset chat")}</button>`:""}<button class="act dng" data-a="leave">${IC.out}${esc(t("leave"))}</button>`);
   const ga=$("gAdd");if(ga)ga.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addMember(ga.value)}});
   const gr=$("gRn");if(gr)gr.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();renameGroup(gr.value)}});
   $("shc").onclick=async e=>{
@@ -4161,9 +4180,10 @@ const clubAdm=key=>{const d=clubMeta[key];return !!d&&(d.owner===me.uid||(d.admi
 function cName(c){return (clubMeta[c.key]&&clubMeta[c.key].name)||c.name||""}
 function watchClub(key){
   return onSnapshot(doc(db,"clubs",key),s=>{
-    const d=s.exists()?s.data():null;clubMeta[key]=d;
+    const d=s.exists()?s.data({serverTimestamps:"estimate"}):null,pRs=ms(clubMeta[key]&&clubMeta[key].resetAt);clubMeta[key]=d;
     if(d)photos.set("c:"+key,d.photo||"");
     if(cur&&cur.club&&cur.key===key){
+      if(d&&ms(d.resetAt)!==pRs)renderMsgs();
       if(d&&d.name)cur.name=d.name;
       setHead();syncComp();if(sheetKind==="club")openClubInfo();
     }
@@ -4196,7 +4216,7 @@ function openClubInfo(){
   if(!cur||!cur.club)return;
   const key=cur.key,adm=clubAdm(key);
   const card={label:cur.name,payload:{extra:{type:"club",club:{key,name:cur.name}},text:cur.name}};
-  openSheet("club",cur.name,`<div class="pf"><div class="av big${adm?" edit":""}" id="bigAv" ${avS("c:"+key,avColor(cur.id))}>${HASH}${adm?CAM:""}</div><b>${esc(cur.name)}</b><span>${esc(t("clubType"))}</span></div>${adm?`<div class="field"><input class="fi" id="rnIn" maxlength="40" value="${esc(cur.name)}" placeholder="${esc(t("clubName"))}" autocomplete="off"><button class="pb" id="rnGo" type="button">${esc(t("save"))}</button></div><div class="sec2" id="clMemH">${esc(t("members"))}</div><div id="clMem"></div>`:""}<button class="act" data-a="sh">${IC.share}${esc(t("shareClub"))}</button><button class="act dng" data-a="lv">${IC.out}${esc(t("clubLeave"))}</button>`);
+  openSheet("club",cur.name,`<div class="pf"><div class="av big${adm?" edit":""}" id="bigAv" ${avS("c:"+key,avColor(cur.id))}>${HASH}${adm?CAM:""}</div><b>${esc(cur.name)}</b><span>${esc(t("clubType"))}</span></div>${adm?`<div class="field"><input class="fi" id="rnIn" maxlength="40" value="${esc(cur.name)}" placeholder="${esc(t("clubName"))}" autocomplete="off"><button class="pb" id="rnGo" type="button">${esc(t("save"))}</button></div><div class="sec2" id="clMemH">${esc(t("members"))}</div><div id="clMem"></div>`:""}<button class="act" data-a="sh">${IC.share}${esc(t("shareClub"))}</button>${adm?`<button class="act dng" data-a="rstc">${IC.refresh}${esc(lang==="tr"?"Sohbeti sıfırla":"Reset chat")}</button>`:""}<button class="act dng" data-a="lv">${IC.out}${esc(t("clubLeave"))}</button>`);
   if(adm){
     loadClubMembers(key);
     const rn=$("rnIn");if(rn)rn.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();renameClub(rn.value)}});
@@ -5294,7 +5314,7 @@ const LISTSV='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
   $("stx").onclick=()=>closeSettings();
   const nav=$("stn"),stp=$("stp"),lists=Object.entries({"":"Tüm sohbetler",...LISTS});
   nav.innerHTML=PANES.map(([k,,m])=>`<button type="button" data-p="${k}"><i>${m?svgOf(m):LISTSV}</i><span${k==="guite"?' class="glogo"':""}>${m?stLab(m):"Sohbet listesi"}</span></button>`).join("")+ACTS.map(([m])=>`<button type="button" data-a="${m}"><i>${svgOf(m)}</i><span>${stLab(m)}</span></button>`).join("");
-  stp.innerHTML=`<div class="stp" data-p="hesabim"></div><div class="stp" id="stSh" data-p="gorunum"></div><div class="stp" id="stGu" data-p="guite"></div><div class="stp" id="stAb" data-p="hakkinda"></div><div class="stp" data-p="bildirim"><button class="strow" type="button" data-t="mNotif"><span></span><b id="stN1"></b></button><button class="strow" type="button" data-t="mSnd"><span></span><b id="stN2"></b></button></div><div class="stp" data-p="listeler">${lists.map(([k,n])=>`<button class="strow" type="button" data-l="${k}"><span>${n}</span></button>`).join("")}</div>`;
+  stp.innerHTML=`<div class="stp" data-p="hesabim"></div><div class="stp" id="stSh" data-p="gorunum"></div><div class="stp" id="stGu" data-p="guite"></div><div class="stp" id="stAb" data-p="hakkinda"></div><div class="stp" data-p="yonetici"></div><div class="stp" data-p="bildirim"><button class="strow" type="button" data-t="mNotif"><span></span><b id="stN1"></b></button><button class="strow" type="button" data-t="mSnd"><span></span><b id="stN2"></b></button></div><div class="stp" data-p="listeler">${lists.map(([k,n])=>`<button class="strow" type="button" data-l="${k}"><span>${n}</span></button>`).join("")}</div>`;
   nav.onclick=e=>{
     const b=e.target.closest("button");if(!b)return;
     if(b.dataset.p)return openSettings(b.dataset.p);
@@ -5306,6 +5326,22 @@ const LISTSV='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
     if(b.dataset.t){$(b.dataset.t).click();setTimeout(stSync,60);return}
     closeSettings();if(sirOpen)closeSir();if(cur)goBack();listF=b.dataset.l;filterList();
   };
+}
+let siteAdmin=false;
+const ADMSV='<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>';
+function syncAdminNav(){
+  const nav=$("stn");let b=nav.querySelector("[data-p=yonetici]");
+  if(!siteAdmin){if(b)b.remove();if(stOpen&&stPane==="yonetici")openSettings("hesabim");return}
+  if(!b){b=document.createElement("button");b.type="button";b.dataset.p="yonetici";b.innerHTML=`<i>${ADMSV}</i><span></span>`;nav.insertBefore(b,nav.querySelector("[data-a]"))}
+  b.querySelector("span").textContent=A("Yönetici","Admin");
+}
+function renderAdmin(){
+  const h=document.querySelector(".stp[data-p=yonetici]");if(!h)return;
+  const w=pubReset?new Date(pubReset).toLocaleString(lang==="tr"?"tr-TR":undefined):A("Hiç sıfırlanmadı","Never reset");
+  h.innerHTML=`<div class="acc"><h3>${A("Yönetici ayarları","Admin settings")}</h3>
+<div class="card"><b>One Chat</b><span style="color:var(--mut);font-size:14px">${A("Herkese açık haftalık sohbeti herkes için sıfırlar. Son sıfırlama:","Resets the public weekly chat for everyone. Last reset:")} ${esc(w)}</span><button class="pbtn dng" id="adOne" type="button">${A("One Chat'i sıfırla","Reset One Chat")}</button></div>
+<div class="card"><b>${A("Yeni özellikler","New features")}</b><span style="color:var(--mut);font-size:14px">${A("Yönetici araçları buraya eklenecek.","Admin tools will be added here.")}</span></div></div>`;
+  $("adOne").onclick=async()=>{if(await resetOneChat())setTimeout(renderAdmin,600)};
 }
 const shHome=$("sheet").parentNode,shNext=$("sheet").nextSibling;
 function stSync(){syncToggles();$("stN1").textContent=$("ntfS").textContent;$("stN2").textContent=$("sndS").textContent}
@@ -5345,7 +5381,7 @@ function renderAcct(){
   $("acOut").onclick=()=>{closeSettings();$("mOut").click()};
 }
 function openSettings(p){
-  p=PANES.some(x=>x[0]===p)?p:"hesabim";
+  p=(PANES.some(x=>x[0]===p)||(p==="yonetici"&&siteAdmin))?p:"hesabim";
   const first=!stOpen;stOpen=true;$("st").hidden=false;$("pmenu").hidden=true;$("menu").hidden=true;
   if(first)history.pushState({st:1},"");
   stPane=p;$("st").querySelector(".st-h b").textContent=lang==="tr"?"Ayarlar":"Settings";
@@ -5359,6 +5395,8 @@ function openSettings(p){
   if(p==="guite"){const e=grFullEl();$("stGu").appendChild(e);openGuite().then(()=>{e.hidden=false})}else if(grOpen)closeGuite();
   if(p==="hesabim")renderAcct();
   if(p==="hakkinda")renderAbout();
+  if(p==="yonetici")renderAdmin();
+  const an=document.querySelector("#stn [data-p=yonetici] span");if(an)an.textContent=A("Yönetici","Admin");
   if(p==="bildirim"){document.querySelectorAll('.stp[data-p=bildirim] [data-t]').forEach(b=>b.firstElementChild.textContent=stLab(b.dataset.t));stSync()}
 }
 function closeSettings(pop){
@@ -5380,6 +5418,7 @@ onAuthStateChanged(auth,async u=>{
     if(known)store.set("tv:"+u.uid,TV);
   }
   me=u;init();renderList();try{watchCalls()}catch(e){}
+  getDoc(doc(db,"admins",u.uid)).then(sn=>{siteAdmin=sn.exists();syncAdminNav()}).catch(()=>{});
 });
 </script>
 </body>

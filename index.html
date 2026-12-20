@@ -170,6 +170,10 @@ select{height:42px;max-width:150px;margin-inline-start:0}
 html.pre body{visibility:hidden}
 html.emb header,html.emb footer,html.emb #aGo{display:none!important}
 html.emb body{min-height:0}
+/* Klavye açıkken sabit üst/alt çubuklar iOS'ta kayıp bozuluyor: klavye açıkken sabitlemeyi kaldır */
+html.kb header{position:absolute;top:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.kb footer{display:none}
+html.kb .glow{display:none}
 </style>
 <script>(function(){var e=/[?&]hesap/.test(location.search),c=document.documentElement.classList;c.add(e?"emb":"pre");if(!e)setTimeout(function(){c.remove("pre")},4000)})()</script>
 </head>
@@ -780,6 +784,22 @@ function fit(im){
 document.querySelectorAll(".lg img").forEach(function(im){
   if(im.complete&&im.naturalWidth)fit(im);else im.addEventListener("load",function(){fit(im)});
 });
+})();
+</script>
+<script>
+(function(){
+  var vv=window.visualViewport,r=document.documentElement,base=innerHeight;
+  function typing(){var a=document.activeElement;return !!a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT")&&a.type!=="checkbox"&&a.type!=="radio"&&a.type!=="button"&&a.type!=="submit"}
+  function fit(){
+    if(!typing()){base=Math.max(base,innerHeight)}
+    var h=vv?vv.height:innerHeight,open=typing()&&h<base-100;
+    r.classList.toggle("kb",open);
+    if(!open&&!typing()&&(scrollX||0)){scrollTo(0,scrollY)}
+  }
+  if(vv){vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}
+  addEventListener("orientationchange",function(){setTimeout(function(){base=innerHeight;fit()},300)});
+  document.addEventListener("focusin",function(){setTimeout(fit,50);setTimeout(fit,350)});
+  document.addEventListener("focusout",function(){setTimeout(fit,150)});
 })();
 </script>
 </body>

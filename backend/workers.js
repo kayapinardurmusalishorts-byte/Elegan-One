@@ -490,7 +490,7 @@ async function verifyFirebase(token, projectId) {
 
 // ============================================================
 // Web Push: uygulama kapalıyken de mesaj bildirimi (RFC 8030 + RFC 8291 aes128gcm + RFC 8292 VAPID)
-// POST /push/send  { chat, kind: "dm" | "group", text }   Authorization: Bearer <Firebase kimlik belirteci>
+// POST /push/send  { chat, kind: "dm" | "group", text, call?: 1 }   Authorization: Bearer <Firebase kimlik belirteci>
 // Gizli değişkenler: VAPID_PUBLIC (base64url, 65 bayt), VAPID_PRIVATE (base64url, 32 bayt), VAPID_SUBJECT (mailto:...)
 // Abonelikler: users/{uid}/push/{id} = { endpoint, p256dh, auth }
 // ============================================================
@@ -609,6 +609,8 @@ async function handlePush(req, env, url) {
       rcpts = members.filter(m => m !== uid).slice(0, 12);
       payload = { t: String(g.name || "OneM").slice(0, 80), b: (myName + ": " + text).slice(0, 120), tag: chat, c: chat, k: "group" };
     }
+    // Arama bildirimi: istemci call:1 gönderir ve metin "📞" ile başlar; service worker bunu ekranda kalan, titreşimli bildirim yapar
+    if ((body.call === 1 || body.call === true) && text.startsWith("\u{1F4DE}")) payload.call = 1;
     const r = await pushTo(env, rcpts, payload);
     return json({ ok: true, ...r }, 200, cors);
   } catch (e) {

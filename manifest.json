@@ -1,0 +1,27 @@
+{
+  "name": "OneM",
+  "short_name": "OneM",
+  "description": "OneM",
+  "lang": "tr",
+  "id": "/onem.html",
+  "start_url": "onem.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "logo/onemap.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo/onemap.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

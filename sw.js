@@ -3,9 +3,13 @@
  * Push yükü (Worker /push/send): { t: başlık, b: metin, tag: sohbet kimliği, c: sohbet kimliği }
  */
 const PAGE = "onem.html";
+const IOS = /iPhone|iPad|iPod/.test(self.navigator.userAgent) || (/Macintosh/.test(self.navigator.userAgent) && (self.navigator.maxTouchPoints || 0) > 1);
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+
+// Boş fetch dinleyicisi: ağ isteklerine karışmaz, ama eski Chrome sürümlerinde "uygulamayı yükle" ölçütünü sağlar
+self.addEventListener("fetch", () => {});
 
 async function syncBadge() {
   try {
@@ -23,14 +27,22 @@ self.addEventListener("push", e => {
   e.waitUntil((async () => {
     // Uygulama açık ve ekranda ise bildirimi sayfa kendisi gösterir (ses, rozet, nokta)
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    if (wins.some(w => w.visibilityState === "visible" && w.focused)) return;
+    const seen = wins.some(w => w.visibilityState === "visible" && w.focused);
+    // iOS/iPadOS: her push'ta bildirim gösterilmezse Apple birkaç sessiz push sonrası aboneliği iptal eder.
+    // Uygulama ekrandayken bildirimi gösterip hemen kapatırız (sayfa kendi bildirimini zaten gösteriyor).
+    if (seen && !IOS) return;
     await self.registration.showNotification(title, {
       body: String(d.b || "").slice(0, 160),
       tag,
       renotify: true,
+      silent: seen,
       timestamp: Date.now(),
       data: { c: d.c || tag, at: Date.now() },
     });
+    if (seen) {
+      await new Promise(r => setTimeout(r, 600));
+      (await self.registration.getNotifications({ tag })).forEach(n => n.close());
+    }
     await syncBadge();
   })());
 });

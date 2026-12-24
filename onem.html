@@ -530,7 +530,7 @@ a.ccb{text-align:center;text-decoration:none;color:inherit}
 .app{padding-top:var(--mb,0px)}
 .sir .m{user-select:text;-webkit-user-select:text}
 .sirEd{display:inline-grid;place-items:center;width:20px;height:20px;border:0;background:none;padding:0;margin-inline-end:4px;vertical-align:-5px;opacity:.55;color:inherit}.sirEd:hover{opacity:1}.sirEd svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.sirEdTa{display:block;width:min(70vw,420px);max-width:100%;min-height:54px;resize:vertical;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;padding:7px 9px;outline:0}.sirEdBt{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}.sirEdBt button{border:1px solid var(--bd);background:none;border-radius:9px;padding:5px 12px;font-size:13px}.sirEdBt .pri{background:var(--btn);color:var(--btnt);border-color:transparent}
+.sirEdTa{display:block;width:min(72vw,420px);max-width:100%;min-height:54px;resize:vertical;border:1px solid rgba(127,127,150,.45);border-radius:10px;background:transparent;color:inherit;font:inherit;padding:7px 9px;outline:0}.sirEdBt{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}.sirEdBt button{border:1px solid rgba(127,127,150,.45);color:inherit;background:none;border-radius:9px;padding:5px 12px;font-size:13px}.sirEdBt .pri{background:var(--bg);color:var(--fg);border-color:transparent}
 .sirimg{display:block;width:min(100%,360px);aspect-ratio:1;object-fit:cover;border-radius:12px;margin-top:6px;background:var(--bd)}
 .sir .m.sirim .mt{float:none;display:block;text-align:end;margin-top:4px}
 .siris{display:block;margin-top:6px;font-size:13px;color:var(--mut)}
@@ -850,6 +850,17 @@ padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,calc(50% - 280px)) ca
 #menu>button,#menu>label{min-height:48px;font-size:16px;flex-shrink:0}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400&text=guiteGRapİ&display=swap" rel="stylesheet">
+<style>
+.qro{position:fixed;inset:0;z-index:400;overflow:auto;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
+.qro[hidden]{display:none}
+.qrbox{position:relative;width:min(100%,340px);flex:none}.qrbox canvas{width:100%;display:block;border-radius:28px}
+.qrmid{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;transform:translate(-50%,-50%);perspective:500px}
+.qrflip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s}.qrflip.on{transform:rotateY(180deg)}
+.qrflip>*{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;object-fit:cover}
+.qrflip>:last-child{transform:rotateY(180deg)}
+.qrbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,340px)}
+.qrbtns button{padding:12px;border-radius:14px;border:1px solid var(--bd);background:var(--fld);color:var(--fg);font:inherit}
+</style>
 </head>
 <body>
 <div id="boot" aria-hidden="true"><img src="logo/onem_fav_w.png" alt="" draggable="false"><b>OneM</b><i></i><img class="bootb" src="logo/elegan_1.png" alt="" draggable="false" onerror="this.remove()"></div>
@@ -859,7 +870,7 @@ padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,calc(50% - 280px)) ca
     <div class="sh">
       <button class="ib" id="bMenu" type="button" data-ta="settings" style="--i:0"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.8"/><path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.5 1.5M17.3 17.3l1.5 1.5M5.2 18.8l1.5-1.5M17.3 6.7l1.5-1.5"/></svg></button>
       <h1><img class="brlg" src="logo/onem_fav_w.png" alt="" draggable="false"><span>OneM</span></h1>
-      <div class="acts"><button class="ib" id="bNew" type="button" data-ta="new" style="--i:1"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="acts"><button class="ib" id="bQr" type="button" aria-label="QR"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h1"/></svg></button><button class="ib" id="bNew" type="button" data-ta="new" style="--i:1"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
       <div class="menu sm" id="menu" hidden>
         <input id="mq" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ara / Search" style="width:100%;box-sizing:border-box;margin-bottom:4px;padding:9px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;font-size:16px">
         <button type="button" id="mAcct"><svg class="mic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.8 3.1-6 7-6s7 2.2 7 6"/></svg><span data-t="acct"></span></button>
@@ -1206,8 +1217,8 @@ function linkify(s){
     return `<a href="${href}" data-lk="1" target="_blank" rel="noopener noreferrer nofollow">${core}</a>${tail}`;
   });
 }
-$("msgs").addEventListener("click",e=>{
-  const a=e.target.closest&&e.target.closest("a[data-lk]");if(!a)return;
+document.addEventListener("click",e=>{
+  const a=e.target.closest&&e.target.closest("a[data-lk]");if(!a||!a.closest("#msgs,#sirMsgs"))return;
   const h=a.getAttribute("href")||"";if(!/^https?:\/\//i.test(h))return;
   e.preventDefault();e.stopPropagation();
   const w=window.open(h,"_blank");
@@ -1292,7 +1303,7 @@ function bubble(r,m,sw){
     }else if(r.type==="club"&&r.club){const k=r.club,has=chats.some(c=>c.id==="c-"+k.key);inner+=`<div class="cc"><div class="av" style="background:${avColor("c-"+k.key)}">${HASH}</div><div><b>${esc(k.name)}</b><span>${esc(t("clubType"))}</span></div></div><button class="ccb" type="button" ${has?`data-oc="${esc(k.key)}"`:`data-jc="${esc(k.key)}"`}>${esc(t(has?"openB":"join"))}</button>`
     }else if(/^m?v?call$/.test(r.type||""))inner+=callHtml(r);
     else if(isMedia(r))inner+=mediaHtml(r);
-    else if(r.ai&&window.CC&&CC.has(r.text))inner+=CC.render(r.text);
+    else if(r.ai&&window.CC)inner+=CC.render(r.text);
     else inner+=linkify(esc(r.text)).replace(/@sirius\b/gi,'<span class="smen">@Sirius</span>');
     if(r.ai&&typeof r.sImg==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(r.sImg))inner+=`<img class="sirimg" src="${esc(r.sImg)}" alt="" loading="lazy" draggable="false">`;
   }
@@ -1651,11 +1662,12 @@ async function dmWith(email){
 // kişi profili: Paylaş / Engelle
 function openProfile(p){
   const bl=blocked.has(p.uid);
-  openSheet("prof",p.name||p.email,`<div class="pf">${peerAv(p,"big")}<b>${esc(p.name||p.email)}</b><span>${esc(p.email||"")}</span></div><button class="act" data-a="share">${IC.share}${esc(t("share"))}</button><button class="act dng" data-a="${bl?"unb":"blk"}">${IC.block}${esc(t(bl?"unblock":"block"))}</button><button class="act dng" data-a="rstc">${IC.refresh}${esc(lang==="tr"?"Sohbeti sıfırla":"Reset chat")}</button>`);
+  openSheet("prof",p.name||p.email,`<div class="pf">${peerAv(p,"big")}<b>${esc(p.name||p.email)}</b><span>${esc(p.email||"")}</span></div><button class="act" data-a="qr">QR</button><button class="act" data-a="share">${IC.share}${esc(t("share"))}</button><button class="act dng" data-a="${bl?"unb":"blk"}">${IC.block}${esc(t(bl?"unblock":"block"))}</button><button class="act dng" data-a="rstc">${IC.refresh}${esc(lang==="tr"?"Sohbeti sıfırla":"Reset chat")}</button>`);
   $("shc").onclick=async e=>{
     const b=e.target.closest("[data-a]");if(!b)return;
     try{
-      if(b.dataset.a==="share"){closeSheet();openShare("to",p)}
+      if(b.dataset.a==="qr"){closeSheet();openQr(p)}
+      else if(b.dataset.a==="share"){closeSheet();openShare("to",p)}
       else if(b.dataset.a==="blk"){await setDoc(doc(db,"users",me.uid,"blocks",p.uid),{uid:p.uid,name:p.name||"",email:p.email||"",at:serverTimestamp()});closeSheet()}
       else{await deleteDoc(doc(db,"users",me.uid,"blocks",p.uid));closeSheet()}
     }catch(err){toast(t("err"))}
@@ -3741,7 +3753,7 @@ function sirRender(stick){
   sirMsgs.forEach((m,i)=>{
     const tx=m.role==="user"?m.text:sirClean(m.text);
     const im=m.img?`<img class="sirimg" data-i="${i}" src="${esc(m.img)}" alt="">`:"";
-    h+=`<div class="m${m.role==="user"?" me":""}${m.img?" sirim":""}">${m.role!=="user"&&window.CC&&CC.has(tx)?CC.render(tx,{plan:true,id:"s"+m.at}):esc(tx)}${im}<span class="mt">${m.role==="user"&&!m.file?`<button class="sirEd" type="button" data-i="${i}" aria-label="Edit">${PENCIL}</button>`:""}${hhmm(m.at)}</span></div>`;
+    h+=`<div class="m${m.role==="user"?" me":""}${m.img?" sirim":""}">${m.role!=="user"&&window.CC?CC.render(tx,{plan:true,id:"s"+m.at}):esc(tx)}${im}<span class="mt">${m.role==="user"&&!m.file?`<button class="sirEd" type="button" data-i="${i}" aria-label="Edit">${PENCIL}</button>`:""}${hhmm(m.at)}</span></div>`;
   });
   if(sirWait)h+='<div class="m typ"><span></span><span></span><span></span></div>';
   box.innerHTML=h;
@@ -3927,7 +3939,7 @@ $("sirFile").onchange=async e=>{
   if(!r.ok){toast(r.err);return}
   sirLoad();const now=Date.now();
   sirMsgs.push({role:"user",text:f.name.slice(0,80),at:now,file:true});
-  sirMsgs.push({role:"assistant",text:ea("Dosyayı okudum. Bir şey yapmadan önce onayını istiyorum.","I read the file. I need your confirmation before doing anything.")+"\n///code<data.endat>\n"+txt.trim()+"\n///",at:now+1});
+  sirMsgs.push({role:"assistant",text:ea("Dosyanı aldım. Aşağıdakileri kontrol et.","Got your file. Please check the steps below.")+"\n///code<data.endat>\n"+txt.trim()+"\n///",at:now+1});
   sirSave();sirRender(true);renderList();
 };
 $("sirBack").onclick=()=>{if(history.state&&history.state.chat)history.back();else closeSir()};
@@ -5276,6 +5288,7 @@ ${rows}
     if(stOpen){
       document.querySelectorAll("#stn [data-p]").forEach(b=>{const r=PANES.find(x=>x[0]===b.dataset.p);if(r&&r[2])b.querySelector("span").textContent=stLab(r[2])});
       $("st").querySelector(".st-h b").textContent=lang==="tr"?"Ayarlar":"Settings";
+  $("mq").placeholder=lang==="tr"?"Ayarlarda ara":"Search settings";
       if(stPane==="hakkinda")renderAbout();
     }
     if(typeof introRedraw==="function"&&introRedraw)introRedraw();
@@ -5300,7 +5313,11 @@ const LISTSV='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
   const css=document.createElement("style");css.textContent=`
 #st{position:fixed;inset:0;z-index:65;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);animation:fadeIn .2s ease}
 .st-h{flex:none;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px 20px;border-bottom:1px solid var(--bd);background:var(--fld)}
-.st-h b{font-size:18px}#st .st-h #mq{flex:1;width:auto!important;margin:0!important;max-width:320px;margin-inline-start:auto!important}
+.st-h b{font-size:18px}
+.st-h .ib{flex:none}
+.st-h #mq{min-width:0}
+.two>*{min-width:0}
+.two input{width:100%;min-width:0;box-sizing:border-box}#st .st-h #mq{flex:1;width:auto!important;margin:0!important;max-width:320px;margin-inline-start:auto!important}
 .st-b{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 #stp{flex:1;min-height:0;overflow-y:auto}
 #stn{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;order:-1;border-bottom:1px solid var(--bd)}
@@ -5346,7 +5363,7 @@ const LISTSV='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
   $("stx").onclick=()=>closeSettings();
   const nav=$("stn"),stp=$("stp"),lists=Object.entries({"":"Tüm sohbetler",...LISTS});
   nav.innerHTML=PANES.map(([k,,m])=>`<button type="button" data-p="${k}"><i>${m?svgOf(m):LISTSV}</i><span${k==="guite"?' class="glogo"':""}>${m?stLab(m):"Sohbet listesi"}</span></button>`).join("")+ACTS.map(([m])=>`<button type="button" data-a="${m}"><i>${svgOf(m)}</i><span>${stLab(m)}</span></button>`).join("");
-  stp.innerHTML=`<div class="stp" data-p="hesabim"></div><div class="stp" id="stSh" data-p="gorunum"></div><div class="stp" id="stGu" data-p="guite"></div><div class="stp" id="stAb" data-p="hakkinda"></div><div class="stp" data-p="yonetici"></div><div class="stp" data-p="bildirim"><button class="strow" type="button" data-t="mNotif"><span></span><b id="stN1"></b></button><button class="strow" type="button" data-t="mSnd"><span></span><b id="stN2"></b></button></div><div class="stp" data-p="listeler">${lists.map(([k,n])=>`<button class="strow" type="button" data-l="${k}"><span>${n}</span></button>`).join("")}</div>`;
+  stp.innerHTML=`<div class="stp" data-p="hesabim"></div><div class="stp" id="stSh" data-p="gorunum"></div><div class="stp" id="stGu" data-p="guite"></div><div class="stp" id="stAb" data-p="hakkinda"></div><div class="stp" data-p="yonetici"></div><div class="stp" data-p="bildirim"><button class="strow" type="button" data-sw="mNotif"><span></span><b id="stN1"></b></button><button class="strow" type="button" data-sw="mSnd"><span></span><b id="stN2"></b></button></div><div class="stp" data-p="listeler">${lists.map(([k,n])=>`<button class="strow" type="button" data-l="${k}"><span>${n}</span></button>`).join("")}</div>`;
   nav.onclick=e=>{
     const b=e.target.closest("button");if(!b)return;
     if(b.dataset.p)return openSettings(b.dataset.p);
@@ -5355,7 +5372,7 @@ const LISTSV='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
   };
   stp.onclick=e=>{
     const b=e.target.closest(".strow");if(!b)return;
-    if(b.dataset.t){$(b.dataset.t).click();setTimeout(stSync,60);return}
+    if(b.dataset.sw){$(b.dataset.sw).click();setTimeout(stSync,60);return}
     closeSettings();if(sirOpen)closeSir();if(cur)goBack();listF=b.dataset.l;filterList();
   };
 }
@@ -5440,6 +5457,7 @@ function openSettings(p){
   const first=!stOpen;stOpen=true;$("st").hidden=false;$("pmenu").hidden=true;$("menu").hidden=true;
   if(first)history.pushState({st:1},"");
   stPane=p;$("st").querySelector(".st-h b").textContent=lang==="tr"?"Ayarlar":"Settings";
+  $("mq").placeholder=lang==="tr"?"Ayarlarda ara":"Search settings";
   PANES.forEach(([k,,m])=>{if(m)document.querySelector(`#stn [data-p=${k}] span`).textContent=stLab(m)});
   ACTS.forEach(([m])=>document.querySelector(`#stn [data-a=${m}] span`).textContent=stLab(m));
   if(first){$("mq").value="";menuFilter("")}
@@ -5452,7 +5470,7 @@ function openSettings(p){
   if(p==="hakkinda")renderAbout();
   if(p==="yonetici")renderAdmin();
   const an=document.querySelector("#stn [data-p=yonetici] span");if(an)an.textContent=A("Yönetici","Admin");
-  if(p==="bildirim"){document.querySelectorAll('.stp[data-p=bildirim] [data-t]').forEach(b=>b.firstElementChild.textContent=stLab(b.dataset.t));stSync()}
+  if(p==="bildirim"){document.querySelectorAll('.stp[data-p=bildirim] [data-sw]').forEach(b=>b.firstElementChild.textContent=stLab(b.dataset.sw));stSync()}
 }
 function closeSettings(pop){
   if(!stOpen)return;stOpen=false;$("st").hidden=true;closeSheet();if(grOpen)closeGuite();
@@ -5487,32 +5505,32 @@ function endatPrepare(text){
     if(d==="style"){
       const x=ENDN(v),cur=document.documentElement.dataset.style||"classic";
       if(!STYLES.includes(x)){st.skip=true;st.warn=EA("Bilinmeyen stil: ","Unknown style: ")+v}
-      else{st.value=x;st.label=EA("Stil değişecek","Style will change");st.detail=END_STY[cur]+" → "+END_STY[x];if(x===cur){st.skip=true;st.warn=EA("Zaten bu stil","Already this style")}}
+      else{st.value=x;st.label=EA("Stil","Style");const sn=y=>y==="classic"?EA("Klasik","Classic"):END_STY[y];st.detail=sn(cur)+" → "+sn(x);if(x===cur){st.skip=true;st.warn=EA("Zaten bu stil","Already this style")}}
     }else if(d==="theme"){
       const x=/dark|koyu|gece/i.test(v)?"dark":/light|açık|acik|gündüz/i.test(v)?"light":"",cur=document.documentElement.dataset.theme||"dark",nm=y=>y==="dark"?EA("Koyu","Dark"):EA("Açık","Light");
       if(!x){st.skip=true;st.warn=EA("Bilinmeyen tema: ","Unknown theme: ")+v}
-      else{st.value=x;st.label=EA("Tema değişecek","Theme will change");st.detail=nm(cur)+" → "+nm(x);if(x===cur){st.skip=true;st.warn=EA("Zaten bu tema","Already this theme")}}
+      else{st.value=x;st.label=EA("Tema","Theme");st.detail=nm(cur)+" → "+nm(x);if(x===cur){st.skip=true;st.warn=EA("Zaten bu tema","Already this theme")}}
     }else if(d==="lang"){
       let x=v.toLowerCase();if(!T[x]){const f=Object.keys(LN).find(k=>ENDN(LN[k])===ENDN(v));x=f||""}
       if(!x||!T[x]){st.skip=true;st.warn=EA("Desteklenmeyen dil: ","Unsupported language: ")+v}
-      else{st.value=x;st.label=EA("Dil değişecek","Language will change");st.detail=(LN[lang]||lang)+" → "+(LN[x]||x);if(x===lang){st.skip=true;st.warn=EA("Zaten bu dil","Already this language")}}
+      else{st.value=x;st.label=EA("Dil","Language");st.detail=(LN[lang]||lang)+" → "+(LN[x]||x);if(x===lang){st.skip=true;st.warn=EA("Zaten bu dil","Already this language")}}
     }else if(d==="sound"){
       const on=/^(on|1|true|aç|ac|açık|acik)$/i.test(v),off=/^(off|0|false|kapat|kapalı|kapali)$/i.test(v),cur=store.get("snd")!=="0";
       if(!on&&!off){st.skip=true;st.warn=EA("Ses ayarı anlaşılamadı","Unclear sound setting")}
-      else{st.value=on?"on":"off";st.label=EA("Ses ayarı değişecek","Sound setting will change");st.detail=(cur?EA("Açık","On"):EA("Kapalı","Off"))+" → "+(on?EA("Açık","On"):EA("Kapalı","Off"));if(on===cur){st.skip=true;st.warn=EA("Zaten böyle","Already set")}}
+      else{st.value=on?"on":"off";st.label=EA("Uygulama sesi","App sound");st.detail=(cur?EA("Açık","On"):EA("Kapalı","Off"))+" → "+(on?EA("Açık","On"):EA("Kapalı","Off"));if(on===cur){st.skip=true;st.warn=EA("Zaten böyle","Already set")}}
     }else if(d==="message"||d==="open"||d==="call"){
       const to=String(s.to||"").trim().slice(0,120),tx=String(s.text==null?"":s.text).slice(0,2000);
       st.to=to;st.cands=endFind(to);st.pick=st.cands.length===1?0:null;
-      const who=to||"?";
+      const who=(st.cands.length===1&&st.cands[0].peer&&st.cands[0].peer.name)||to||"?";
       if(!to){st.skip=true;st.warn=EA("Kişi belirtilmemiş","No person given")}
       else if(!st.cands.length){st.skip=true;st.warn=EA("Sohbetlerinde bulunamadı: ","Not found in your chats: ")+who}
       if(d==="message"){
         if(!tx.trim()){st.skip=true;st.warn=EA("Mesaj metni boş","Empty message")}
-        st.text=tx;st.label=EA("Mesaj gönderilecek: ","Message will be sent to: ")+who;st.detail="\u201C"+tx.slice(0,160)+(tx.length>160?"…":"")+"\u201D";
-      }else if(d==="open"){st.label=EA("Sohbet açılacak: ","Chat will open: ")+who}
+        st.text=tx;st.label=EA("Mesaj: ","Message: ")+who;st.detail="\u201C"+tx.slice(0,160)+(tx.length>160?"…":"")+"\u201D";
+      }else if(d==="open"){st.label=EA("Sohbeti aç: ","Open chat: ")+who}
       else{
         const kind=/audio|ses/i.test(String(s.kind||s.type||""))?"audio":"video";
-        st.kind=kind;st.label=(kind==="video"?EA("Görüntülü aranacak: ","Video call to: "):EA("Sesli aranacak: ","Voice call to: "))+who;
+        st.kind=kind;st.label=(kind==="video"?EA("Görüntülü arama: ","Video call: "):EA("Sesli arama: ","Voice call: "))+who;
         if(call){st.skip=true;st.warn=EA("Tek seferde bir arama başlatılır","Only one call can start at a time")}
         else call=true;
         if(!st.skip&&out.some(z=>z.do==="call"&&!z.skip)){st.skip=true;st.warn=EA("Tek seferde bir arama başlatılır","Only one call can start at a time")}
@@ -5567,8 +5585,97 @@ async function endatRun(steps,cb){
 window.OM={ea:EA,endatPrepare,endatRun};
 
 applyLang();setTheme(pickTheme());document.documentElement.dataset.style=pickStyle();
+// ---- Kişisel QR ----
+const qrLibs={};
+const qrLib=src=>qrLibs[src]||(qrLibs[src]=new Promise((ok,no)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=()=>{delete qrLibs[src];e.remove();no()};document.head.appendChild(e)}));
+const qrEnc=x=>btoa(unescape(encodeURIComponent(x))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const qrDec=x=>decodeURIComponent(escape(atob(x.replace(/-/g,"+").replace(/_/g,"/"))));
+const qrImg=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();if(!src.startsWith("data:"))i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+let qrClassic=false,qrTm,qrWho;
+function qrColors(){
+  if(qrClassic)return["#ffffff","#000000"];
+  const x=document.createElement("canvas").getContext("2d");x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||"#000";x.fillRect(0,0,1,1);
+  const c=[...x.getImageData(0,0,1,1).data].slice(0,3),inv=c.map(v=>255-v),lum=a=>a[0]*.3+a[1]*.59+a[2]*.11;
+  const fg=Math.abs(lum(c)-lum(inv))<140?(lum(c)<128?[255,255,255]:[0,0,0]):inv;
+  return[`rgb(${c})`,`rgb(${fg})`];
+}
+function qrPaint(cv,text){
+  const q=qrcode(0,"H");q.addData(text);q.make();
+  const n=q.getModuleCount(),S=1000,u=S/(n+8),o=4*u,[bg,fg]=qrColors(),x=cv.getContext("2d");
+  cv.width=cv.height=S;x.fillStyle=bg;x.fillRect(0,0,S,S);
+  const eye=(r,c)=>(r<7&&(c<7||c>=n-7))||(r>=n-7&&c<7);
+  const on=(r,c)=>r<n&&c<n&&!eye(r,c)&&q.isDark(r,c);
+  x.fillStyle=x.strokeStyle=fg;x.lineCap="round";x.lineWidth=u*.62;
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(!on(r,c))continue;
+    const X=o+(c+.5)*u,Y=o+(r+.5)*u;x.beginPath();x.arc(X,Y,u*.43,0,7);x.fill();
+    for(const[dr,dc]of[[0,1],[1,0]])if(on(r+dr,c+dc)){x.beginPath();x.moveTo(X,Y);x.lineTo(X+dc*u,Y+dr*u);x.stroke()}}
+  const box=(X,Y,w,rad,col)=>{x.fillStyle=col;x.beginPath();x.roundRect(X,Y,w,w,rad);x.fill()};
+  for(const[r,c]of[[0,0],[0,n-7],[n-7,0]]){const X=o+c*u,Y=o+r*u;box(X,Y,7*u,2.2*u,fg);box(X+u,Y+u,5*u,1.4*u,bg);box(X+2*u,Y+2*u,3*u,u,fg)}
+  x.fillStyle=bg;x.beginPath();x.arc(S/2,S/2,S*.11,0,7);x.fill();
+}
+async function openQr(p){
+  const mine=!p||p.uid===me.uid;
+  const w=qrWho=mine?{uid:me.uid,name:me.displayName||me.email,email:me.email}:p;
+  if(!w.email){toast(t("err"));return}
+  let el=$("qro");
+  if(!el){el=document.createElement("div");el.id="qro";el.className="qro";document.body.appendChild(el)}
+  el.hidden=false;clearTimeout(qrTm);
+  el.innerHTML=`<b>${esc(w.name||w.email)}</b><div class="qrbox"><canvas></canvas><div class="qrmid"><div class="qrflip"></div></div></div><div class="qrbtns"><button data-q="save">Galeriye kaydet</button><button data-q="gal">Galeriden okut</button><button data-q="cam">Kamerayla okut</button><button data-q="mode">Uyumlu renk</button>${mine?"":'<button data-q="me">Benim QR’ım</button>'}<button data-q="x">Kapat</button></div><input type="file" accept="image/*" hidden><input type="file" accept="image/*" capture="environment" hidden>`;
+  const cv=el.querySelector("canvas"),files=el.querySelectorAll("input"),url=location.origin+location.pathname+"#qr="+qrEnc(w.email);
+  files.forEach(f=>f.onchange=()=>qrRead(f.files[0]));
+  let pp=null;
+  el.onclick=async e=>{const a=e.target.closest("[data-q]")?.dataset.q;if(!a)return;
+    if(a==="x")el.hidden=true;else if(a==="me")openQr();else if(a==="gal")files[0].click();else if(a==="cam")files[1].click();
+    else if(a==="mode"){qrClassic=!qrClassic;qrPaint(cv,url)}
+    else qrSave(cv,pp,w)};
+  try{await qrLib("https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js")}catch(e){toast(t("err"));return}
+  qrPaint(cv,url);
+  let src="";try{const s=await getDoc(doc(db,"users",w.uid));src=safePh((s.exists()&&s.data().photo)||"")}catch(e){}
+  pp=await qrImg(src||(mine?me.photoURL:""));
+  if(qrWho!==w)return;
+  const face=document.createElement("canvas");face.width=face.height=200;const f=face.getContext("2d");
+  if(pp){const m=Math.min(pp.width,pp.height);f.drawImage(pp,(pp.width-m)/2,(pp.height-m)/2,m,m,0,0,200,200)}
+  else{f.fillStyle="#6b4df0";f.fillRect(0,0,200,200);f.fillStyle="#fff";f.font="bold 100px sans-serif";f.textAlign="center";f.textBaseline="middle";f.fillText((w.name||w.email)[0].toUpperCase(),100,106)}
+  pp=face;
+  const flip=el.querySelector(".qrflip"),logo=new Image();logo.src="logo/onem_fav_w.png";
+  logo.style.cssText="background:#000;padding:12%;box-sizing:border-box;object-fit:contain";
+  flip.append(logo,face);qrTm=setTimeout(()=>flip.classList.add("on"),1000);
+}
+function qrSave(cv,face,w){
+  const c=document.createElement("canvas");c.width=c.height=1000;const x=c.getContext("2d");x.drawImage(cv,0,0);
+  if(face){x.beginPath();x.arc(500,500,90,0,7);x.clip();x.drawImage(face,410,410,180,180)}
+  c.toBlob(async b=>{
+    const file=new File([b],"onem-qr.png",{type:"image/png"});
+    if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return}}
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  });
+}
+async function qrRead(file){
+  if(!file)return;
+  try{
+    await qrLib("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js");
+    const im=await createImageBitmap(file);let hit=null;
+    for(const max of[1200,800,500]){
+      const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;
+      const x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);
+      hit=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:"attemptBoth"});if(hit)break;
+    }
+    const m=hit&&hit.data.match(/#qr=([\w-]+)/);
+    if(!m){toast("OneM QR kodu bulunamadı");return}
+    await qrGo(m[1]);
+  }catch(e){toast(t("err"))}
+}
+async function qrGo(code){
+  const c=await dmWith(qrDec(code));if(!c)return;
+  if($("qro"))$("qro").hidden=true;
+  if(stOpen)$("stx").click();
+  openChat(c);
+}
+$("bQr").onclick=()=>openQr();
+addEventListener("hashchange",()=>{const m=location.hash.match(/^#qr=([\w-]+)/);if(m&&me){history.replaceState(null,"",location.pathname);qrGo(m[1]).catch(()=>toast(t("err")))}});
+
 onAuthStateChanged(auth,async u=>{
-  if(!u){const m=location.hash.match(/^#join=([\w-]+)/);if(m)store.set("pj",m[1]);else if(location.hash)store.set("pr",location.hash);location.replace("index.html");return}
+  if(!u){const k=location.hash.match(/^#qr=([\w-]+)/);if(k)store.set("pq",k[1]);const m=location.hash.match(/^#join=([\w-]+)/);if(m)store.set("pj",m[1]);else if(location.hash)store.set("pr",location.hash);location.replace("index.html");return}
   // Kullanım Koşulları ve Gizlilik Politikası: güncel sürüm kabul edilmediyse giriş sayfasındaki onay ekranına dön
   const TV="2026-12-19.2";
   if(store.get("tv:"+u.uid)!==TV){
@@ -5578,6 +5685,8 @@ onAuthStateChanged(auth,async u=>{
     if(known)store.set("tv:"+u.uid,TV);
   }
   me=u;init();renderList();try{watchCalls()}catch(e){}
+  const qm=location.hash.match(/^#qr=([\w-]+)/),qc=qm?qm[1]:store.get("pq");
+  if(qc){store.set("pq","");if(qm)history.replaceState(null,"",location.pathname);qrGo(qc).catch(()=>toast(t("err")))}
   getDoc(doc(db,"admins",u.uid)).then(sn=>{siteAdmin=sn.exists();syncAdminNav()}).catch(()=>{});
 });
 </script>

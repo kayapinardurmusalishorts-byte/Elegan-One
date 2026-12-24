@@ -26,7 +26,8 @@
   }
   function parse(text) {
     var parts = [], last = 0, m;
-    text = String(text || "");
+    var EXT = { python: "py", py: "py", javascript: "js", js: "js", html: "html", css: "css", json: "json", bash: "sh", sh: "sh", shell: "sh", svg: "svg", c: "c", cpp: "cpp", java: "java", sql: "sql", typescript: "ts" };
+    text = String(text || "").replace(/(^|\n)```([\w+#-]*)[ \t]*\n([\s\S]*?)(?:\n```(?=\n|$)|$)/g, function (a, nl, l, body) { return nl + "///code<kod." + (EXT[l.toLowerCase()] || "txt") + ">\n" + body + "\n///"; });
     BLK.lastIndex = 0;
     while ((m = BLK.exec(text))) {
       if (m.index > last) parts.push({ t: "text", s: text.slice(last, m.index) });
@@ -38,9 +39,44 @@
     if (last < text.length) parts.push({ t: "text", s: text.slice(last) });
     return parts;
   }
-  function has(text) { return /\/\/\/(code|comment)</.test(String(text || "")); }
+  function has(text) { return /\/\/\/(code|comment)<|```/.test(String(text || "")); }
   function plain(text) { // liste önizlemesi / sesli okuma için
-    return String(text || "").replace(BLK, function (a, k1, n1, b1, k2, n2) { return (k1 || k2) === "code" ? (n1 || n2).trim() + " " : (n1 || n2).trim() + " "; }).replace(/\s+/g, " ").trim();
+    return String(text || "").replace(/\[([^\]\n]+)\]\((?:https?:\/\/|#)[^\s)]+\)/g, "$1").replace(BLK, function (a, k1, n1, b1, k2, n2) { return (k1 || k2) === "code" ? (n1 || n2).trim() + " " : (n1 || n2).trim() + " "; }).replace(/\*\*|~~|`/g, "").replace(/(^|\n)\s*#{1,4}\s+/g, "$1").replace(/\s+/g, " ").trim();
+  }
+
+  var APPHASH = /^#(sirius|onechat|grapi|yeni-grup|kisiler|gruplar|kulupler|ayarlar(\/[a-z]+)?)$/;
+  function anchor(url, label) { return '<a href="' + esc(url) + '" data-lk="1" target="_blank" rel="noopener noreferrer nofollow">' + label + "</a>"; }
+  // Sirius'un işaretleri silinmez, biçime çevrilir: **kalın**, *eğik*, `komut`, "alıntı", başlık, liste
+  function fmt(s) {
+    var link = window.__ccText || esc, out = "", prevPlain = false;
+    String(s).split("\n").forEach(function (line) {
+      var cls = "", num = "", m;
+      if ((m = /^\s{0,3}#{1,4}\s+(.*)$/.exec(line))) { cls = "md-h"; line = m[1]; }
+      else if ((m = /^\s*[-*]\s+(.*)$/.exec(line))) { cls = "md-li"; line = m[1]; }
+      else if ((m = /^\s*(\d{1,2})[.)]\s+(.*)$/.exec(line))) { cls = "md-ol"; num = m[1]; line = m[2]; }
+      else if ((m = /^\s*>\s?(.*)$/.exec(line))) { cls = "md-bq"; line = m[1]; }
+      var keep = [], hold = function (x) { keep.push(x); return "\u0001" + (keep.length - 1) + "\u0001"; };
+      var h = line.split(/(`[^`\n]+`|\[[^\]\n]{1,80}\]\((?:https?:\/\/|#)[^\s)]+\))/).map(function (p) {
+        var k = /^\[([^\]\n]+)\]\(((?:https?:\/\/|#)[^\s)]+)\)$/.exec(p);
+        if (k) {
+          // uygulama içi ekran bağlantısı ya da dış bağlantı (dışta gerçek alan adı da gösterilir)
+          if (k[2].charAt(0) === "#") return APPHASH.test(k[2]) ? hold('<a href="' + esc(k[2]) + '" data-app="1">' + esc(k[1]) + "</a>") : link(k[1]);
+          var host = k[2].replace(/^https?:\/\//i, "").split(/[\/?#]/)[0];
+          return hold(anchor(k[2], esc(k[1]))) + (k[1].indexOf(host) < 0 ? " (" + esc(host) + ")" : "");
+        }
+        if (/^`https?:\/\/[^\s`]+`$/.test(p)) return hold(anchor(p.slice(1, -1), esc(p.slice(1, -1))));
+        if (/^`[^`\n]+`$/.test(p)) return hold('<code class="md-c">' + esc(p.slice(1, -1)) + "</code>");
+        return link(p).replace(/<[^>]+>/g, hold);
+      }).join("");
+      h = h.replace(/\*\*(?=\S)([^\n]*?\S)\*\*/g, "<b>$1</b>")
+        .replace(/(^|[^*\w])\*(?=[^\s*])([^*\n]*?[^\s*])\*(?![*\w])/g, "$1<em>$2</em>")
+        .replace(/~~(?=\S)([^\n]*?\S)~~/g, "<s>$1</s>")
+        .replace(/(&quot;(?=\S)[^\n]{0,160}?\S&quot;|“[^”\n]{1,160}”|«[^»\n]{1,160}»)/g, '<span class="md-q">$1</span>')
+        .replace(/\u0001(\d+)\u0001/g, function (a, i) { return keep[+i]; });
+      if (cls) { out += '<div class="' + cls + '"' + (num ? ' data-n="' + num + '."' : "") + ">" + h + "</div>"; prevPlain = false; }
+      else { out += (prevPlain ? "\n" : "") + h; prevPlain = true; }
+    });
+    return '<span class="md">' + out + "</span>";
   }
 
   // ---------- dil ----------
@@ -133,7 +169,7 @@
   }
   function planHtml(id, code) {
     var P = planPrep(id, code);
-    if (P.bad) return '<div class="cc-card cc-plan"><div class="cc-ch">' + IC.err + "<b>data.endat</b></div><div class=\"cc-pn\">" + esc(P.bad) + "</div></div>";
+    if (P.bad) return '<div class="cc-card cc-plan"><div class="cc-ch">' + IC.err + "<b>" + window.OM.ea("Bu dosya okunamadı", "Couldn't read this file") + "</b></div><div class=\"cc-pn\">" + esc(P.bad) + "</div></div>";
     var ea = window.OM.ea, ask = P.state === "ask", head, rows = "", pending = false;
     P.steps.forEach(function (s, i) {
       var stt = P.st[i], ic;
@@ -148,14 +184,14 @@
       var err = P.st["m" + i] ? '<div class="cc-pw">' + esc(P.st["m" + i]) + "</div>" : "";
       rows += '<li class="' + (s.skip ? "sk" : "") + '">' + ic + "<div><b>" + esc(s.label || s.do) + "</b>" + (s.detail ? "<span>" + esc(s.detail) + "</span>" : "") + pick + note + err + "</div></li>";
     });
-    head = ask ? ea("Şunlar yapılacak", "This is what will happen") : P.state === "run" ? ea("Uygulanıyor", "Applying") : P.state === "cancel" ? ea("Vazgeçildi", "Cancelled") : ea("Tamamlandı", "Finished");
+    head = ask ? ea("Onayını bekliyor", "Waiting for your approval") : P.state === "run" ? ea("Uygulanıyor", "Applying") : P.state === "cancel" ? ea("Vazgeçildi", "Cancelled") : ea("Tamamlandı", "Finished");
     var any = P.steps.some(function (s) { return !s.skip; });
     var foot = "";
     if (ask) {
-      foot = '<div class="cc-pq">' + ea("Emin misin? Adımlar bu sırayla uygulanır; arama varsa en sonda başlar.", "Are you sure? Steps run in this order; a call, if any, starts last.") + "</div>" +
-        '<div class="cc-pb"><button type="button" data-pl="no">' + ea("Vazgeç", "Cancel") + '</button><button type="button" class="pri" data-pl="go"' + (!any || pending ? " disabled" : "") + ">" + ea("Evet, uygula", "Yes, apply") + "</button></div>";
+      foot = '<div class="cc-pq">' + ea("Bunları yapayım mı?", "Shall I do these?") + "</div>" +
+        '<div class="cc-pb"><button type="button" data-pl="no">' + ea("Vazgeç", "Cancel") + '</button><button type="button" class="pri" data-pl="go"' + (!any || pending ? " disabled" : "") + ">" + ea("Evet, yap", "Yes, do it") + "</button></div>";
     }
-    return '<div class="cc-card cc-plan" data-plid="' + esc(id) + '"><div class="cc-ch">' + IC.file + "<b>" + esc(head) + '</b><span class="cc-ln">data.endat</span></div><ol class="cc-pl">' + rows + "</ol>" + foot + "</div>";
+    return '<div class="cc-card cc-plan" data-plid="' + esc(id) + '"><div class="cc-ch">' + IC.file + "<b>" + esc(head) + '</b></div><ol class="cc-pl">' + rows + "</ol>" + foot + "</div>";
   }
   function planRefresh(id) {
     var el = document.querySelector('[data-plid="' + id.replace(/"/g, "") + '"]'), P = PLANS.get(id);
@@ -176,6 +212,7 @@
   // ---------- balon içi kart ----------
   function render(text, opts) {
     css();
+    if (!has(text)) return fmt(String(text || ""));
     var parts = parse(text), files = [];
     parts.forEach(function (p) { if (p.t === "code") files.push({ name: p.name, code: p.code, trunc: p.trunc }); });
     var key = "cc" + hash(files.map(function (f) { return f.name + f.code.length + f.code.slice(0, 40); }).join("|"));
@@ -183,7 +220,7 @@
     if (REG.size > 200) REG.delete(REG.keys().next().value);
     var fi = -1, h = "";
     parts.forEach(function (p) {
-      if (p.t === "text") { var s = p.s.replace(/^\s+|\s+$/g, ""); if (s) h += "<span>" + (window.__ccText ? window.__ccText(s) : esc(s)) + "</span>"; return; }
+      if (p.t === "text") { var s = p.s.replace(/^\s+|\s+$/g, ""); if (s) h += fmt(s); return; }
       if (p.t === "comment") {
         h += '<div class="cc-cmt"><div class="cc-ch">' + IC.term + '<b>' + esc(p.name) + '</b><button type="button" class="cc-b" data-cc-copycmt="1" aria-label="Copy">' + I.copy + "</button></div><pre>" + esc(p.code) + "</pre></div>";
         return;
@@ -194,11 +231,11 @@
       }
       fi++;
       var lines = p.code.split("\n"), shown = lines.slice(0, 7).join("\n");
-      h += '<div class="cc-card" data-cc="' + key + '" data-i="' + fi + '"><div class="cc-ch"><span class="cc-ln">' + esc(langOf(p.name)) + "</span><b>" + esc(p.name) + "</b>" +
+      h += '<div class="cc-card" data-cc="' + key + '" data-i="' + fi + '"><div class="cc-ch">' + IC.file + "<b title=\"" + esc(langOf(p.name)) + "\">" + esc(p.name) + "</b>" +
         '<button type="button" class="cc-b" data-cc-act="copy" aria-label="Copy">' + I.copy + '</button><button type="button" class="cc-b" data-cc-act="dl" aria-label="Download">' + I.dl + "</button>" +
         (RUNNABLE[ext(p.name)] ? '<button type="button" class="cc-b cc-go" data-cc-act="run" aria-label="Run">' + I.run + "</button>" : "") +
         '</div><pre class="cc-pv">' + hl(shown, p.name) + (lines.length > 7 ? '\n<i class="cc-c">… +' + (lines.length - 7) + " " + tr("satır", "lines") + "</i>" : "") + "</pre>" +
-        '<button type="button" class="cc-more" data-cc-act="open">' + I.open + "<span>" + tr("Kodu ve önizlemeyi aç", "Open code and preview") + "</span></button>" +
+        '<button type="button" class="cc-more" data-cc-act="open">' + I.open + "<span>" + tr("Aç", "Open") + "</span></button>" +
         (p.trunc ? '<div class="cc-warn">' + IC.err + " " + tr("Cevap yarıda kesilmiş olabilir.", "The reply may have been cut off.") + "</div>" : "") + "</div>";
     });
     return '<div class="cc-wrap" data-cc-wrap="1">' + h + "</div>";
@@ -274,7 +311,10 @@
       ".cc-b{width:30px;height:30px;flex:none;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;padding:0}.cc-b:hover{background:var(--glh)}.cc-b svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.cc-go{color:var(--ok)}" +
       ".cc-card pre,.cc-cmt pre,.cc-pv{margin:0;padding:8px 10px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto;color:var(--fg);tab-size:2}" +
       ".cc-more{display:flex;align-items:center;gap:6px;width:100%;border:0;border-top:1px solid var(--bd);background:transparent;padding:7px 10px;font-size:13px;color:var(--mut)}.cc-more svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}.cc-warn{padding:4px 10px 6px;font-size:12px;color:var(--err)}" +
-      ".cc-plan .cc-pl{list-style:none;margin:0;padding:6px 10px;display:flex;flex-direction:column;gap:8px}.cc-pl li{display:flex;gap:8px;align-items:flex-start;font-size:13px}.cc-pl li>div{display:flex;flex-direction:column;gap:2px;min-width:0}.cc-pl li b{font-weight:600}.cc-pl li span{color:var(--mut);word-break:break-word}.cc-pl li.sk{opacity:.65}.cc-pl .cc-ic{margin-top:2px}.cc-pl select{margin-top:3px;background:var(--fld);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:4px 6px;font:inherit;font-size:12px;max-width:100%}.cc-pw{font-size:12px;color:var(--err)}.cc-pn{padding:8px 10px;font-size:13px;color:var(--err)}.cc-pq{padding:2px 10px 6px;font-size:12px;color:var(--mut)}.cc-pb{display:flex;gap:6px;justify-content:flex-end;padding:0 10px 10px}.cc-pb button{border:1px solid var(--bd);background:none;border-radius:9px;padding:7px 14px;font-size:13px}.cc-pb .pri{background:var(--btn);color:var(--btnt);border-color:transparent}.cc-pb button:disabled{opacity:.4;cursor:default}.cc-ic{flex:none;vertical-align:-3px}.cc-spin{animation:ccspin .8s linear infinite}@keyframes ccspin{to{transform:rotate(360deg)}}.ccp-st{display:inline-flex;align-items:center;gap:5px}.cc-cmt .cc-ch{color:var(--mut)}.cc-cmt .cc-ch b{color:var(--fg)}.cc-warn{display:flex;align-items:center;gap:5px}.cc-c{color:var(--mut);font-style:normal}.cc-s{color:#5bd68a;font-style:normal}.cc-n{color:#e8b25b;font-style:normal}.cc-k{color:#8f78ff;font-style:normal}.cc-t{color:#4fb4ff;font-style:normal}" +
+      ".cc-plan .cc-pl{list-style:none;margin:0;padding:6px 10px;display:flex;flex-direction:column;gap:8px}.cc-pl li{display:flex;gap:8px;align-items:flex-start;font-size:13px}.cc-pl li>div{display:flex;flex-direction:column;gap:2px;min-width:0}.cc-pl li b{font-weight:600}.cc-pl li span{color:var(--mut);word-break:break-word}.cc-pl li.sk{opacity:.65}.cc-pl .cc-ic{margin-top:2px}.cc-pl select{margin-top:3px;background:var(--fld);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:4px 6px;font:inherit;font-size:12px;max-width:100%}.cc-pw{font-size:12px;color:var(--err)}.cc-pn{padding:8px 10px;font-size:13px;color:var(--err)}.cc-pq{padding:2px 10px 6px;font-size:12px;color:var(--mut)}.cc-pb{display:flex;gap:6px;justify-content:flex-end;padding:0 10px 10px}.cc-pb button{border:1px solid var(--bd);background:none;border-radius:9px;padding:7px 14px;font-size:13px}.cc-pb .pri{background:var(--btn);color:var(--btnt);border-color:transparent}.cc-pb button:disabled{opacity:.4;cursor:default}.m:has(.cc-wrap){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}.cc-wrap{width:min(88vw,520px)}.cc-wrap>.md{align-self:flex-start;max-width:100%;background:var(--fld);color:var(--fg);border:1px solid var(--bd);border-radius:14px;padding:8px 12px}.cc-card,.cc-cmt{color:var(--fg)}.cc-card .cc-ch>.cc-ic{color:var(--mut)}" +
+      ".md a{color:#62baff;text-decoration:underline;text-underline-offset:2px;word-break:break-all;cursor:pointer}[data-theme=light] .md a{color:#0a5fb4}.md{white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}.md b{font-weight:700}.md em{font-style:italic}.md-c{font:.88em ui-monospace,Menlo,Consolas,monospace;background:rgba(127,127,160,.2);border-radius:6px;padding:1px 6px}.md-q{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:1.04em}.md-h{display:block;font-weight:700;font-size:1.12em;margin:6px 0 2px}.md-li,.md-ol{display:block;position:relative;padding-inline-start:18px;margin:2px 0}.md-li::before{content:'';position:absolute;inset-inline-start:5px;top:.68em;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.6}.md-ol::before{content:attr(data-n);position:absolute;inset-inline-start:0;opacity:.65}.md-bq{display:block;border-inline-start:3px solid var(--bd);padding-inline-start:9px;color:var(--mut)}" +
+      ".ccp-run{display:inline-flex;align-items:center;gap:5px;flex:none;border:0;border-radius:9px;background:var(--btn);color:var(--btnt);padding:6px 11px;font-size:13px;font-weight:600}.ccp-run[hidden]{display:none}.ccp-run svg{width:13px;height:13px;fill:currentColor;stroke:none}.ccp .ccp-h .nm{flex:0 1 auto;min-width:0;max-width:none}" +
+      ".cc-ic{flex:none;vertical-align:-3px}.cc-spin{animation:ccspin .8s linear infinite}@keyframes ccspin{to{transform:rotate(360deg)}}.ccp-st{display:inline-flex;align-items:center;gap:5px}.cc-cmt .cc-ch{color:var(--mut)}.cc-cmt .cc-ch b{color:var(--fg)}.cc-warn{display:flex;align-items:center;gap:5px}.cc-c{color:var(--mut);font-style:normal}.cc-s{color:#5bd68a;font-style:normal}.cc-n{color:#e8b25b;font-style:normal}.cc-k{color:#8f78ff;font-style:normal}.cc-t{color:#4fb4ff;font-style:normal}[data-theme=light] .cc-s{color:#127a41}[data-theme=light] .cc-n{color:#955800}[data-theme=light] .cc-k{color:#5638d4}[data-theme=light] .cc-t{color:#0a66ab}" +
       ".ccp{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);animation:pop .18s var(--ease)}" +
       ".ccp-h{display:flex;align-items:center;gap:4px;padding:max(8px,env(safe-area-inset-top)) 8px 8px;border-bottom:1px solid var(--bd);background:var(--fld)}" +
       ".ccp-h .nm{font-weight:600;font-size:14px;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-inline:4px 2px}.ccp-h .sp{flex:1}.ccp-st{font-size:12px;color:var(--mut);margin-inline:6px;white-space:nowrap}" +
@@ -303,9 +343,9 @@
     el.innerHTML = '<div class="ccp-h"><button class="cc-b" data-a="x" aria-label="Close">' + I.x + '</button><span class="nm"></span>' +
       '<button class="cc-b" data-a="dl" aria-label="Download">' + I.dl + '</button><button class="cc-b" data-a="copy" aria-label="Copy">' + I.copy + '</button>' +
       '<button class="cc-b" data-a="edit" aria-label="Edit">' + I.edit + '</button><span class="sp"></span><span class="ccp-st"></span>' +
-      '<button class="cc-b cc-go" data-a="run" aria-label="Run">' + I.run + '</button><button class="cc-b" data-a="stop" aria-label="Stop" hidden>' + I.stop + '</button></div>' +
+      '<button class="ccp-run" data-a="run">' + I.run + '<span>' + tr("Çalıştır", "Run") + '</span></button><button class="ccp-run stop" data-a="stop" hidden>' + I.stop + '<span>' + tr("Durdur", "Stop") + '</span></button></div>' +
       '<div class="ccp-files" hidden></div><div class="ccp-tabs"><button data-a="tc" class="on">' + tr("Kod", "Code") + '</button><button data-a="tp">' + tr("Önizleme", "Preview") + '</button></div>' +
-      '<div class="ccp-b"><div class="ccp-l"><div class="ccp-code"></div></div><div class="ccp-r"><div class="ccp-pvbox" style="flex:1;display:flex;flex-direction:column;min-height:0"></div><div class="ccp-in" hidden><span>' + tr("Girdi (input) satırları", "Input lines") + '</span><textarea spellcheck="false"></textarea></div></div></div>';
+      '<div class="ccp-b"><div class="ccp-l"><div class="ccp-code"></div></div><div class="ccp-r"><div class="ccp-pvbox" style="flex:1;display:flex;flex-direction:column;min-height:0"></div><div class="ccp-in" hidden><span>' + tr("Programa yazılacaklar", "Program input") + '</span><textarea spellcheck="false"></textarea></div></div></div>';
     document.body.appendChild(el);
     var $ = function (s) { return el.querySelector(s); };
     var st = $(".ccp-st"), box = $(".ccp-pvbox"), codeBox = $(".ccp-code"), inBox = $(".ccp-in");
@@ -389,7 +429,7 @@
     var e0 = ext(files[cur].name);
     if (autorun) run(); else if (RUNNABLE[e0] && e0 !== "py") run(), setTab("c");
     else if (!RUNNABLE[e0]) note(tr("Bu dil tarayıcıda çalıştırılamaz. Kodu indirip kendi bilgisayarında çalıştırabilirsin.", "This language can't run in the browser. Download it and run it locally."));
-    else note(tr("Python kodunu çalıştırmak için üstteki Çalıştır düğmesine bas.", "Press Run at the top to execute the Python code."), "play");
+    else note(tr("Çalıştır düğmesine basınca çıktı burada görünür.", "Press Run and the output will appear here."), "info");
   }
 
   // ---------- olay yakalama (belge geneli, bir kez) ----------

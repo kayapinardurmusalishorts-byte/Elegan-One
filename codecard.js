@@ -137,6 +137,7 @@
     stop: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>',
     x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+    full: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>',
     open: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>'
   };
 
@@ -231,10 +232,13 @@
       }
       fi++;
       var lines = p.code.split("\n"), shown = lines.slice(0, 7).join("\n");
-      h += '<div class="cc-card" data-cc="' + key + '" data-i="' + fi + '"><div class="cc-ch">' + IC.file + "<b title=\"" + esc(langOf(p.name)) + "\">" + esc(p.name) + "</b>" +
+      var e = ext(p.name), js = !!(opts && opts.plan), html = files.length && parts.some(function (x) { return x.t === "code" && /\.html?$/i.test(x.name); });
+      var doc = /^html?$/.test(e) ? htmlDoc(p, parts.filter(function (x) { return x.t === "code"; })) : e === "svg" ? "<body style='margin:0;display:grid;place-items:center;min-height:100vh;background:#fff'>" + p.code : e === "md" ? mdHtml(p.code) : (/^m?js$/.test(e) && js && !html) ? jsRunner(p.code) : "";
+      h += '<div class="cc-card' + (doc ? " live" : "") + '" data-cc="' + key + '" data-i="' + fi + '"><div class="cc-ch">' + IC.file + "<b title=\"" + esc(langOf(p.name)) + "\">" + esc(p.name) + "</b>" +
         '<button type="button" class="cc-b" data-cc-act="copy" aria-label="Copy">' + I.copy + '</button><button type="button" class="cc-b" data-cc-act="dl" aria-label="Download">' + I.dl + "</button>" +
         (RUNNABLE[ext(p.name)] ? '<button type="button" class="cc-b cc-go" data-cc-act="run" aria-label="Run">' + I.run + "</button>" : "") +
-        '</div><pre class="cc-pv">' + hl(shown, p.name) + (lines.length > 7 ? '\n<i class="cc-c">… +' + (lines.length - 7) + " " + tr("satır", "lines") + "</i>" : "") + "</pre>" +
+        (doc ? '<button type="button" class="cc-b cc-t2" data-cc-act="view">' + tr("Kod", "Code") + '</button><button type="button" class="cc-b" data-cc-act="full" aria-label="' + tr("Tam ekran", "Full screen") + '">' + I.full + "</button>" : "") +
+        "</div>" + (doc ? '<iframe class="cc-live" loading="lazy" sandbox="' + (js ? "allow-scripts allow-forms" : "") + '" referrerpolicy="no-referrer" srcdoc="' + esc(doc) + '"></iframe>' : "") + '<pre class="cc-pv">' + hl(shown, p.name) + (lines.length > 7 ? '\n<i class="cc-c">… +' + (lines.length - 7) + " " + tr("satır", "lines") + "</i>" : "") + "</pre>" +
         '<button type="button" class="cc-more" data-cc-act="open">' + I.open + "<span>" + tr("Aç", "Open") + "</span></button>" +
         (p.trunc ? '<div class="cc-warn">' + IC.err + " " + tr("Cevap yarıda kesilmiş olabilir.", "The reply may have been cut off.") + "</div>" : "") + "</div>";
     });
@@ -326,6 +330,10 @@
       ".ccp-in{border-top:1px solid var(--bd);padding:6px 8px;display:flex;gap:6px;align-items:flex-start;font-size:12px;color:var(--mut)}.ccp-in textarea{flex:1;height:44px;background:var(--fld);border:1px solid var(--bd);border-radius:8px;color:var(--fg);font:12px ui-monospace,monospace;padding:5px 7px;resize:none}" +
       ".ccp-fr{flex:1;width:100%;border:0;background:#fff}.ccp-note{padding:14px;color:var(--mut);font-size:14px;white-space:normal}" +
       "@media(max-width:760px){.ccp-b{grid-template-columns:1fr}.ccp-tabs{display:flex}.ccp-r{display:none}.ccp.pv .ccp-l{display:none}.ccp.pv .ccp-r{display:flex}.ccp-h .nm{max-width:30vw}}";
+    // sayfa temasıyla uyum: renkler balonun yazı renginden türetilir
+    s.textContent += ".cc-card,.cc-cmt{background:color-mix(in srgb,currentColor 5%,transparent);border-color:color-mix(in srgb,currentColor 14%,transparent)}.cc-ch{background:color-mix(in srgb,currentColor 6%,transparent);border-color:color-mix(in srgb,currentColor 12%,transparent)}.cc-card pre,.cc-cmt pre,.cc-pv{color:inherit}" +
+      ".cc-live{display:block;width:100%;height:300px;border:0;background:#fff}.cc-card.live:not(.code) .cc-pv,.cc-card.live:not(.code) .cc-more,.cc-card.code .cc-live{display:none}.cc-b.cc-t2{width:auto;padding:0 8px;font-size:12px;color:inherit}" +
+      ".ccp.full .ccp-l,.ccp.full .ccp-tabs{display:none}.ccp.full .ccp-b{grid-template-columns:1fr}.ccp.full .ccp-r{display:flex}";
     document.head.appendChild(s);
   }
   function closePanel() {
@@ -445,6 +453,8 @@
     if (a === "copy") copy(f.code); else if (a === "dl") download(f.name, f.code);
     else if (a === "open") { css(); openPanel(card.dataset.cc, +card.dataset.i, false); }
     else if (a === "run") { css(); openPanel(card.dataset.cc, +card.dataset.i, true); }
+    else if (a === "full") { openPanel(card.dataset.cc, +card.dataset.i, true); if (panel) panel.el.classList.add("full"); }
+    else if (a === "view") b.textContent = card.classList.toggle("code") ? tr("Önizleme", "Preview") : tr("Kod", "Code");
   }, true);
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-pl]");

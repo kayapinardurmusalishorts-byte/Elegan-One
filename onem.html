@@ -935,7 +935,7 @@ padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,calc(50% - 280px)) ca
         <button class="ib bk" id="sirBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <div class="av sirav"><img src="logo/sirius.png" alt=""></div>
         <div class="tt"><b>Sirius</b><small id="sirSt"></small></div>
-        <div style="margin-inline-start:auto;display:flex"><button class="ib" id="sirVoice" type="button"></button><button class="ib" id="sirClr" type="button" aria-label="Clear"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div>
+        <div style="margin-inline-start:auto;display:flex"><button class="ib" id="sirVoice" type="button"></button><button class="ib" id="sirPlanBtn" type="button" aria-label="Planlı mesajlar" title="Planlı mesajlar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button><button class="ib" id="sirClr" type="button" aria-label="Clear"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div>
       </div>
       <div class="msgs" id="sirMsgs"></div>
       <form class="comp" id="sirComp">
@@ -3928,12 +3928,12 @@ async function sirSend(text,opt){
       files=[sirCtx.data];sirStat(sirCtx.data.name+" dosyası inceleniyor");
     }
     to=setTimeout(()=>ac.abort(),90000);
-    const r=await post(files?{name:myName(),messages:hist,files}:{name:myName(),messages:hist});
+    const r=await post(files?{name:myName(),messages:hist,files}:{name:myName(),messages:hist,plans:planList()});
     const raw=await r.text();
     let d=null;try{d=JSON.parse(raw)}catch(e){}
     if(!r.ok&&d&&d.error==="sirius_blocked"){sirBlockSet(d.until);return}
     if(!r.ok)throw new Error(((d&&d.error)||r.status)+((d&&d.detail)?": "+d.detail:""));
-    const reply=sirClean(d&&typeof d==="object"?(d.reply!=null?d.reply:""):raw);
+    const reply=planApply(sirClean(d&&typeof d==="object"?(d.reply!=null?d.reply:""):raw));
     if(!reply)throw new Error("empty");
     if(d&&d.blocked)sirBlockSet(d.until);
     const am={role:"assistant",text:reply,at:Date.now()};
@@ -4185,6 +4185,60 @@ $("sirFile").onchange=async e=>{
   sirSave();sirRender(true);renderList();
 };
 $("sirBack").onclick=()=>{if(history.state&&history.state.chat)history.back();else closeSir()};
+// ---- Planlı mesajlar (cihazda saklanır; OneM açıkken çalışır, kaçan son görev açılışta gönderilir)
+const PDAY=["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
+const planLoad=()=>{try{const a=JSON.parse(localStorage.getItem(sirKey()+".plans")||"[]");return Array.isArray(a)?a:[]}catch(e){return []}};
+const planSave=a=>{try{localStorage.setItem(sirKey()+".plans",JSON.stringify(a));localStorage.setItem(sirKey()+".plans.dirty",String(Date.now()))}catch(e){}setTimeout(()=>planSync(),1500)};
+const planList=()=>planLoad().map(p=>({id:p.id,title:p.title,time:p.time,days:p.days,prompt:p.prompt}));
+const planWhen=p=>(p.days.length===7?"Her gün":p.days.map(d=>PDAY[d]).join(", "))+" "+p.time;
+function planApply(reply){
+  return reply.replace(/\/\/\/code<plan\.sirius>\s*([\s\S]*?)(\n\s*\/\/\/|$)/g,(all,js)=>{
+    let j;try{j=JSON.parse(js.trim())}catch(e){return "Plan okunamadı, tekrar söyler misin?"}
+    let a=planLoad();const out=[];
+    for(const id of [].concat(j.remove||[])){const p=a.find(x=>x.id===id);if(p){a=a.filter(x=>x!==p);out.push("🗑 Silindi: "+p.title)}}
+    for(const n of [].concat(j.add||[])){
+      if(!n||!/^([01]\d|2[0-3]):[0-5]\d$/.test(n.time)||!n.prompt||a.length>=10){out.push("Plan eklenemedi (saat hatalı ya da 10 plan sınırı).");continue}
+      let days=[...new Set([].concat(n.days||[]).filter(d=>Number.isInteger(d)&&d>=0&&d<7))].sort();
+      if(!days.length)days=[0,1,2,3,4,5,6];
+      const p={id:Math.random().toString(36).slice(2,7),title:String(n.title||"Planlı mesaj").slice(0,60),time:n.time,days,prompt:String(n.prompt).slice(0,600),last:Date.now(),log:[]};
+      a.push(p);out.push("⏰ Eklendi: "+p.title+" ("+planWhen(p)+")");
+    }
+    planSave(a);return out.join("\n");
+  }).trim();
+}
+let planBusy=false;
+const planDirty=()=>sirKey()+".plans.dirty";
+async function planSync(){
+  if(planBusy||sirBusy||!me||!auth.currentUser||!navigator.onLine)return;
+  planBusy=true;
+  try{
+    sirLoad();
+    const local=planList(),dirty=localStorage.getItem(planDirty())||"";
+    const body={name:myName(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone};
+    if(dirty)body.set=local;
+    if(local.length)body.ctx=sirMsgs.slice(-10).map(m=>({role:m.role,content:sirClean(m.text).slice(0,800)}));
+    const call=async b=>{const r=await fetch(SIRIUS_URL.replace(/\/$/,"")+"/plans",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await auth.currentUser.getIdToken()},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);return r.json()};
+    let d=await call(body);
+    if(!d.known&&!dirty&&local.length)d=await call({...body,set:local});   // eski cihaz planlarını sunucuya taşı
+    if((localStorage.getItem(planDirty())||"")===dirty){localStorage.removeItem(planDirty());localStorage.setItem(sirKey()+".plans",JSON.stringify(d.plans))}
+    for(const m of d.inbox||[])sirMsgs.push({role:"assistant",text:m.text,at:m.at,...(m.src&&m.src.length?{src:m.src}:{})});
+    if((d.inbox||[]).length){sirSave();if(sirOpen)sirRender(true);renderList()}
+  }catch(e){console.warn("plan",e)}finally{planBusy=false}
+}
+setTimeout(planSync,4000);
+setInterval(()=>{if(!document.hidden)planSync()},60000);
+document.addEventListener("visibilitychange",()=>planSync());
+$("sirPlanBtn").onclick=()=>{
+  const g=document.createElement("dialog");
+  g.style.cssText="width:min(420px,92vw);border:1px solid #8884;border-radius:18px;background:#14151c;color:#fff;padding:16px";
+  const draw=()=>{
+    const a=planLoad();
+    g.innerHTML="<b>Planlı mesajlar</b>"+(a.map(p=>`<div style="display:flex;gap:10px;margin-top:12px"><div style="flex:1;min-width:0"><div>${esc(p.title)}</div><small style="opacity:.6">${esc(planWhen(p))} · ${esc(p.prompt)}</small></div><button type="button" data-del="${esc(p.id)}">Sil</button></div>`).join(""))+
+      `<p style="opacity:.6;font-size:13px">Eklemek için Sirius'a yaz: “Her gün 08:00'de bugün ne yemeliyim, diyet önerisi ver.” Uygulama kapalıyken bildirim olarak gelir (bildirim izni açık olmalı).</p><button type="button" data-x>Kapat</button>`;
+  };
+  g.onclick=e=>{const id=e.target.dataset.del;if(id){planSave(planLoad().filter(p=>p.id!==id));draw()}else if(e.target.hasAttribute("data-x"))g.close()};
+  g.onclose=()=>g.remove();draw();document.body.appendChild(g);g.showModal();
+};
 $("sirClr").onclick=async()=>{sirStopVoice();sirLoad();if(!sirMsgs.length)return;if(!await uiAsk(dt("sirClrQ")))return;sirMsgs=[];sirCtx=null;sirChip(null);sirSave();sirRender(true);renderList()};
 // ---- aramayı küçült (sohbete dön) / hoparlör-ahize
 function setMb(v){const r=document.documentElement;r.style.setProperty("--mb",v?v+"px":"0px");r.classList.toggle("mb",!!v)}
@@ -4807,6 +4861,7 @@ const ntU8=b=>{b=b.replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";r
 const ntB64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 function ntOn(){return store.get("ntf")==="1"&&("Notification" in window)&&Notification.permission==="granted"}
 function openById(id){
+  if(id==="sirius"){openSirius();return true}
   const x=chats.find(z=>z.id===id);
   if(!x)return false;
   x.group?openGroup(x):x.club?openClub(x):openChat(x);

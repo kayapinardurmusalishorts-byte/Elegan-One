@@ -4,7 +4,7 @@ const cv=document.createElement("canvas"),g=cv.getContext("2d");
 cv.style.cssText="position:fixed;left:0;top:0;pointer-events:none;z-index:2147483000";
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches,STEP=5,MAXD=8;
 const get=()=>{try{return localStorage.getItem("kar")!=="0"}catch(e){return true}};
-let on=false,raf=0,W=0,H=0,targets=[],scanAt=0,last=0,mouse=null,prev=null,drag=null,snow=new Map(),flip=false,chunkAt=0,tilt=0,slip=0,holes=[],shot=null,gameAt=0,down=null;
+let on=false,raf=0,W=0,H=0,targets=[],scanAt=0,last=0,mouse=null,prev=null,drag=null,snow=new Map(),flip=false,chunkAt=0,tilt=0,slip=0,holes=[],shot=null,gameAt=0,down=null,throws=[];
 let flakes=[],balls=[],men=[],puffs=[];
 const $=s=>document.querySelector(s);
 const comp=()=>{const e=$("#comp"),r=e&&e.getBoundingClientRect();return r&&r.width&&!e.hidden&&hit(e,r)?r:null};
@@ -73,42 +73,60 @@ function snowman(m,c,now,dt){
   const dx=m.to-m.x,walk=!free&&Math.abs(dx)>1;
   if(walk)m.x+=Math.sign(dx)*Math.min(Math.abs(dx),45*dt);
   if(!free)m.x=Math.max(c.left+R,Math.min(c.right-R,m.x));
-  const x=m.x,y=free?m.y:(m.y=c.top-R+3)-(walk?Math.abs(Math.sin(now/90))*4:0),hy=y-R*.85-h*.55;
+  const cheer=now<m.cheer,pose=m.pose;
+  if(!free)m.y=c.top-R+3;
+  const x=m.x,y=m.y-(walk?Math.abs(Math.sin(now/90))*4:cheer?Math.abs(Math.sin(now/130))*R*.6:0),hy=y-R*.85-h*.55;
   const lying=now<m.down;
   g.save();
+  if(pose&&!free){g.translate(x,y+R);g.rotate(pose.lean);g.translate(-x,-(y+R))}
   if(lying){g.translate(x,y+R-h*.8);g.rotate(1.45*m.side);g.translate(-x,-(y+R))}
   g.strokeStyle="#6b5142";g.lineWidth=Math.max(1.5,R/9);g.lineCap="round";
-  const wave=(now+m.phase)%7000<1600||(shot&&shot.a===m&&shot.p<.25);
-  line(x-R*.8,y-R*.2,x-R*1.6,y-R*.45);
-  if(wave)line(x+R*.8,y-R*.2,x+R*1.35,y-R*.8,x+R*(1.45+Math.sin(now/110)*.35),y-R*1.55);
-  else line(x+R*.8,y-R*.2,x+R*1.6,y-R*.45);
-  paint();g.beginPath();blob(x,y,R,m.s1,1);blob(x,hy,h,m.s2,1);blob(x,y-R*.82,Math.min(h,R)*.6,0,1);g.fill("nonzero");g.shadowBlur=0;
+  const wave=(now+m.phase)%7000<1600;
+  const arm=(sd,th)=>{const [hx,hy2]=hand({x,y,R},sd,th);line(x+sd*R*.8,y-R*.2,hx,hy2);line(hx,hy2,hx+sd*Math.cos(th-.7)*R*.3,hy2+Math.sin(th-.7)*R*.3);line(hx,hy2,hx+sd*Math.cos(th+.7)*R*.3,hy2+Math.sin(th+.7)*R*.3)};
+  for(const sd of [-1,1])arm(sd,pose&&pose.d===sd?pose.th:cheer?-1.1:wave&&sd>0?-1+Math.sin(now/110)*.35:-.35);
+  const sh=g.createRadialGradient(x-R*.4,hy-h*.4,h*.2,x,y-R*.4,R*2.2);sh.addColorStop(0,"#fff");sh.addColorStop(.6,"#eef3fa");sh.addColorStop(1,"#c4d3e8");
+  paint();g.fillStyle=sh;g.beginPath();blob(x,y,R,m.s1,1);blob(x,hy,h,m.s2,1);blob(x,y-R*.82,Math.min(h,R)*.6,0,1);g.fill("nonzero");g.shadowBlur=0;
+  const hue=m.s1*37%360;g.strokeStyle=g.fillStyle=`hsl(${hue} 65% 48%)`;g.lineWidth=h*.32;
+  line(x-h*.7,hy+h*.78,x,hy+h*.98,x+h*.7,hy+h*.78);line(x+h*.35,hy+h*.95,x+h*.55,hy+h*1.6);
+  g.fillStyle="#2b3242";g.fillRect(x-h*.95,hy-h*.9,h*1.9,h*.2);g.fillRect(x-h*.6,hy-h*1.7,h*1.2,h*.85);
+  g.fillStyle=`hsl(${hue} 65% 48%)`;g.fillRect(x-h*.6,hy-h*1.1,h*1.2,h*.2);
   const look=(shot&&{x:(shot.a===m?shot.b:shot.a).x,y:hy})||mouse||{x:x+(walk?Math.sign(dx)*99:0),y:hy},an=Math.atan2(look.y-hy,look.x-x);
   const lx=Math.cos(an)*h*.16,ly=Math.sin(an)*h*.16;
   g.fillStyle="#26303a";circle(x-h*.34+lx,hy-h*.18+ly,h*.13);circle(x+h*.34+lx,hy-h*.18+ly,h*.13);
   circle(x,y-R*.3,R*.09);circle(x,y+R*.15,R*.09);
   g.fillStyle="#e8813a";g.beginPath();g.moveTo(x+lx,hy+ly);g.lineTo(x+lx*5.5,hy+h*.16+ly*4);g.lineTo(x+lx,hy+h*.25+ly);g.fill();
   g.restore();
+  if(lying){g.fillStyle="#ffd65a";for(let i=0;i<3;i++){const q=now/250+i*2.1;circle(x+m.side*R+Math.cos(q)*R*.7,y-R*.6+Math.sin(q)*R*.25,2.5)}}
 }
-/* İki kardan adam kartopu oynar: birkaç atış ıskalar, sonuncusu devirir */
+/* Kartopu savaşı: eğil, yerden kar al, kolu çevir, at; diğeri kaçmak için eğilsin */
+const hand=(m,d,th)=>[m.x+d*(m.R*.8+Math.cos(th)*m.R*.95),m.y-m.R*.2+Math.sin(th)*m.R*.95];
 function game(c,now,dt){
+  for(const m of men)m.pose=null;
   const ready=men.filter(m=>!m.held&&!m.fall&&!(now<m.down));
   if(!shot){
-    if(ready.length<2){gameAt=now+4000;return}
+    if(ready.length<2){gameAt=now+3000;return}
     if(now<gameAt)return;
-    shot={a:ready[0],b:ready[1],p:0,n:0,total:3+(Math.random()*3|0),miss:40};
+    shot={a:ready[0],b:ready[1],t:0,n:0,total:3+(Math.random()*3|0),s:Math.random()*99,miss:40};
   }
   const {a,b}=shot;
   if(!men.includes(a)||!men.includes(b)||a.fall||b.fall||a.held||b.held){shot=null;return}
-  shot.p+=dt/1.1;
-  const last=shot.n===shot.total-1,p=Math.min(1,shot.p),tx=b.x+(last?0:shot.miss);
-  const y0=c.top-a.R*2,top=Math.min(260,Math.max(60,c.top-90));
-  const x=a.x+(tx-a.x)*p,y=y0-Math.sin(p*Math.PI)*top+(last?0:p*p*a.R*2);
-  paint();blob(x,y,7,shot.n+2,0,p*12);g.shadowBlur=0;
+  shot.t+=dt;
+  const t=shot.t,d=Math.sign(b.x-a.x)||1,br=Math.max(5,a.R*.3),last=shot.n===shot.total-1;
+  let th,lean=0;
+  if(t<.7){const q=Math.sin(t/.7*Math.PI/2);th=.2+1.2*q;lean=d*.55*q}
+  else if(t<1.1){const q=(t-.7)/.4;th=1.4-1.7*q;lean=d*.55*(1-q)}
+  else if(t<1.6){const q=(t-1.1)/.5;th=-.3-q*q*6.8;lean=-d*.2*Math.sin(q*Math.PI)}
+  else{th=-.3;lean=d*.2*Math.max(0,1-(t-1.6)*3)}
+  a.pose={d,th,lean};
+  if(t<1.6){if(t>.55){const [x,y]=hand(a,d,th),cs=Math.cos(lean),sn=Math.sin(lean),py=a.y+a.R,ox=x-a.x,oy=y-py;shot.from=[a.x+ox*cs-oy*sn,py+ox*sn+oy*cs];shot.ball=[...shot.from,br,0]}else shot.ball=null;return}
+  const p=Math.min(1,(t-1.6)/1.1),[x0,y0]=shot.from,tx=b.x+(last?0:shot.miss),ty=b.y-b.R-(last?b.h*.5:-b.R);
+  const x=x0+(tx-x0)*p,y=y0+(ty-y0)*p-Math.sin(p*Math.PI)*Math.min(230,Math.max(50,c.top-90));
+  shot.ball=[x,y,br,p*14];
+  if(!last&&p>.55)b.pose={d:-d,th:.3,lean:d*.5*Math.sin((p-.55)/.45*Math.PI)};
   if(p<1)return;
-  for(let i=0;i<9;i++)puffs.push({x,y,r:2,vx:(Math.random()-.5)*160,vy:-Math.random()*150});
-  if(last){b.down=now+4000;b.side=b.x>a.x?1:-1;shot=null;gameAt=now+12000;return}
-  shot={...shot,a:b,b:a,p:0,n:shot.n+1,miss:(Math.random()<.5?-1:1)*(35+Math.random()*30)};
+  for(let i=0;i<14;i++)puffs.push({x,y,r:1.5+Math.random()*2.5,vx:(Math.random()-.5)*200,vy:-Math.random()*180});
+  if(last){b.down=now+4500;b.side=d;a.cheer=now+2200;shot=null;gameAt=now+11000;return}
+  shot={a:b,b:a,t:0,n:shot.n+1,total:shot.total,s:Math.random()*99,miss:(Math.random()<.5?-1:1)*(b.R+30)};
 }
 function frame(now){
   if(!on)return;raf=requestAnimationFrame(frame);
@@ -126,7 +144,7 @@ function frame(now){
   for(const p of puffs){p.vy+=(flip?-700:700)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.s?blob(p.x,p.y,p.r,p.s):circle(p.x,p.y,p.r)}
   slip+=Math.abs(tilt)*14*dt;const steps=slip|0;slip-=steps;
   if(steps&&!flip)slide(steps);
-  if(!flip&&now-flown>1500){caps(dt);if(now>chunkAt){chunk();chunkAt=now+3000+Math.random()*4000}}
+  if(!flip){caps(dt);if(now>chunkAt){chunk();chunkAt=now+3000+Math.random()*4000}}
   const c=flip?null:comp();
   if(c){
     if(drag&&drag.grow)drag.b.r=Math.min(48,drag.b.r+18*dt);
@@ -138,8 +156,24 @@ function frame(now){
   }
   const base=$("#comp"),br=base&&!base.hidden&&base.getBoundingClientRect();
   if(br&&br.width){
-    for(const m of men)snowman(m,br,now,dt);
     if(c)game(c,now,dt);
+    // arada sırada gezintiye çıkarlar
+    for(const m of men){
+      if(!m.roam)m.roam=now+3000+Math.random()*6000;
+      const busy=shot&&(shot.a===m||shot.b===m);
+      if(busy&&m.roam>now+2000)m.roam=now+Math.random()*800;
+      if(now>m.roam&&!m.held&&!m.fall&&!(now<m.down)){
+        // atışırken kısa adımlarla yer değiştirir, diğer zaman uzağa yürür
+        const min=br.left+m.R,max=Math.max(min,br.right-m.R);
+        m.to=busy?Math.max(min,Math.min(max,m.x+(Math.random()-.5)*160)):min+Math.random()*(max-min);
+        m.roam=now+(busy?900+Math.random()*1500:7000+Math.random()*10000);
+      }
+    }
+    if(c)bored(now);
+    for(const m of men)snowman(m,br,now,dt);
+    if(c)flying(c,now,dt);
+    if(c&&shot&&shot.ball){const [x,y,r,q]=shot.ball;paint();blob(x,y,r,shot.s,0,q);g.shadowBlur=0}
+    
     men=men.filter(m=>!(m.fall&&m.y>H+80));
   }
   g.shadowBlur=0;
@@ -174,6 +208,7 @@ function move(x,y){
     // karın üstünde yuvarlandıkça büyür; yukarı kaldırınca büyümez
     if(c&&x>=c.left&&x<=c.right&&y>c.top-b.r*2-20&&y<c.top+40){b.r=Math.min(48,b.r+Math.abs(x-b.x)*.04);b.y=c.top-b.r+3}else b.y=y;
     b.a+=(x-b.x)/b.r;b.x=x;
+    const n=performance.now(),el=Math.max(16,n-(b.t||n-16));b.vx=(x-(b.px??x))/el*1000;b.vy=(y-(b.py??y))/el*1000;b.t=n;b.px=x;b.py=y;
   }return}
   if(on)sweep(x,y);
 }
@@ -182,40 +217,81 @@ function drop(){
   if(drag.m){const m=drag.m,el=$("#comp"),r=el.getBoundingClientRect();drag=null;m.held=false;
     if(m.x<r.left||m.x>r.right||m.y-m.R>r.top){m.fall=true;m.vy=0}return}
   const b=drag.b;drag=null;
+  const cr=comp();
+  if(cr&&b.t&&performance.now()-b.t<150&&b.y<cr.top-b.r-15&&Math.hypot(b.vx,b.vy)>250){
+    const k=Math.min(1,1400/Math.hypot(b.vx,b.vy));
+    balls=balls.filter(z=>z!==b);throws.push({x:b.x,y:b.y,vx:b.vx*k,vy:b.vy*k,r:b.r,s:b.s,a:0});return;
+  }
+  b.t=0;b.px=b.py=undefined;
   const o=balls.find(o=>o!==b&&Math.abs(o.x-b.x)<o.r+b.r);
   if(!o)return;
   balls=balls.filter(z=>z!==o&&z!==b);
   const R=Math.max(o.r,b.r),h=Math.min(o.r,b.r,R*.8);
   gameAt=performance.now()+4000;men.push({R,h,x:o.x,to:o.x,y:0,down:0,side:1,s1:(o.r>b.r?o:b).s,s2:(o.r>b.r?b:o).s,phase:Math.random()*7000});if(men.length>5)men.shift();
 }
-function clearAll(){snow=new Map();balls=[];men=[];scanAt=0}
+function clearAll(){snow=new Map();balls=[];men=[];throws=[];scanAt=0}
 addEventListener("pointerdown",e=>{if(grab(e.clientX,e.clientY))e.preventDefault()},true);
 addEventListener("pointermove",e=>{if(e.pointerType==="mouse")move(e.clientX,e.clientY)},true);
 addEventListener("pointerup",drop,true);
 addEventListener("touchstart",e=>{if(drag)e.preventDefault()},{passive:false,capture:true});
-addEventListener("touchmove",e=>{const t=e.touches[0];if(drag)e.preventDefault();move(t.clientX,t.clientY)},{passive:false,capture:true});
+addEventListener("touchmove",e=>{const t=e.touches[0];if(drag){e.preventDefault();move(t.clientX,t.clientY)}else mouse={x:t.clientX,y:t.clientY}},{passive:false,capture:true});
 addEventListener("touchend",drop,true);addEventListener("touchcancel",drop,true);
 /* Ekranı hızla aşağı kaydırınca karlar uçar */
 let tp=null,flown=0;
-function fly(){
-  const now=performance.now();if(!on||now-flown<700)return;flown=now;
+function fly(scope,f=1){
+  if(!on)return;
   for(const {e,k} of targets){
+    if(scope&&!scope.contains(e))continue;
     const r=e.getBoundingClientRect(),a=snow.get(k);
     for(let i=0;i<a.length;i++){
-      if(a[i]>1&&puffs.length<400)puffs.push({x:r.left+Math.min(i*STEP,r.width),y:r.top-a[i]/2,r:1.5+a[i]/4,vx:(Math.random()-.5)*260,vy:-80-Math.random()*260});
+      if(a[i]<=1)continue;
+      const lost=a[i]*(scope?f*.6:1);a[i]-=lost;
+      if(Math.random()<.2+f*.8&&puffs.length<400)puffs.push({x:r.left+Math.min(i*STEP,r.width),y:r.top-a[i],r:1+lost/3,vx:(Math.random()-.5)*220*f,vy:-(30+Math.random()*280)*f});
     }
   }
-  snow=new Map();scanAt=0;
+}
+const scroller=n=>{for(;n&&n!==document.body;n=n.parentElement)if(n.id==="msgs"||(n.scrollHeight>n.clientHeight+8&&/auto|scroll/.test(getComputedStyle(n).overflowY)))return n;return null};
+function scrolled(node,v){
+  const sc=scroller(node),now=performance.now();
+  if(!sc||v<.6||now-flown<140)return;flown=now;fly(sc,Math.min(1,(v-.6)/2.4));
 }
 addEventListener("touchstart",e=>{const t=e.touches[0];tp={x:t.clientX,y:t.clientY,t:e.timeStamp}},{passive:true,capture:true});
 addEventListener("touchmove",e=>{
   const t=e.touches[0];if(!tp||drag)return;
-  const dt=e.timeStamp-tp.t;if(dt<50)return;
+  const dt=e.timeStamp-tp.t;if(dt<40)return;
   const dx=t.clientX-tp.x,dy=t.clientY-tp.y;
-  if(dy/dt>.9&&dy>Math.abs(dx)*1.3)fly();
+  if(dy>Math.abs(dx))scrolled(e.target,dy/dt);
+  else if(Math.abs(dx)>Math.abs(dy)*1.5&&on)sweep(t.clientX,t.clientY);
   tp={x:t.clientX,y:t.clientY,t:e.timeStamp};
 },{passive:true,capture:true});
-addEventListener("wheel",e=>{if(e.deltaY<-70)fly()},{passive:true,capture:true});
+addEventListener("wheel",e=>{if(e.deltaY<0)scrolled(e.target,-e.deltaY/40)},{passive:true,capture:true});
+const shatter=(x,y,r)=>{for(let i=0;i<8+r/2&&puffs.length<400;i++)puffs.push({x,y,r:1+Math.random()*r*.25,vx:(Math.random()-.5)*260,vy:-Math.random()*220})};
+/* Havadaki toplar: bizimkiler kardan adamı devirir, onlarınki imlece çarpınca parçalanır */
+function flying(c,now,dt){
+  throws=throws.filter(t=>{
+    t.vy+=900*dt;t.x+=t.vx*dt;t.y+=t.vy*dt;t.a+=t.vx*dt/t.r;
+    if(!t.from){
+      const m=men.find(m=>!m.fall&&!m.held&&!(now<m.down)&&(Math.hypot(t.x-m.x,t.y-m.y)<t.r+m.R||Math.hypot(t.x-m.x,t.y-(m.y-m.R*.85-m.h*.55))<t.r+m.h));
+      if(m){m.down=now+4500;m.side=Math.sign(t.vx)||1;shatter(t.x,t.y,t.r);return false}
+    }else if(mouse&&Math.hypot(t.x-mouse.x,t.y-mouse.y)<t.r+14){shatter(t.x,t.y,t.r*2);return false}
+    if(t.vy>0&&t.y>c.top-t.r&&t.x>c.left&&t.x<c.right){shatter(t.x,c.top,t.r);return false}
+    if(t.y>H+50||t.x<-50||t.x>W+50)return false;
+    paint();blob(t.x,t.y,t.r,t.s,0,t.a);g.shadowBlur=0;return true;
+  });
+}
+/* Canı sıkılan kardan adam imlece kartopu atar */
+function bored(now){
+  for(const m of men){
+    if(!m.bored)m.bored=now+6000+Math.random()*8000;
+    if(now<m.bored||!mouse)continue;
+    if(m.held||m.fall||now<m.down||(shot&&(shot.a===m||shot.b===m))){m.bored=now+3000;continue}
+    const q=(now-m.bored)/600,d=Math.sign(mouse.x-m.x)||1;
+    if(q<1){m.pose={d,th:1.4-q*q*7.7,lean:d*.2*Math.sin(q*Math.PI)};continue}
+    const x=m.x+d*m.R*1.3,y=m.y-m.R,T=.9;
+    throws.push({x,y,vx:(mouse.x-x)/T,vy:(mouse.y-y-450*T*T)/T,r:Math.max(5,m.R*.3),s:Math.random()*99,a:0,from:m});
+    m.bored=now+9000+Math.random()*12000;
+  }
+}
 /* Arada bir biriken karın bir parçası topak halinde düşer */
 function chunk(){
   const ok=targets.filter(t=>{const a=snow.get(t.k);return a&&a.some(v=>v>4)});
@@ -233,7 +309,7 @@ addEventListener("devicemotion",e=>{
   if(!down){if(Math.hypot(x,y)<5)return;down=Math.abs(x)>Math.abs(y)?[Math.sign(x),0]:[0,Math.sign(y)]}
   const d=x*down[0]+y*down[1],side=-x*down[1]+y*down[0];
   tilt=Math.abs(side)<1.2?0:Math.max(-1,Math.min(1,side/5));
-  if(!flip&&d<-7){flown=0;fly();flip=true;puffs.forEach(p=>{p.vy=-Math.random()*120;p.vx*=.3})}
+  if(!flip&&d<-7){fly();flip=true;puffs.forEach(p=>{p.vy=-Math.random()*120;p.vx*=.3})}
   else if(flip&&d>-2){flip=false;puffs=[]}
 });
 addEventListener("orientationchange",()=>{down=null;tilt=0;flip=false});

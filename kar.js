@@ -4,6 +4,7 @@ const cv=document.createElement("canvas"),g=cv.getContext("2d");
 cv.style.cssText="position:fixed;left:0;top:0;pointer-events:none;z-index:2147483000";
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches,STEP=5,MAXD=8;
 const get=()=>{try{return localStorage.getItem("kar")!=="0"}catch(e){return true}};
+let spd=1;try{spd=+localStorage.getItem("karHiz")||1}catch(e){}
 let on=false,raf=0,W=0,H=0,targets=[],scanAt=0,last=0,mouse=null,prev=null,drag=null,snow=new Map(),flip=false,chunkAt=0,tilt=0,slip=0,holes=[],shot=null,gameAt=0,down=null,throws=[];
 let flakes=[],balls=[],men=[],puffs=[];
 const $=s=>document.querySelector(s);
@@ -28,13 +29,28 @@ function findHoles(){
   for(const b of document.querySelectorAll("button")){const r=b.getBoundingClientRect();
     if(r.width&&r.width<90&&r.top<cr.top-2&&r.bottom>cr.top+2&&hit(b,r))holes.push({x:r.left+r.width/2,y:r.top+r.height/2,r:Math.max(r.width,r.height)/2+3})}
 }
+/* Kar yalnızca tanecik bir yüzeye değdiğinde birikir */
+function land(f){
+  for(const {k,rad,rect:r} of targets){
+    if(!r||f.x<r.left||f.x>r.right)continue;
+    const x=f.x-r.left,edge=Math.min(x,r.width-x);
+    if(rad>12&&edge<rad*.3)continue;
+    const y=r.top+(edge<rad?rad-Math.sqrt(rad*rad-(rad-edge)**2):0);
+    if(f.py>=y||f.y<y)continue;
+    const a=snow.get(k),i=Math.round(x/STEP),max=Math.min(MAXD,r.width/5);
+    for(const [d,v] of [[-2,.4],[-1,1],[0,1.8],[1,1],[2,.4]])if(i+d>=0&&i+d<a.length)a[i+d]=Math.min(max,a[i+d]+v*f.r/1.7);
+    return Math.random()<.6; // bazıları süzülüp alttaki yüzeylere de ulaşır
+  }
+  return false;
+}
 function caps(dt){
-  for(const {e,k,rad} of targets){
+  for(const t of targets){
+    const {e,k,rad}=t;
     const r=e.getBoundingClientRect(),a=snow.get(k);
-    if(!e.isConnected||!r.width)continue;
+    t.rect=null;if(!e.isConnected||!r.width)continue;
+    t.rect=r;
     const n=Math.min(a.length,Math.ceil(r.width/STEP)+1),max=Math.min(MAXD,r.width/5),pts=[];
     for(let i=0;i<n;i++){
-      if(Math.random()<dt*.14)a[i]=Math.min(max,a[i]+.5+Math.random()*.6);
       const x=Math.min(i*STEP,r.width),edge=Math.min(x,r.width-x);
       const y=edge<rad?rad-Math.sqrt(rad*rad-(rad-edge)**2):0;
       const d=y>rad*.3&&rad>12?0:((a[i-1]||a[i])+a[i]*2+(a[i+1]||a[i]))/4*Math.min(1,.25+edge/10);
@@ -150,8 +166,9 @@ function frame(now){
   if(now>scanAt){scan();findHoles();scanAt=now+600}
   g.clearRect(0,0,W,H);paint();
   for(const f of flip?[]:flakes){
-    f.y+=f.v*dt;f.x=(f.x+(Math.sin(now/900+f.p)*10+tilt*120)*dt+W)%W;
+    f.py=f.y;f.y+=f.v*dt*spd;f.x=(f.x+(Math.sin(now/900+f.p)*10+tilt*120)*dt+W)%W;
     if(f.y>H){f.y=-5;f.x=Math.random()*W}
+    if(land(f)){f.y=-5;f.x=Math.random()*W;continue}
     circle(f.x,f.y,f.r);
   }
   puffs=puffs.filter(p=>p.y<H+20&&p.y>-20);
@@ -345,9 +362,9 @@ function set(v){
   cancelAnimationFrame(raf);on=v;
   if(!v){clearAll();flakes=[];puffs=[];cv.remove();return}
   document.body.appendChild(cv);resize();
-  flakes=calm?[]:Array.from({length:Math.min(90,innerWidth/9|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*1.8,v:18+Math.random()*30,p:Math.random()*7}));
+  flakes=calm?[]:Array.from({length:Math.min(150,innerWidth/6|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*1.8,v:18+Math.random()*30,p:Math.random()*7}));
   last=performance.now();raf=requestAnimationFrame(frame);
 }
-window.OneMKar={get,set:v=>{set(v);if(v)motion()}};
+window.OneMKar={speed:()=>spd,setSpeed:v=>{spd=+v;try{localStorage.setItem("karHiz",v)}catch(e){}},get,set:v=>{set(v);if(v)motion()}};
 watch();set(get());
 })();

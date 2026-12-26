@@ -5,11 +5,37 @@
 const PAGE = "onem.html";
 const IOS = /iPhone|iPad|iPod/.test(self.navigator.userAgent) || (/Macintosh/.test(self.navigator.userAgent) && (self.navigator.maxTouchPoints || 0) > 1);
 
-self.addEventListener("install", () => self.skipWaiting());
+// Çevrimdışı kullanım: uygulama dosyaları önbellekte tutulur
+const SHELL = "onem-shell-v1";
+const FILES = ["onem.html", "codecard.js", "kar.js", "manifest.json", "logo/onemap.png", "logo/onem_fav_w.png", ...["https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js", "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js", "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js"]];
+self.addEventListener("install", e => e.waitUntil((async () => {
+  const c = await caches.open(SHELL);
+  await Promise.allSettled(FILES.map(f => c.add(new Request(f, { cache: "reload" }))));
+  await self.skipWaiting();
+})()));
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 
-// Boş fetch dinleyicisi: ağ isteklerine karışmaz, ama eski Chrome sürümlerinde "uygulamayı yükle" ölçütünü sağlar
-self.addEventListener("fetch", () => {});
+self.addEventListener("fetch", e => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== "GET" || r.headers.has("range")) return;
+  const lib = /^(www\.gstatic\.com|fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)$/.test(u.hostname);
+  const own = u.origin === self.location.origin;
+  if (!lib && !own) return;
+  e.respondWith((async () => {
+    const c = await caches.open(SHELL), nav = r.mode === "navigate";
+    const hit = () => c.match(r, { ignoreSearch: nav });
+    if (lib) { const h = await hit(); if (h) return h; }
+    try {
+      const res = await fetch(r);
+      if (res.status === 200 || res.type === "opaque") c.put(r, res.clone()).catch(() => {});
+      return res;
+    } catch (err) {
+      const h = await hit();
+      if (h) return h;
+      throw err;
+    }
+  })());
+});
 
 // Kişi/grup fotoğrafları: sayfa postMessage ile verir, burada Cache API'de sohbet kimliğiyle saklanır
 const AV = "onem-av";

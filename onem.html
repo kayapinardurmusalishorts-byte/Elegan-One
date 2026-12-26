@@ -966,6 +966,7 @@ padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,calc(50% - 280px)) ca
 <div class="sheet" id="sheet" hidden><div class="shb"><div class="shh"><b id="sht"></b><button class="ib" id="shx" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="shc" id="shc"></div></div></div>
 
 <script src="codecard.js" defer></script>
+<script src="kar.js" defer></script>
 <style>
 .m.typ.wk .wkd{gap:9px;min-height:22px}
 .m.typ.wk .orb{position:relative;flex:none;width:22px;height:22px;background:none;border-radius:0;animation:none}
@@ -1045,7 +1046,7 @@ new MutationObserver(scan).observe(document.getElementById("app")||document.body
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut,updateProfile,linkWithPopup,sendPasswordResetEmail,GoogleAuthProvider,GithubAuthProvider,FacebookAuthProvider,OAuthProvider} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import {getFirestore,initializeFirestore,doc,setDoc,getDoc,updateDoc,addDoc,deleteDoc,collection,query,orderBy,limit,onSnapshot,writeBatch,increment,serverTimestamp,arrayUnion,arrayRemove,deleteField,Timestamp,getCountFromServer,getDocs,where,documentId,persistentLocalCache,persistentMultipleTabManager} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import {getFirestore,initializeFirestore,doc,setDoc,getDoc,updateDoc,addDoc,deleteDoc,collection,query,orderBy,limit,onSnapshot,writeBatch,increment,serverTimestamp,arrayUnion,arrayRemove,deleteField,Timestamp,getCountFromServer,getDocs,where,documentId,persistentLocalCache,persistentMultipleTabManager,waitForPendingWrites} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const app=initializeApp({apiKey:"AIzaSyBLpM7If5-y1UJqkrtPzI4Ie_5kNEpMem0",authDomain:"elegan-one.firebaseapp.com",projectId:"elegan-one",storageBucket:"elegan-one.firebasestorage.app",messagingSenderId:"338807229720",appId:"1:338807229720:web:2c53e96342176983e3626d"});
 const auth=getAuth(app);
@@ -1678,8 +1679,11 @@ async function sendTo(tg,extra,tx){
     b.set(doc(collection(db,"groups",tg.id,"messages")),{...base,name:nm});
     (g.members||[]).forEach(u=>b.set(doc(db,"users",u,"chats",tg.id),{group:true,name:g.name,last:lastOf(),updated:serverTimestamp(),unread:u===me.uid?0:increment(1)},{merge:true}));
   }
-  await b.commit();
-  if(!(extra&&extra.ai))pushPing(tg.id,tg.kind==="dm"?"dm":"group",tx);
+  // Bildirim kaydı: sayfa internet gelmeden kapanırsa sonraki açılışta gönderilir
+  const pg=extra&&extra.ai?null:{n:Date.now()+Math.random(),u:me.uid,id:tg.id,k:tg.kind==="dm"?"dm":"group",tx:tx.slice(0,200)};
+  if(pg)pingSave([...pingLoad(),pg]);
+  try{await b.commit()}catch(e){if(pg)pingDrop(pg.n);throw e}
+  if(pg){pingDrop(pg.n);pushPing(pg.id,pg.k,tx)}
 }
 $("comp").onsubmit=async e=>{
   e.preventDefault();
@@ -1952,9 +1956,10 @@ function uplErr(msg){
 }
 
 // ---- Drive'a yükle + sohbete gönder
-async function sendMedia(blob,name,kind,dur,tg){
+async function sendMedia(blob,name,kind,dur,tg,queued){
   if(!tg)return;
   if(blob.size>MAXMB*1048576){toast(dt("tooBig"));return}
+  if(!navigator.onLine){if(!queued)await obAdd({blob,name,kind,dur,tg});return false}
   let failed=false;
   try{
     upl(0,name);
@@ -1966,8 +1971,9 @@ async function sendMedia(blob,name,kind,dur,tg){
     const tx=kind==="image"?dt("photo"):kind==="audio"?dt("voice")+" "+fmtDur(dur||0):kind==="video"?dt("video")+" "+fmtDur(dur||0):name;
     stick=true;sound("out");
     await sendTo(tg,{type:kind,file},tx);
-  }catch(e){failed=true;console.error(e);uplErr(dt("upErr")+" — "+String((e&&e.message)||e).slice(0,140))}
+  }catch(e){failed=true;if(!navigator.onLine){uplHide();if(!queued)await obAdd({blob,name,kind,dur,tg});return false}console.error(e);uplErr(dt("upErr")+" — "+String((e&&e.message)||e).slice(0,140))}
   finally{if(!failed)uplHide()}
+  return !failed;
 }
 async function slim(f,max){ // büyük fotoğrafları küçült
   max=max||1920;
@@ -2324,7 +2330,8 @@ function openLook(){
      <div class="lkh">${esc(dt("colors"))}</div>
      <div class="clrp"><div class="m me" id="cS1">${esc(dt("hello"))}</div><div class="m" id="cS2">${esc(dt("hi"))}</div></div>
      ${crow("mebg","cMe")}${crow("mefg","cMeT")}${crow("thbg","cTh")}${crow("thfg","cThT")}
-     <button class="pb" id="cRst" type="button" style="width:100%;margin-top:10px">${esc(dt("reset"))}</button>`);
+     <button class="pb" id="cRst" type="button" style="width:100%;margin-top:10px">${esc(dt("reset"))}</button>
+     <button class="pb" id="karT" type="button" style="width:100%;margin-top:10px">${A("Hoş geldin yılbaşı","Welcome New Year")}: ${window.OneMKar&&OneMKar.get()?A("Açık","On"):A("Kapalı","Off")}</button>`);
   const sync=()=>{
     const a=getComputedStyle($("cS1")),b=getComputedStyle($("cS2"));
     const cur={mebg:a.backgroundColor,mefg:a.color,thbg:b.backgroundColor,thfg:b.color};
@@ -2332,6 +2339,7 @@ function openLook(){
   };
   sync();
   $("shc").onclick=e=>{
+    if(e.target.closest("#karT")){if(window.OneMKar){OneMKar.set(!OneMKar.get());openLook()}return}
     const tb=e.target.closest(".lkseg button");
     if(tb){
       switchTheme(tb.dataset.th);
@@ -5093,6 +5101,58 @@ $("list").addEventListener("pointerdown",e=>{
 $("list").addEventListener("pointermove",e=>{if(rlt&&(Math.abs(e.clientX-rpx)>8||Math.abs(e.clientY-rpy)>8))clearTimeout(rlt)});
 $("list").addEventListener("contextmenu",e=>{const b=e.target.closest(".row[data-id]");if(b){e.preventDefault();rowMenu(b.dataset.id,e.clientX,e.clientY)}});
 
+// ---- çevrimdışı: ön indirme ve gönderim kuyruğu
+const pingLoad=()=>{try{return JSON.parse(store.get("pings")||"[]")}catch(e){return []}};
+const pingSave=a=>store.set("pings",JSON.stringify(a.slice(-100)));
+const pingDrop=n=>pingSave(pingLoad().filter(p=>p.n!==n));
+// Tüm sohbetlerin son 20 mesajını Firestore'un kalıcı önbelleğine indirir (yalnızca değişenleri)
+let preBusy=false;
+async function prefetch(){
+  if(preBusy||!navigator.onLine)return;preBusy=true;
+  const key="pre:"+me.uid;let done={};try{done=JSON.parse(store.get(key)||"{}")}catch(e){}
+  for(const c of [...chats]){
+    const v=String(ms(c.updated)||1);if(done[c.id]===v)continue;
+    try{
+      const root=c.club?["clubs",c.key]:c.group?["groups",c.id]:["chats",c.id];
+      await getDocs(query(collection(db,...root,"messages"),orderBy("at","desc"),limit(20)));
+      if(c.group||c.club)await getDoc(doc(db,...root));
+      else{await getDoc(doc(db,...root,"meta","state"));if(c.peer&&c.peer.uid)await getDoc(doc(db,"users",c.peer.uid))}
+      done[c.id]=v;store.set(key,JSON.stringify(done));
+    }catch(e){}
+  }
+  preBusy=false;
+}
+// Fotoğraf, ses, video ve dosyalar IndexedDB'de bekler
+const obDb=()=>new Promise((ok,no)=>{const r=indexedDB.open("onem-outbox",1);r.onupgradeneeded=()=>r.result.createObjectStore("q",{autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function obTx(mode,fn){const d=await obDb();return new Promise((ok,no)=>{const t=d.transaction("q",mode),r=fn(t.objectStore("q"));t.oncomplete=()=>{d.close();ok(r.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}})}
+async function obAdd(it){
+  try{await obTx("readwrite",s=>s.add({...it,uid:me.uid}));toast(A("Kaydedildi, internet gelince gönderilecek","Saved, will send when you're online"))}
+  catch(e){toast(t("err"))}
+}
+let obBusy=false;
+async function obFlush(){
+  if(obBusy||!navigator.onLine||!me)return;obBusy=true;
+  const run=async()=>{
+    for(const k of await obTx("readonly",s=>s.getAllKeys())){
+      const it=await obTx("readonly",s=>s.get(k));
+      if(!it||it.uid!==me.uid)continue;
+      // yalnızca gönderim başarılı olunca silinir
+      const ok=await sendMedia(it.blob,it.name,it.kind,it.dur,it.tg,true);
+      if(!ok)break;
+      await obTx("readwrite",s=>s.delete(k));
+    }
+  };
+  try{navigator.locks?await navigator.locks.request("onem-outbox",run):await run()}catch(e){console.error(e)}
+  obBusy=false;
+}
+function offlineInit(){
+  const old=pingLoad().filter(p=>p.u===me.uid);
+  waitForPendingWrites(db).then(()=>old.forEach(p=>{if(pingLoad().some(x=>x.n===p.n)){pingDrop(p.n);pushPing(p.id,p.k,p.tx)}})).catch(()=>{});
+  addEventListener("online",()=>setTimeout(()=>{obFlush();prefetch()},1500));
+  setTimeout(obFlush,3000);
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+}
+
 // ---- başlatma
 function bootHide(){const b=document.getElementById("boot");if(b&&!b.classList.contains("gone")){b.classList.add("gone");setTimeout(()=>b.remove(),500)}}
 setTimeout(bootHide,8000);
@@ -5121,6 +5181,7 @@ function init(){
   if(me.email)setDoc(doc(db,"emails",me.email.toLowerCase()),{uid:me.uid,name:myName()},{merge:true}).catch(()=>{});
   ping(true);
   ntfInit();
+  offlineInit();
   pidMine().catch(()=>{});
   if(store.get("introSeen3")!=="1")setTimeout(()=>{if(!document.getElementById("intro"))openIntro()},350);
   getDoc(doc(db,"users",me.uid)).then(sn=>{
@@ -5139,6 +5200,7 @@ function init(){
     chats.forEach(c=>{if(c.group)photos.set("g:"+c.id,c.photo||"")});
     chats.forEach(c=>{const u=c.unread||0,pv=unrd.get(c.id);if(pv!==undefined&&u>pv&&(!cur||cur.id!==c.id||document.hidden)){sound("in");notify(c);rowAt.set(c.id,Date.now())}unrd.set(c.id,u)});
     renderList();markDelivered();markRead();syncClubFeeds();ntfPrune();
+    if(!s.metadata.fromCache)prefetch();
     if(!s.metadata.fromCache||s.docs.length)bootHide();
     if(pendOpen&&openById(pendOpen)){pendOpen=null;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
     if(pendJoin){const tk=pendJoin;pendJoin=null;openJoin(tk)}

@@ -86,10 +86,24 @@ function snowman(m,c,now,dt){
   for(const sd of [-1,1])arm(sd,pose&&pose.d===sd?pose.th:cheer?-1.1:wave&&sd>0?-1+Math.sin(now/110)*.35:-.35);
   const sh=g.createRadialGradient(x-R*.4,hy-h*.4,h*.2,x,y-R*.4,R*2.2);sh.addColorStop(0,"#fff");sh.addColorStop(.6,"#eef3fa");sh.addColorStop(1,"#c4d3e8");
   paint();g.fillStyle=sh;g.beginPath();blob(x,y,R,m.s1,1);blob(x,hy,h,m.s2,1);blob(x,y-R*.82,Math.min(h,R)*.6,0,1);g.fill("nonzero");g.shadowBlur=0;
-  const hue=m.s1*37%360;g.strokeStyle=g.fillStyle=`hsl(${hue} 65% 48%)`;g.lineWidth=h*.32;
-  line(x-h*.7,hy+h*.78,x,hy+h*.98,x+h*.7,hy+h*.78);line(x+h*.35,hy+h*.95,x+h*.55,hy+h*1.6);
-  g.fillStyle="#2b3242";g.fillRect(x-h*.95,hy-h*.9,h*1.9,h*.2);g.fillRect(x-h*.6,hy-h*1.7,h*1.2,h*.85);
-  g.fillStyle=`hsl(${hue} 65% 48%)`;g.fillRect(x-h*.6,hy-h*1.1,h*1.2,h*.2);
+  // her birinin giysisi rastgele: bazıları şapkasız ya da atkısız
+  if(!m.style){const pick=n=>Math.random()*n|0,col=()=>`hsl(${pick(360)} 70% ${40+pick(18)}%)`;m.style={hat:pick(5),scarf:pick(3),hc:col(),sc:col(),sc2:col()}}
+  const st=m.style;
+  if(st.scarf){
+    g.strokeStyle=st.sc;g.lineWidth=h*.32;
+    line(x-h*.7,hy+h*.78,x,hy+h*.98,x+h*.7,hy+h*.78);line(x+h*.35,hy+h*.95,x+h*.55,hy+h*1.6);
+    if(st.scarf===2){g.setLineDash([h*.18,h*.22]);g.strokeStyle=st.sc2;g.lineCap="butt";line(x-h*.7,hy+h*.78,x,hy+h*.98,x+h*.7,hy+h*.78);line(x+h*.35,hy+h*.95,x+h*.55,hy+h*1.6);g.setLineDash([]);g.lineCap="round"}
+  }
+  const poly=(c,...p)=>{g.fillStyle=c;g.beginPath();p.forEach(([a,b],i)=>g[i?"lineTo":"moveTo"](x+a*h,hy+b*h));g.fill()};
+  if(st.hat===1){ // silindir
+    poly("#2b3242",[-.95,-.9],[.95,-.9],[.95,-.7],[-.95,-.7]);poly("#2b3242",[-.6,-1.7],[.6,-1.7],[.6,-.85],[-.6,-.85]);poly(st.hc,[-.6,-1.1],[.6,-1.1],[.6,-.9],[-.6,-.9]);
+  }else if(st.hat===2){ // ponponlu bere
+    g.fillStyle=st.hc;g.beginPath();g.arc(x,hy-h*.55,h*.82,Math.PI,0);g.fill();poly("#eef3fa",[-.9,-.68],[.9,-.68],[.9,-.45],[-.9,-.45]);g.fillStyle="#fff";circle(x,hy-h*1.42,h*.24);
+  }else if(st.hat===3){ // sivri Noel şapkası
+    poly(st.hc,[-.8,-.6],[.1,-1.8],[1.15,-1.15],[.8,-.6]);poly("#fff",[-.9,-.75],[.9,-.75],[.9,-.5],[-.9,-.5]);g.fillStyle="#fff";circle(x+h*1.18,hy-h*1.1,h*.22);
+  }else if(st.hat===4){ // siperli kasket
+    g.fillStyle=st.hc;g.beginPath();g.arc(x,hy-h*.6,h*.75,Math.PI,0);g.fill();poly(st.hc,[0,-.75],[1.35,-.68],[1.35,-.52],[0,-.55]);
+  }
   const look=(shot&&{x:(shot.a===m?shot.b:shot.a).x,y:hy})||mouse||{x:x+(walk?Math.sign(dx)*99:0),y:hy},an=Math.atan2(look.y-hy,look.x-x);
   const lx=Math.cos(an)*h*.16,ly=Math.sin(an)*h*.16;
   g.fillStyle="#26303a";circle(x-h*.34+lx,hy-h*.18+ly,h*.13);circle(x+h*.34+lx,hy-h*.18+ly,h*.13);

@@ -2431,32 +2431,34 @@ function shareIntro(){
 let introRedraw=null;
 function openIntro(){
   if(document.getElementById("intro"))return;
-  let T=INTRO_T[lang]||INTRO_T.en;const N=T.s.length+1;let i=0;
-  const logo='<img src="logo/sirius.png" alt="">';
-  const vis=[
-    `<div class="m me"><span class="smen">@Sirius</span> ${T.m2}<span class="mt">22:21</span></div><div class="m ai"><b class="who">${logo}Sirius</b><div class="vimg">${logo}</div><span class="mt">22:21</span></div>`,
-    `<div class="vst"><div class="pn"><i></i><i></i><i></i><i></i></div><div class="rail">${["mAcct","mLook","mNotif","mBlocked"].map(svgOf).join("")}</div></div>`,
-    `<div class="vlk"><span>#sirius</span><span>#onechat</span><span>#ayse@mail.com</span><span>#ayarlar/gorunum</span><span>#grup/…</span></div>`,
-    `<div class="vkey"><b>Blog</b><small>ornek.com</small><i>PUBLIC</i></div><div class="vkey"><b>Blog</b><small>sunucu</small><i>PRIVATE</i></div>`,
-    `<div class="vlk"><span>Google</span><span>GitHub</span><span>Microsoft</span><span>+</span></div><div class="vkey"><b>→</b><small>OneM</small><i>${T.start}</i></div>`,
-    `<div class="stlg"><div class="stl"><div class="stlv c"><i></i><i></i></div><b>Classic</b></div><div class="stl"><div class="stlv a"><i></i><i></i></div><b>Aurora</b></div><div class="stl"><div class="stlv t"><i></i><i></i></div><b>Iznik</b></div><div class="stl"><div class="stlv y"><i></i><i></i></div><b>Cylnt</b></div></div>`,
-    `<div class="duo"><div class="row on"><div class="av pubav"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .6 3 2.3 3 5"/></svg></div><div class="rc"><div class="r1"><b>${T.one}</b></div><div class="r2"><span>Ali: …</span></div></div></div><div class="row"><div class="av sirav">${logo}</div><div class="rc"><div class="r1"><b>Sirius</b></div><div class="r2"><span>${T.sl}</span></div></div></div></div>`
+  let i=0;
+  // [simge, TR başlık, TR metin, TR etiketler, EN başlık, EN metin, EN etiketler]
+  const S=[
+    ["💬","Sohbetin her hali","Birebir yazış, grup kur, kulüpleri takip et, One Chat'te herkesle buluş.",["Kişiler","Gruplar","Kulüpler","One Chat"],"Every kind of chat","Message one to one, start groups, follow clubs and meet everyone in One Chat.",["People","Groups","Clubs","One Chat"]],
+    ["📞","Ara, gönder, paylaş","Sesli ve görüntülü arama yap; fotoğraf, video, ses ve dosya gönder. Yanıtla, ilet, düzenle, tepki ver.",["Arama","Medya","Sesli mesaj","Tepkiler"],"Call, send, share","Voice and video calls, photos, video, audio and files. Reply, forward, edit and react.",["Calls","Media","Voice notes","Reactions"]],
+    ["✨","Sirius yanında","@Sirius yaz; sorsun, arasın, çizsin. Webde bulduğunu kaynaklarıyla gösterir, kodu kartta önizler.",["@Sirius","Web arama","Çizim","Kod kartları"],"Sirius is with you","Type @Sirius to ask, search and draw. It shows web sources and previews code in cards.",["@Sirius","Web search","Drawing","Code cards"]],
+    ["⏰","Planlı mesajlar","Sirius'a bir kez söyle, her gün hatırlatsın. Planları sohbet ederek ekle ya da sil.",["Her gün 09:00","Diyet önerisi","Hatırlatma"],"Scheduled messages","Tell Sirius once and get it every day. Add or remove plans just by chatting.",["Daily 09:00","Diet tips","Reminders"]],
+    ["🔳","QR ve #kimlik","Kişini, grubunu, kulübünü QR ile paylaş ya da #kimliğiyle bul.",["QR kod","#kimlik","Davet bağlantısı"],"QR and #ID","Share people, groups and clubs with a QR code, or find them by #ID.",["QR code","#ID","Invite link"]],
+    ["📶","İnternetsiz de OneM","Sohbetlerin son 20 mesajı yanında. Yazdıkların bekler, internet gelince gider.",["Çevrimdışı","Gönderim kuyruğu"],"Works offline","The last 20 messages of your chats stay with you. What you write is sent when you are back online.",["Offline","Send queue"]],
+    ["⛄","Kış OneM'e geldi","Kar birikir, hızlı kaydırınca uçar. Top yap, yuvarla, kardan adam kur, kartopu at. Görünüm'den kapatabilirsin.",["Kar topu","Kardan adam","Eğ ve izle"],"Winter is here","Snow piles up and flies when you swipe fast. Roll balls, build snowmen, throw snowballs. Turn it off in Appearance.",["Snowballs","Snowmen","Tilt it"]],
+    ["🎨","Sana göre","Dört stil, açık ve koyu tema, mesaj renkleri, bildirimler ve engelleme. Geliştiriciler için GRapİ.",["Görünüm","Bildirimler","Engelleme","GRapİ"],"Made yours","Four styles, light and dark, message colors, notifications and blocking. GRapİ for developers.",["Appearance","Notifications","Blocking","GRapİ"]]
   ];
+  const N=S.length+1;
   const el=document.createElement("div");el.className="intro";el.id="intro";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
   el.innerHTML=`<div class="itop"><div class="ipr" id="ipr">${"<i></i>".repeat(N)}</div></div>
-    <div class="ibar"><button type="button" class="iskip" id="iskip">${T.skip}</button><button type="button" class="ishare" id="ishare" aria-label="${T.share}" title="${T.share}"><svg viewBox="0 0 24 24"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div>
-    <div class="istage" id="istage"></div>`;
+    <div class="ibar"><button type="button" class="iskip" id="iskip"></button></div><div class="istage" id="istage"></div>`;
   document.body.appendChild(el);
-  const stage=el.querySelector("#istage"),bars=[...el.querySelectorAll("#ipr i")];
-  const close=()=>{store.set("introSeen3","1");store.set("introSeen2","1");store.set("introSeen","1");introRedraw=null;document.removeEventListener("keydown",key);el.remove()};
+  const stage=el.querySelector("#istage"),bars=[...el.querySelectorAll("#ipr i")],skip=el.querySelector("#iskip");
+  const close=()=>{store.set("introSeen4","1");introRedraw=null;document.removeEventListener("keydown",key);el.remove()};
   const draw=()=>{
-    T=INTRO_T[lang]||INTRO_T.en;
+    const tr=lang==="tr",o=tr?1:4;
+    skip.textContent=tr?"Geç":"Skip";
     bars.forEach((b,k)=>b.classList.toggle("on",k<=i));
     if(i===0){
-      stage.innerHTML=`<div class="i0"><small>ELEGAN</small><h1>OneM</h1><span class="ipill">${APP_VER}</span><small class="iml">${T.model}</small><h2>${APP_MODEL}</h2></div><div class="ifoot"><div>${APP_FULL} ${APP_VER} ${APP_MODEL}</div><div class="ihint">${T.hint} ›</div></div>`;
+      stage.innerHTML=`<div class="i0"><small>ELEGAN</small><h1 style="font-size:clamp(38px,9vw,84px);line-height:1.1;text-align:center">${tr?"Yeni Yıl<br>Yeni OneM":"New Year<br>New OneM"}</h1><span class="ipill">${APP_VER}</span><small class="iml">${tr?"Keşfetmek için dokun":"Tap to explore"}</small></div>`;
     }else{
-      const s=T.s[i-1];
-      stage.innerHTML=`<div class="ic"><h2>${s.t}</h2><p>${s.b}</p><div class="iv">${vis[i-1]}</div>${i===N-1?`<button type="button" class="istart" id="istart">${T.start}</button>`:""}</div>`;
+      const x=S[i-1];
+      stage.innerHTML=`<div class="ic"><div style="font-size:64px">${x[0]}</div><h2>${x[o]}</h2><p>${x[o+1]}</p><div class="iv"><div class="vlk">${x[o+2].map(c=>`<span>${c}</span>`).join("")}</div></div>${i===N-1?`<button type="button" class="istart" id="istart">${tr?"Yeni OneM'e başla":"Start the new OneM"}</button>`:""}</div>`;
       const sb=stage.querySelector("#istart");if(sb)sb.onclick=e=>{e.stopPropagation();close()};
     }
   };
@@ -2464,9 +2466,8 @@ function openIntro(){
   const key=e=>{if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1);else if(e.key==="Escape")close()};
   document.addEventListener("keydown",key);
   stage.addEventListener("click",e=>{if(e.target.closest("#istart"))return;const r=stage.getBoundingClientRect();go(e.clientX-r.left<r.width*.35?-1:1)});
-  el.querySelector("#iskip").onclick=close;
-  el.querySelector("#ishare").onclick=shareIntro;
-  introRedraw=()=>{if(!document.getElementById("intro"))return;draw()};
+  skip.onclick=close;
+  introRedraw=()=>{if(document.getElementById("intro"))draw()};
   draw();
 }
 //INTRO_END
@@ -5183,7 +5184,7 @@ function init(){
   ntfInit();
   offlineInit();
   pidMine().catch(()=>{});
-  if(store.get("introSeen3")!=="1")setTimeout(()=>{if(!document.getElementById("intro"))openIntro()},350);
+  if(store.get("introSeen4")!=="1")setTimeout(()=>{if(!document.getElementById("intro"))openIntro()},350);
   getDoc(doc(db,"users",me.uid)).then(sn=>{
     const x=sn.exists()?sn.data().style:null,loc=document.documentElement.dataset.style||"classic";
     if(STYLES.includes(x)){if(x!==loc)applyStyle(x)}

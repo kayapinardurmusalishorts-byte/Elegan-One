@@ -73,12 +73,24 @@ async function render(el){
     pct=null;busy=false;render(el);
   });
 }
+// Gemma sırayla user/assistant ister: hata mesajlarını at, art arda aynı rolden sonuncuyu tut
+function clean(msgs){
+  const h=[];
+  for(const x of msgs){
+    const content=String(x.text||"").trim().slice(0,1500);
+    if(!content||content.startsWith("OffLite:"))continue;
+    if(h.length&&h[h.length-1].role===x.role)h.pop();
+    h.push({role:x.role,content});
+  }
+  const last=h.slice(-6);
+  while(last.length&&last[0].role!=="user")last.shift();
+  return last;
+}
 async function reply(msgs){
   const m=M.find(x=>x.k===get());
   if(!m)throw new Error("Önce Ayarlar > Sirius OffLite'tan bir model indir");
   const r=await load(m);
-  const hist=msgs.slice(-6).map(x=>({role:x.role,content:String(x.text||"").slice(0,1500)}));
-  while(hist.length&&hist[0].role!=="user")hist.shift();
+  const hist=clean(msgs);
   const inp=r.tok.apply_chat_template(hist,{add_generation_prompt:true,return_dict:true,enable_thinking:false});
   const out=await r.model.generate({...inp,max_new_tokens:400,do_sample:false});
   return r.tok.batch_decode(out.slice(null,[inp.input_ids.dims.at(-1),null]),{skip_special_tokens:true})[0].trim();

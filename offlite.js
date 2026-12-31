@@ -10,7 +10,15 @@ const M=[
 const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1);
 const get=()=>{try{return localStorage.getItem("offlite")}catch(e){return null}};
 const set=v=>{try{v?localStorage.setItem("offlite",v):localStorage.removeItem("offlite")}catch(e){}};
-let run=null,busy=false,msg="";
+let run=null,busy=false,msg="",pct=null,mb="";
+const WARN="İndirme bitene kadar uygulamayı veya siteyi kapatmayın.";
+const warnClose=e=>{e.preventDefault();e.returnValue=WARN};
+function paint(){
+  const b=document.getElementById("offBar");if(!b)return;
+  b.hidden=pct===null;
+  b.querySelector("b").textContent="%"+(pct||0)+" indirildi"+mb;
+  b.querySelector("progress").value=pct||0;
+}
 const gpu=async()=>{try{return await navigator.gpu?.requestAdapter()}catch(e){return null}};
 const level=async()=>{if(!await gpu()||ios)return 0;return /Android|Mobi/.test(ua)||(navigator.deviceMemory||8)<8?1:2};
 
@@ -34,25 +42,35 @@ async function render(el){
   el.innerHTML='<div class="acc"><h3>Sirius OffLite</h3><div class="card">İnternet varken Sirius sunucudan çalışır. İnternet yokken indirdiğin model cevap verir.<small>'+
     (ios?"iOS belleği sınırlı: yalnızca en küçük model gösteriliyor.":lv?"Cihazına uygun modeller":"WebGPU yok: yalnızca en küçük model.")+'</small></div><div class="card">'+
     M.filter(m=>m.lv<=lv).map(m=>`<div class="lk"><span><b>${m.n}</b><br><small>${m.s}</small></span><button type="button" data-k="${m.k}"${busy?" disabled":""}>${cur===m.k?"Sil":"İndir"}</button></div>`).join("")+
-    '</div><div class="card" role="status"></div></div>';
-  const st=el.querySelector('[role=status]');st.textContent=msg;st.hidden=!msg;
+    '</div><div class="card" id="offBar" hidden><b></b><progress max="100" style="width:100%;height:12px"></progress><small style="color:var(--err)">'+WARN+'</small></div><div class="card" role="status"></div></div>';
+  const st=el.querySelector('[role=status]');st.textContent=msg;st.hidden=!msg;paint();
   const say=t=>{msg=t;const s=el.querySelector('[role=status]');if(s){s.textContent=t;s.hidden=!t}};
   el.querySelectorAll("button[data-k]").forEach(b=>b.onclick=async()=>{
     if(busy)return;
     const m=M.find(x=>x.k===b.dataset.k);
     busy=true;el.querySelectorAll("button[data-k]").forEach(x=>x.disabled=true);
+    let lock=null;
     try{
       if(get()===m.k){await remove(m);say("Model silindi")}
       else{
         const old=M.find(x=>x.k===get());
         if(navigator.storage?.persist)await navigator.storage.persist();
-        say("İndiriliyor…");
-        await load(m,p=>{if(p.status==="progress_total")say("İndiriliyor %"+Math.round(p.progress))});
+        say("");pct=0;mb="";paint();
+        addEventListener("beforeunload",warnClose);
+        try{lock=await navigator.wakeLock?.request("screen")}catch(e){}
+        await load(m,p=>{
+          if(p.status!=="progress_total")return;
+          pct=Math.min(100,Math.floor(p.progress||0));
+          mb=p.total?" · "+Math.round(p.loaded/1e6)+" / "+Math.round(p.total/1e6)+" MB":"";
+          paint();
+        });
         if(old){await remove(old);await load(m)}
         set(m.k);say(m.n+" hazır");
       }
     }catch(e){console.error(e);say("Olmadı: "+String(e.message||e).slice(0,160))}
-    busy=false;render(el);
+    removeEventListener("beforeunload",warnClose);
+    lock?.release().catch(()=>{});
+    pct=null;busy=false;render(el);
   });
 }
 async function reply(msgs){

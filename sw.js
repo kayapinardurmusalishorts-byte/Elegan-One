@@ -7,7 +7,7 @@ const IOS = /iPhone|iPad|iPod/.test(self.navigator.userAgent) || (/Macintosh/.te
 
 // Çevrimdışı kullanım: uygulama dosyaları önbellekte tutulur
 const SHELL = "onem-shell-v1";
-const FILES = ["onem.html", "codecard.js", "kar.js", "manifest.json", "logo/onemap.png", "logo/onem_fav_w.png", ...["https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js", "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js", "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js"]];
+const FILES = ["onem.html", "codecard.js", "kar.js", "offlite.js", "manifest.json", "logo/onemap.png", "logo/onem_fav_w.png", ...["https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js", "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js", "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js"]];
 self.addEventListener("install", e => e.waitUntil((async () => {
   const c = await caches.open(SHELL);
   await Promise.allSettled(FILES.map(f => c.add(new Request(f, { cache: "reload" }))));

@@ -887,6 +887,7 @@ padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,calc(50% - 280px)) ca
       <div class="menu sm" id="menu" hidden>
         <input id="mq" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ara / Search" style="width:100%;box-sizing:border-box;margin-bottom:4px;padding:9px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;font-size:16px">
         <button type="button" id="mAcct"><svg class="mic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.8 3.1-6 7-6s7 2.2 7 6"/></svg><span data-t="acct"></span></button>
+        <button type="button" id="mOffl" hidden><svg class="mic" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Sirius OffLite</span></button>
         <button type="button" id="mBlocked"><svg class="mic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg><span data-t="blockedL"></span></button>
         <button type="button" id="mLook"><svg class="mic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.9-.6-1.3-.6-2.1 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4C21 6.7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7.2" r="1.2"/><circle cx="14.5" cy="7.2" r="1.2"/></svg><span id="mLookT"></span></button>
         <button type="button" id="mGuite"><svg class="mic" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span id="mGuiteT" class="glogo"></span></button>
@@ -967,6 +968,7 @@ padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,calc(50% - 280px)) ca
 
 <script src="codecard.js" defer></script>
 <script src="kar.js" defer></script>
+<script src="offlite.js" defer></script>
 <style>
 .m.typ.wk .wkd{gap:9px;min-height:22px}
 .m.typ.wk .orb{position:relative;flex:none;width:22px;height:22px;background:none;border-radius:0;animation:none}
@@ -3911,6 +3913,16 @@ async function sirSend(text,opt){
   sirMsgs.push(um);sirSave();
   sirStep="";sirSum="";
   sirBusy=true;sirWait=true;sirRender(true);renderList();
+  if(!navigator.onLine){   // çevrimdışı: Sirius OffLite
+    let out;
+    try{
+      if(file)throw new Error("Çevrimdışıyken dosya incelenemez");
+      out=await window.OffLite.reply(sirMsgs);
+    }catch(e){out="OffLite: "+(e.message||e)}
+    sirMsgs.push({role:"assistant",text:out,at:Date.now()});
+    sirBusy=false;sirWait=false;sirSave();sirRender(true);renderList();
+    return;
+  }
   const ac=new AbortController();let to=0,live=true;
   try{
     if(sirBlockUntil>Date.now())return;   // engel sürerken cevap yok
@@ -5671,7 +5683,7 @@ ${rows}
 // ---- Ayarlar: tam ekran. Solda seçili sayfa, sağda (bilgisayarda kendiliğinden gizlenen) menü
 let stOpen=false,stBack=false,stPane="hesabim";
 const stLab=id=>($(id).querySelector("span")||$(id)).textContent.trim();
-const PANES=[["hesabim",0,"mAcct"],["gorunum",0,"mLook"],["bildirim",0,"mNotif"],["engellenenler",0,"mBlocked"],["guite",0,"mGuite"],["listeler"],["hakkinda",0,"mAbout"]];
+const PANES=[["hesabim",0,"mAcct"],["gorunum",0,"mLook"],["bildirim",0,"mNotif"],["engellenenler",0,"mBlocked"],["guite",0,"mGuite"],["offlite",0,"mOffl"],["listeler"],["hakkinda",0,"mAbout"]];
 const ACTS=[["mSrc"],["mOut"]];
 function svgOf(id){const e=$(id)&&$(id).querySelector("svg");return e?e.outerHTML:""}
 const LISTSV='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>';
@@ -5729,7 +5741,7 @@ const LISTSV='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
   $("stx").onclick=()=>closeSettings();
   const nav=$("stn"),stp=$("stp"),lists=Object.entries({"":"Tüm sohbetler",...LISTS});
   nav.innerHTML=PANES.map(([k,,m])=>`<button type="button" data-p="${k}"><i>${m?svgOf(m):LISTSV}</i><span${k==="guite"?' class="glogo"':""}>${m?stLab(m):"Sohbet listesi"}</span></button>`).join("")+ACTS.map(([m])=>`<button type="button" data-a="${m}"><i>${svgOf(m)}</i><span>${stLab(m)}</span></button>`).join("");
-  stp.innerHTML=`<div class="stp" data-p="hesabim"></div><div class="stp" id="stSh" data-p="gorunum"></div><div class="stp" id="stGu" data-p="guite"></div><div class="stp" id="stAb" data-p="hakkinda"></div><div class="stp" data-p="yonetici"></div><div class="stp" data-p="bildirim"><button class="strow" type="button" data-sw="mNotif"><span></span><b id="stN1"></b></button><button class="strow" type="button" data-sw="mSnd"><span></span><b id="stN2"></b></button></div><div class="stp" data-p="listeler">${lists.map(([k,n])=>`<button class="strow" type="button" data-l="${k}"><span>${n}</span></button>`).join("")}</div>`;
+  stp.innerHTML=`<div class="stp" data-p="hesabim"></div><div class="stp" id="stSh" data-p="gorunum"></div><div class="stp" id="stGu" data-p="guite"></div><div class="stp" id="stAb" data-p="hakkinda"></div><div class="stp" id="stOf" data-p="offlite"></div><div class="stp" data-p="yonetici"></div><div class="stp" data-p="bildirim"><button class="strow" type="button" data-sw="mNotif"><span></span><b id="stN1"></b></button><button class="strow" type="button" data-sw="mSnd"><span></span><b id="stN2"></b></button></div><div class="stp" data-p="listeler">${lists.map(([k,n])=>`<button class="strow" type="button" data-l="${k}"><span>${n}</span></button>`).join("")}</div>`;
   nav.onclick=e=>{
     const b=e.target.closest("button");if(!b)return;
     if(b.dataset.p)return openSettings(b.dataset.p);
@@ -5834,6 +5846,7 @@ function openSettings(p){
   if(p==="guite"){const e=grFullEl();$("stGu").appendChild(e);openGuite().then(()=>{e.hidden=false})}else if(grOpen)closeGuite();
   if(p==="hesabim")renderAcct();
   if(p==="hakkinda")renderAbout();
+  if(p==="offlite"&&window.OffLite)OffLite.render($("stOf"));
   if(p==="yonetici")renderAdmin();
   const an=document.querySelector("#stn [data-p=yonetici] span");if(an)an.textContent=A("Yönetici","Admin");
   if(p==="bildirim"){document.querySelectorAll('.stp[data-p=bildirim] [data-sw]').forEach(b=>b.firstElementChild.textContent=stLab(b.dataset.sw));stSync()}

@@ -5,7 +5,7 @@ cv.style.cssText="position:fixed;left:0;top:0;pointer-events:none;z-index:214748
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches,STEP=5,MAXD=8;
 const ended=()=>{try{return localStorage.getItem("karBitti")==="1"}catch(e){return false}};
 const get=()=>{try{return !ended()&&localStorage.getItem("kar")!=="0"}catch(e){return true}};
-let melt=false,drops=[];
+let melt=false,drops=[],cover=false;
 let spd=1;try{spd=+localStorage.getItem("karHiz")||1}catch(e){}
 let on=false,raf=0,W=0,H=0,targets=[],scanAt=0,last=0,mouse=null,prev=null,drag=null,snow=new Map(),flip=false,chunkAt=0,tilt=0,slip=0,holes=[],shot=null,gameAt=0,down=null,throws=[];
 let flakes=[],balls=[],men=[],puffs=[];
@@ -205,7 +205,7 @@ function frame(now){
     }
   }
   const base=$("#comp"),br=base&&!base.hidden&&base.getBoundingClientRect();
-  if(br&&br.width){
+  if(!cover&&br&&br.width){
     if(c)game(c,now,dt);
     // arada sırada gezintiye çıkarlar
     for(const m of men){
@@ -385,44 +385,72 @@ function set(v){
   flakes=calm?[]:Array.from({length:Math.min(150,innerWidth/6|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*1.8,v:18+Math.random()*30,p:Math.random()*7}));
   last=performance.now();raf=requestAnimationFrame(frame);
 }
-window.OneMKar={melt:v=>{melt=v;drops=[];if(!v&&on)set(!ended())},speed:()=>spd,setSpeed:v=>{spd=+v;try{localStorage.setItem("karHiz",v)}catch(e){}},get,set:v=>{set(v);if(v)motion()}};
+window.OneMKar={cover:v=>{cover=v},melt:v=>{melt=v;drops=[];if(!v&&on)set(!ended())},speed:()=>spd,setSpeed:v=>{spd=+v;try{localStorage.setItem("karHiz",v)}catch(e){}},get,set:v=>{set(v);if(v)motion()}};
 watch();set(get());
 })();
 
-/* Yılbaşı: 23.50'de geri sayım, gece yarısında güneş doğar */
+/* Yılbaşı: 23.50'de özel ekranda sayaç ve kardan adam; gece yarısında aynı ekranda güneş doğar */
 (()=>{
 const test=/[?&]yilbasi=test/.test(location.search),goal=test?Date.now()+15000:new Date(2027,0,1).getTime();
 let el=null,dawn=false,timer=0;
+const q=x=>el.querySelector(x),kar=()=>window.OneMKar;
+const save=k=>{try{if(!test)localStorage.setItem(k,"1")}catch(e){}};
 const seen=()=>{try{return !test&&localStorage.getItem("yil2027")}catch(e){return false}};
+function show(v){el.style.display=v?"block":"none";kar()&&kar().cover(v)}
 function make(){
   el=document.createElement("div");
-  el.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:2147482999;font-family:inherit;text-align:center";
-  el.innerHTML=`<style>@keyframes ydogus{from{transform:translateY(75vh)}to{transform:translateY(0)}}@keyframes ygel{to{opacity:1}}</style><div id="ysay" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;background:radial-gradient(circle at 50% 35%,#1b2a55,#05070f 70%);pointer-events:auto"><div style="font-size:clamp(20px,4vw,32px)">2027\u2019ye kalan süre</div><b style="font-size:clamp(80px,22vw,220px);line-height:1;font-variant-numeric:tabular-nums"></b><div style="opacity:.7">Yeni Yıl Yeni OneM</div><button type="button" style="margin-top:24px;padding:12px 22px;border:1px solid #ffffff55;border-radius:99px;background:none;color:#fff;font:inherit">Sohbete dön</button></div>`;
-  el.querySelector("button").onclick=()=>{el.querySelector("#ysay").style.display="none"};
+  el.style.cssText="position:fixed;inset:0;overflow:hidden;z-index:2147482999;font-family:inherit;text-align:center;color:#fff;background:linear-gradient(#05070f,#1b2a55)";
+  el.innerHTML=`<style>
+  .ya{position:absolute;left:0;right:0}
+  #ygok{inset:0;opacity:0;transition:opacity 9s;background:linear-gradient(#4a6fc0,#ff9d63 62%,#ffd27a)}
+  #ygun{position:absolute;left:calc(50% - 85px);bottom:-200px;width:170px;height:170px;border-radius:50%;background:radial-gradient(#fffbe6,#ffd75e 55%,#ffa53a);box-shadow:0 0 90px 45px #ffbe5099;transition:bottom 13s ease-out}
+  #yadam{position:absolute;left:50%;bottom:11vh;height:min(30vh,260px);transform:translateX(-50%)}
+  #yadam g{transform-origin:100px 232px;transition:transform 40s linear 4s}
+  #ysu{transform:scaleX(.1);opacity:0}
+  .dogdu #ygok{opacity:1}.dogdu #ygun{bottom:52%}
+  .dogdu #ygovde{transform:scale(1.15,.12)}.dogdu #ysu{transform:scaleX(1);opacity:.85}
+  </style>
+  <div id="ygok" class="ya"></div><div id="ygun"></div>
+  <div class="ya" style="bottom:-6vh;height:19vh;border-radius:50% 50% 0 0/40% 40% 0 0;background:#eef3fa"></div>
+  <svg id="yadam" viewBox="0 0 200 240" aria-hidden="true">
+    <g id="ysu"><ellipse cx="100" cy="230" rx="95" ry="10" fill="#8ccaff"/></g>
+    <g id="ygovde"><path d="M62 140L22 112M32 119l-3-16M138 140l40-30M167 118l18 1" stroke="#6b5142" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M100 122c34-2 56 24 54 56-1 34-24 54-55 54-33 0-55-21-53-55 1-32 22-54 54-55z" fill="#fff"/>
+    <path d="M101 58c24 0 39 17 37 40-1 23-17 36-38 36-24 1-39-15-37-38 1-23 16-38 38-38z" fill="#f4f8fd"/>
+    <path d="M70 124q30 18 62-1l3 13q-34 18-67 1zM118 134l14 36-15 5-9-37z" fill="#d93a3a"/>
+    <path d="M62 68h76v10H62zM76 28h48v42H76z" fill="#2b3242"/><path d="M76 58h48v10H76z" fill="#d93a3a"/>
+    <path d="M100 98l36 8-35 6z" fill="#e8813a"/>
+    <g fill="#26303a"><circle cx="87" cy="91" r="5"/><circle cx="113" cy="91" r="5"/><circle cx="100" cy="154" r="5"/><circle cx="99" cy="176" r="5"/><circle cx="100" cy="198" r="5"/></g></g>
+  </svg>
+  <div id="ysay" class="ya" style="top:calc(env(safe-area-inset-top,0px) + 8vh)"><div style="font-size:clamp(20px,4vw,32px)">2027\u2019ye kalan süre</div><b style="display:block;font-size:clamp(72px,18vw,180px);line-height:1.1;font-variant-numeric:tabular-nums"></b></div>
+  <button id="ykapat" type="button" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 16px);padding:10px 18px;border:0;border-radius:99px;background:#0007;color:#fff;font:inherit">Sohbete dön</button>`;
   document.body.appendChild(el);
+  q("#ykapat").onclick=()=>dawn?end():show(false);
+  show(true);
+}
+function end(){
+  if(!el)return;el.remove();el=null;
+  if(kar()){kar().cover(false);kar().melt(false)}
 }
 function sunrise(){
-  dawn=true;clearInterval(timer);try{if(!test){localStorage.setItem("yil2027","1");localStorage.setItem("karBitti","1")}}catch(e){}
-  if(!el)make();window.OneMKar&&OneMKar.melt(true);
-  el.querySelector("#ysay").remove();
-  el.insertAdjacentHTML("beforeend",`<div style="position:absolute;inset:0;opacity:0;animation:ygel 8s forwards;background:linear-gradient(rgba(40,60,130,.25),rgba(255,150,80,.45) 65%,rgba(255,200,90,.75))"></div>
-  <div style="position:absolute;left:calc(50% - 90px);bottom:46%;width:180px;height:180px;border-radius:50%;background:radial-gradient(#fffbe6,#ffd75e 55%,#ffa53a);box-shadow:0 0 90px 45px rgba(255,190,80,.6);animation:ydogus 12s ease-out both"></div>
-  <div style="position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 190px);color:#fff;font-weight:800;font-size:clamp(30px,6.5vw,64px);text-shadow:0 2px 18px rgba(90,30,0,.9);opacity:0;animation:ygel 4s 5s forwards">Koskoca Bir Yıl Daha</div>
-  <button type="button" aria-label="Kapat" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 16px);width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:24px;pointer-events:auto">×</button>`);
-  const end=()=>{if(!el)return;el.remove();el=null;window.OneMKar&&OneMKar.melt(false)};
-  el.querySelector("[aria-label=Kapat]").onclick=end;setTimeout(end,60000);
+  dawn=true;clearInterval(timer);save("yil2027");save("karBitti");
+  if(!el)make();show(true);kar()&&kar().melt(true);
+  q("#ysay").innerHTML=`<div style="font-size:clamp(34px,8vw,76px);font-weight:800;padding:56px 16px 0;text-shadow:0 2px 18px #5a1e00">Koskoca Bir Yıl Daha</div>`;
+  q("#ykapat").textContent="Kapat";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el&&el.classList.add("dogdu")));
+  setTimeout(end,60000);
 }
 function tick(){
   if(dawn)return;
   const left=goal-Date.now();
   if(left<=0){
     if(left>-864e5&&!seen())sunrise();
-    else{clearInterval(timer);if(!test){try{localStorage.setItem("karBitti","1")}catch(e){}window.OneMKar&&OneMKar.set(false)}}
+    else{clearInterval(timer);save("karBitti");if(!test&&kar())kar().set(false)}
     return}
   if(left>6e5)return;
   if(!el)make();
   const n=Math.ceil(left/1000);
-  el.querySelector("b").textContent=String(n/60|0).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+  q("b").textContent=String(n/60|0).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
 }
 timer=setInterval(tick,250);tick();
 })();

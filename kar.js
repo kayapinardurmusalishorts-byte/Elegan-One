@@ -4,6 +4,7 @@ const cv=document.createElement("canvas"),g=cv.getContext("2d");
 cv.style.cssText="position:fixed;left:0;top:0;pointer-events:none;z-index:2147483000";
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches,STEP=5,MAXD=8;
 const get=()=>{try{return localStorage.getItem("kar")!=="0"}catch(e){return true}};
+let melt=false,drops=[];
 let spd=1;try{spd=+localStorage.getItem("karHiz")||1}catch(e){}
 let on=false,raf=0,W=0,H=0,targets=[],scanAt=0,last=0,mouse=null,prev=null,drag=null,snow=new Map(),flip=false,chunkAt=0,tilt=0,slip=0,holes=[],shot=null,gameAt=0,down=null,throws=[];
 let flakes=[],balls=[],men=[],puffs=[];
@@ -42,6 +43,22 @@ function land(f){
     return Math.random()<.6; // bazıları süzülüp alttaki yüzeylere de ulaşır
   }
   return false;
+}
+const c0=()=>{const e=$("#comp");return e&&e.getBoundingClientRect()};
+/* Güneş doğunca: karlar erir, su olup akar */
+function thaw(c,now,dt){
+  for(const {k,rect:r} of targets){
+    const a=snow.get(k);if(!r)continue;
+    for(let i=0;i<a.length;i++)if(a[i]>0){a[i]=Math.max(0,a[i]-dt*.25);if(Math.random()<dt*.12&&drops.length<250)drops.push({x:r.left+i*STEP,y:r.top,v:20})}
+  }
+  for(const o of [...men,...balls]){
+    const R=o.R||o.r;if(o.R){o.R*=1-dt*.035;o.h*=1-dt*.035}else o.r*=1-dt*.035;
+    if(Math.random()<dt*4)drops.push({x:o.x+(Math.random()-.5)*R*1.6,y:c?c.top-R*.5:o.y,v:20});
+  }
+  men=men.filter(m=>m.R>6);balls=balls.filter(b=>b.r>4);
+  g.save();g.shadowBlur=0;g.strokeStyle="rgba(120,190,255,.85)";g.lineWidth=2.5;g.lineCap="round";
+  drops=drops.filter(d=>{d.v+=260*dt;d.y+=d.v*dt;line(d.x,d.y,d.x,d.y-Math.min(12,d.v*.04));return d.y<H});
+  g.restore();paint();
 }
 function caps(dt){
   for(const t of targets){
@@ -167,15 +184,16 @@ function frame(now){
   g.clearRect(0,0,W,H);paint();
   for(const f of flip?[]:flakes){
     f.py=f.y;f.y+=f.v*dt*spd;f.x=(f.x+(Math.sin(now/900+f.p)*10+tilt*120)*dt+W)%W;
-    if(f.y>H){f.y=-5;f.x=Math.random()*W}
-    if(land(f)){f.y=-5;f.x=Math.random()*W;continue}
+    if(f.y>H&&!melt){f.y=-5;f.x=Math.random()*W}
+    if(!melt&&land(f)){f.y=-5;f.x=Math.random()*W;continue}
     circle(f.x,f.y,f.r);
   }
   puffs=puffs.filter(p=>p.y<H+20&&p.y>-20);
   for(const p of puffs){p.vy+=(flip?-700:700)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.s?blob(p.x,p.y,p.r,p.s):circle(p.x,p.y,p.r)}
   slip+=Math.abs(tilt)*14*dt;const steps=slip|0;slip-=steps;
   if(steps&&!flip)slide(steps);
-  if(!flip){caps(dt);if(now>chunkAt){chunk();chunkAt=now+3000+Math.random()*4000}}
+  if(melt)thaw(c0(),now,dt);
+  if(!flip){caps(dt);if(!melt&&now>chunkAt){chunk();chunkAt=now+3000+Math.random()*4000}}
   const c=flip?null:comp();
   if(c){
     if(drag&&drag.grow)drag.b.r=Math.min(48,drag.b.r+18*dt);
@@ -365,6 +383,40 @@ function set(v){
   flakes=calm?[]:Array.from({length:Math.min(150,innerWidth/6|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*1.8,v:18+Math.random()*30,p:Math.random()*7}));
   last=performance.now();raf=requestAnimationFrame(frame);
 }
-window.OneMKar={speed:()=>spd,setSpeed:v=>{spd=+v;try{localStorage.setItem("karHiz",v)}catch(e){}},get,set:v=>{set(v);if(v)motion()}};
+window.OneMKar={melt:v=>{melt=v;drops=[];if(!v&&on)set(true)},speed:()=>spd,setSpeed:v=>{spd=+v;try{localStorage.setItem("karHiz",v)}catch(e){}},get,set:v=>{set(v);if(v)motion()}};
 watch();set(get());
+})();
+
+/* Yılbaşı: 23.50'de geri sayım, gece yarısında güneş doğar */
+(()=>{
+const test=/[?&]yilbasi=test/.test(location.search),goal=test?Date.now()+15000:new Date(2027,0,1).getTime();
+let el=null,dawn=false,timer=0;
+const seen=()=>{try{return !test&&localStorage.getItem("yil2027")}catch(e){return false}};
+function make(){
+  el=document.createElement("div");
+  el.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:2147482999;font-family:inherit;text-align:center";
+  el.innerHTML=`<style>@keyframes ydogus{from{transform:translateY(75vh)}to{transform:translateY(0)}}@keyframes ygel{to{opacity:1}}</style><div id="ysay" style="position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 90px);color:#fff;text-shadow:0 2px 14px #000"><div style="font-size:18px">2027\u2019ye</div><b style="font-size:clamp(64px,16vw,150px);font-variant-numeric:tabular-nums"></b></div>`;
+  document.body.appendChild(el);
+}
+function sunrise(){
+  dawn=true;clearInterval(timer);try{localStorage.setItem("yil2027","1")}catch(e){}
+  if(!el)make();window.OneMKar&&OneMKar.melt(true);
+  el.querySelector("#ysay").remove();
+  el.insertAdjacentHTML("beforeend",`<div style="position:absolute;inset:0;opacity:0;animation:ygel 8s forwards;background:linear-gradient(rgba(40,60,130,.25),rgba(255,150,80,.45) 65%,rgba(255,200,90,.75))"></div>
+  <div style="position:absolute;left:calc(50% - 90px);bottom:46%;width:180px;height:180px;border-radius:50%;background:radial-gradient(#fffbe6,#ffd75e 55%,#ffa53a);box-shadow:0 0 90px 45px rgba(255,190,80,.6);animation:ydogus 12s ease-out both"></div>
+  <div style="position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 190px);color:#fff;font-weight:800;font-size:clamp(30px,6.5vw,64px);text-shadow:0 2px 18px rgba(90,30,0,.9);opacity:0;animation:ygel 4s 5s forwards">Koskoca Bir Yıl Daha</div>
+  <button type="button" aria-label="Kapat" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 16px);width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:24px;pointer-events:auto">×</button>`);
+  const end=()=>{if(!el)return;el.remove();el=null;window.OneMKar&&OneMKar.melt(false)};
+  el.querySelector("button").onclick=end;setTimeout(end,60000);
+}
+function tick(){
+  if(dawn)return;
+  const left=goal-Date.now();
+  if(left<=0){if(left>-864e5&&!seen())sunrise();else clearInterval(timer);return}
+  if(left>6e5)return;
+  if(!el)make();
+  const n=Math.ceil(left/1000);
+  el.querySelector("b").textContent=String(n/60|0).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+}
+timer=setInterval(tick,250);tick();
 })();

@@ -402,25 +402,53 @@ function make(){
   el.style.cssText="position:fixed;inset:0;overflow:hidden;z-index:2147482999;font-family:inherit;text-align:center;color:#fff;background:linear-gradient(#05070f,#1b2a55)";
   el.innerHTML=`<style>
   .ya{position:absolute;left:0;right:0}
-  #ygok{inset:0;opacity:0;transition:opacity 9s;background:linear-gradient(#4a6fc0,#ff9d63 62%,#ffd27a)}
-  #ygun{position:absolute;left:calc(50% - 85px);bottom:-200px;width:170px;height:170px;border-radius:50%;background:radial-gradient(#fffbe6,#ffd75e 55%,#ffa53a);box-shadow:0 0 90px 45px #ffbe5099;transition:bottom 13s ease-out}
-  #yadam{position:absolute;left:50%;bottom:11vh;height:min(30vh,260px);transform:translateX(-50%)}
-  #yadam g{transform-origin:100px 232px;transition:transform 40s linear 4s}
-  #ysu{transform:scaleX(.1);opacity:0}
-  .dogdu #ygok{opacity:1}.dogdu #ygun{bottom:52%}
-  .dogdu #ygovde{transform:scale(1.15,.12)}.dogdu #ysu{transform:scaleX(1);opacity:.85}
+  #ygok{inset:0;opacity:0;transition:opacity 9s;background:linear-gradient(#3f63b5,#b98bb0 38%,#ff9a62 62%,#ffd98a)}
+  #ygun{position:absolute;left:calc(50% - 75px);bottom:-190px;width:150px;height:150px;transition:bottom 13s ease-out}
+  #ygun i{position:absolute;border-radius:50%}
+  #yisin{inset:-130px;background:repeating-conic-gradient(#fff3b855 0 7deg,#fff0 7deg 22.5deg);-webkit-mask:radial-gradient(#000 25%,#0000 68%);mask:radial-gradient(#000 25%,#0000 68%);animation:ydon 60s linear infinite}
+  #yhale{inset:-55px;background:radial-gradient(#ffe9a0 30%,#ffc86055 52%,#ffb04000 70%)}
+  #ydisk{inset:0;background:radial-gradient(circle at 42% 38%,#fff 0,#fff3b0 30%,#ffcc4d 68%,#ff9f2e)}
+  @keyframes ydon{to{transform:rotate(360deg)}}
+  #ytepe{position:absolute;left:0;bottom:0;width:100%;height:40vh}
+  #yadam{position:absolute;left:50%;bottom:7vh;height:min(34vh,320px);transform:translateX(-50%);overflow:visible}
+  #yadam g{transition:transform 36s ease-in-out 5s}
+  #ygovde{transform-origin:110px 250px}#ybas{transform-origin:110px 120px}
+  #ysu{transform-origin:110px 250px;transform:scale(.3);opacity:0}
+  #yadam #ysu{transition:transform 36s 5s,opacity 8s 5s}
+  .dogdu #ygok{opacity:1}.dogdu #ygun{bottom:42%}
+  .dogdu #ygovde{transform:scale(1.14,.74)}
+  .dogdu #ybas{transform:translate(8px,38px) rotate(13deg)}
+  .dogdu #ysu{transform:scale(1.15);opacity:.9}
   </style>
-  <div id="ygok" class="ya"></div><div id="ygun"></div>
-  <div class="ya" style="bottom:-6vh;height:19vh;border-radius:50% 50% 0 0/40% 40% 0 0;background:#eef3fa"></div>
-  <svg id="yadam" viewBox="0 0 200 240" aria-hidden="true">
-    <g id="ysu"><ellipse cx="100" cy="230" rx="95" ry="10" fill="#8ccaff"/></g>
-    <g id="ygovde"><path d="M62 140L22 112M32 119l-3-16M138 140l40-30M167 118l18 1" stroke="#6b5142" stroke-width="5" stroke-linecap="round" fill="none"/>
-    <path d="M100 122c34-2 56 24 54 56-1 34-24 54-55 54-33 0-55-21-53-55 1-32 22-54 54-55z" fill="#fff"/>
-    <path d="M101 58c24 0 39 17 37 40-1 23-17 36-38 36-24 1-39-15-37-38 1-23 16-38 38-38z" fill="#f4f8fd"/>
-    <path d="M70 124q30 18 62-1l3 13q-34 18-67 1zM118 134l14 36-15 5-9-37z" fill="#d93a3a"/>
-    <path d="M62 68h76v10H62zM76 28h48v42H76z" fill="#2b3242"/><path d="M76 58h48v10H76z" fill="#d93a3a"/>
-    <path d="M100 98l36 8-35 6z" fill="#e8813a"/>
-    <g fill="#26303a"><circle cx="87" cy="91" r="5"/><circle cx="113" cy="91" r="5"/><circle cx="100" cy="154" r="5"/><circle cx="99" cy="176" r="5"/><circle cx="100" cy="198" r="5"/></g></g>
+  <div id="ygok" class="ya"></div>
+  <div id="ygun"><i id="yisin"></i><i id="yhale"></i><i id="ydisk"></i></div>
+  <svg id="ytepe" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="yk1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#cfdcf2"/><stop offset="1" stop-color="#8fa6cf"/></linearGradient>
+    <linearGradient id="yk2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c3d5ee"/></linearGradient></defs>
+    <path d="M0 120C50 60 100 70 150 110S260 40 320 75s60 30 80 25V300H0Z" fill="url(#yk1)"/>
+    <g transform="translate(48 120) scale(0.8)"><path d="M0-60L16-30H8L22-6H12L26 18H-26L-12-6H-22L-8-30H-16Z" fill="#2f5d5a"/><path d="M0-60L10-41q-10 7-20 0ZM-13-27q13 9 26 0l5 9q-18 11-36 0Z" fill="#f4f9ff"/><path d="M-4 18h8v10h-8z" fill="#5a4034"/></g><g transform="translate(78 128) scale(0.55)"><path d="M0-60L16-30H8L22-6H12L26 18H-26L-12-6H-22L-8-30H-16Z" fill="#2f5d5a"/><path d="M0-60L10-41q-10 7-20 0ZM-13-27q13 9 26 0l5 9q-18 11-36 0Z" fill="#f4f9ff"/><path d="M-4 18h8v10h-8z" fill="#5a4034"/></g><g transform="translate(338 108) scale(0.9)"><path d="M0-60L16-30H8L22-6H12L26 18H-26L-12-6H-22L-8-30H-16Z" fill="#2f5d5a"/><path d="M0-60L10-41q-10 7-20 0ZM-13-27q13 9 26 0l5 9q-18 11-36 0Z" fill="#f4f9ff"/><path d="M-4 18h8v10h-8z" fill="#5a4034"/></g><g transform="translate(372 122) scale(0.6)"><path d="M0-60L16-30H8L22-6H12L26 18H-26L-12-6H-22L-8-30H-16Z" fill="#2f5d5a"/><path d="M0-60L10-41q-10 7-20 0ZM-13-27q13 9 26 0l5 9q-18 11-36 0Z" fill="#f4f9ff"/><path d="M-4 18h8v10h-8z" fill="#5a4034"/></g>
+    <path d="M0 175C70 120 140 140 200 165s130-35 200-5V300H0Z" fill="#e3edfb"/>
+    <path d="M0 240C60 200 130 195 200 198s140 8 200 45V300H0Z" fill="url(#yk2)"/>
+  </svg>
+  <svg id="yadam" viewBox="0 0 220 270" aria-hidden="true">
+    <defs><radialGradient id="yk3" cx=".38" cy=".32" r=".75"><stop stop-color="#fff"/><stop offset=".65" stop-color="#eaf2fd"/><stop offset="1" stop-color="#a9c1e4"/></radialGradient></defs>
+    <ellipse cx="124" cy="252" rx="80" ry="11" fill="#6f8fc0" opacity=".3"/>
+    <g id="ysu"><ellipse cx="110" cy="252" rx="100" ry="14" fill="#8fc8f8"/><ellipse cx="80" cy="249" rx="30" ry="3" fill="#fff" opacity=".7"/></g>
+    <g id="ygovde">
+      <path d="M62 162L22 140l-16-22M22 140L4 142M158 160l42-28 6-22M200 132l18-2" stroke="#6b4a37" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M110 134c40-2 66 26 64 62-2 37-28 58-65 58-38 0-65-22-63-60 2-36 27-59 64-60z" fill="url(#yk3)"/>
+      <g fill="#2a3240"><circle cx="111" cy="166" r="6"/><circle cx="110" cy="190" r="6.5"/><circle cx="111" cy="216" r="6"/></g>
+    </g>
+    <g id="ybas">
+      <path d="M110 60c28 0 47 19 45 45-2 27-20 42-46 42-28 1-47-17-45-44 2-26 20-43 46-43z" fill="url(#yk3)"/>
+      <g fill="#2a3240"><circle cx="94" cy="92" r="5.5"/><circle cx="125" cy="92" r="5.5"/><circle cx="90" cy="120" r="3"/><circle cx="99" cy="127" r="3"/><circle cx="110" cy="129" r="3"/><circle cx="121" cy="127" r="3"/><circle cx="130" cy="120" r="3"/></g>
+      <g fill="#fff"><circle cx="96" cy="90" r="1.8"/><circle cx="127" cy="90" r="1.8"/></g>
+      <g fill="#ff9aa2" opacity=".5"><ellipse cx="80" cy="110" rx="9" ry="5"/><ellipse cx="140" cy="110" rx="9" ry="5"/></g>
+      <path d="M108 99q22 2 46 12-24 4-46 1-5-7 0-13z" fill="#f08a2c"/>
+      <path d="M68 130q42 26 85-1l5 17q-46 27-93 1zM128 148q14 18 17 42l-19 5q-1-25-12-42z" fill="#d6363f"/>
+      <path d="M80 141l-4 14M102 148v15M126 147l3 14M128 172l15-4" stroke="#fff" stroke-width="4" opacity=".55"/>
+      <g transform="rotate(-7 110 55)"><ellipse cx="110" cy="66" rx="48" ry="8" fill="#252c3d"/><path d="M82 20q28-8 56 0l-3 46H85z" fill="#333c52"/><path d="M84 50h52l-1 12H85z" fill="#d6363f"/></g>
+    </g>
   </svg>
   <div id="ysay" class="ya" style="top:calc(env(safe-area-inset-top,0px) + 8vh)"><div style="font-size:clamp(20px,4vw,32px)">2027\u2019ye kalan süre</div><b style="display:block;font-size:clamp(72px,18vw,180px);line-height:1.1;font-variant-numeric:tabular-nums"></b></div>
   <button id="ykapat" type="button" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 16px);padding:10px 18px;border:0;border-radius:99px;background:#0007;color:#fff;font:inherit">Sohbete dön</button>`;

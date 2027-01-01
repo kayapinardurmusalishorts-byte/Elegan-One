@@ -357,7 +357,37 @@ service cloud.firestore {
     // Yönetici kontrolü: hesap yalnızca kendi admins belgesini okuyabilir; yazılamaz.
     match /admins/{adminId} {
       allow get: if signedIn() && adminId == uid();
-      allow list, write: if false;
+      // Elegan EDP bağlantısı: yalnızca doğru anahtarla, kişi kendi hesabını ekler.
+      // secrets/edp belgesi istemcilere kapalıdır, konsoldan oluşturulur.
+      allow create: if signedIn() && adminId == uid()
+        && request.resource.data.keys().hasOnly(['key','by','at'])
+        && request.resource.data.key == get(/databases/$(database)/documents/secrets/edp).data.key
+        && request.resource.data.at == request.time;
+      allow list, update, delete: if false;
+    }
+
+    // Rozetler: herkes (girişli) okur, yalnızca yöneticiler yazar.
+    match /badges/{userId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && exists(/databases/$(database)/documents/admins/$(uid()))
+        && request.resource.data.keys().hasOnly(['s','dev','adm'])
+        && request.resource.data.get('s', '') in ['', 'pending', 'verified']
+        && request.resource.data.get('dev', false) is bool
+        // yönetici rozeti yalnızca gerçekten yönetici olan hesapta durabilir
+        && (request.resource.data.get('adm', false) == false
+            || exists(/databases/$(database)/documents/admins/$(userId)));
+      allow delete: if signedIn() && exists(/databases/$(database)/documents/admins/$(uid()));
+    }
+
+    // Takma adlar: girişli herkes okur, yalnızca sahibi yazar.
+    match /nicks/{userId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && userId == uid()
+        && request.resource.data.keys().hasOnly(['nick','show'])
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 30
+        && request.resource.data.show is bool;
+      allow delete: if signedIn() && userId == uid();
     }
 
     match /onechat/reset {

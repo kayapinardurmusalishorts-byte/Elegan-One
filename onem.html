@@ -1191,10 +1191,10 @@ function renderList(){
     hs+=`<button class="row${sirOpen?" on":""}${c2}"${s2} data-k="sir"><div class="av sirav"><img src="logo/sirius.png" alt=""></div><div class="rc"><div class="r1"><b>Sirius</b><time>${sl?listTime(sl.at):""}</time></div><div class="r2"><span>${sl&&window.CC&&CC.has(sl.text)?CC.icon("file")+" ":""}${esc(sl?(window.CC&&CC.has(sl.text)?CC.plain(sl.text):sl.text).replace(/\s+/g," ").slice(0,80):dt("sirSub"))}</span></div></div><span class="rt">AI</span></button>`;
   }
   if(hp||hs)h+=`<div class="duo">${hp}${hs}</div>`;
-  const nameOf=c=>c.club?cName(c):c.group?(c.name||""):((c.peer&&(c.peer.name||c.peer.email))||"");
+  const nameOf=c=>c.club?cName(c):c.group?(c.name||""):((c.peer&&dn(c.peer.uid,c.peer.name||c.peer.email))||"");
   const lastOf=c=>c.club?clubInfo(c).last:c.last;
   const eff=c=>ms((lastOf(c)&&lastOf(c).at)||c.updated);
-  const items=chats.filter(c=>!q||nameOf(c).toLowerCase().includes(q)||(c.peer&&(c.peer.email||"").toLowerCase().includes(q))||(lastOf(c)&&(lastOf(c).text||"").toLowerCase().includes(q))).sort((a,b)=>(!!b.pin-!!a.pin)||eff(b)-eff(a));
+  const items=chats.filter(c=>!q||nameOf(c).toLowerCase().includes(q)||(c.peer&&(c.peer.name||"").toLowerCase().includes(q))||(c.peer&&(c.peer.email||"").toLowerCase().includes(q))||(lastOf(c)&&(lastOf(c).text||"").toLowerCase().includes(q))).sort((a,b)=>(!!b.pin-!!a.pin)||eff(b)-eff(a));
   items.forEach(c=>{
     const p=c.peer||{},l=lastOf(c),u=c.club?clubInfo(c).unread:((cur&&cur.id===c.id&&!document.hidden)?0:(c.unread||0));
     const[c1,s1]=rA(c.id);
@@ -1202,7 +1202,7 @@ function renderList(){
     const tg=c.group?t("tagG"):c.club?t("tagC"):t("tagP");
     const av=c.group?`<div class="av" ${avS("g:"+c.id,avColor(c.id))}>${PEOPLE}</div>`:c.club?`<div class="av" ${avS("c:"+c.key,avColor(c.id))}>${HASH}</div>`:`<div class="av" ${avS("u:"+p.uid,avColor(p.email||p.name))}>${initial(p.name||p.email)}</div>`;
     const pvH=previewH(c,l);
-    h+=`<button class="row${cur&&cur.id===c.id?" on":""}${u>0?" unr":""}${bl}${c1}"${s1} data-id="${esc(c.id)}">${av}<div class="rc"><div class="r1"><b>${esc(nameOf(c))}</b>${c.peer&&c.peer.bot&&!c.group&&!c.club?'<em class="botb">BOT</em>':""}${c.pin?PINI:""}<time>${l&&l.at?listTime(ms(l.at)):""}</time></div><div class="r2"><span>${pvH}</span>${u>0?`<i class="bd${bA(c.id,Math.min(u,99))}">${Math.min(u,99)}</i>`:""}</div></div><span class="rt">${esc(tg)}</span></button>`;
+    h+=`<button class="row${cur&&cur.id===c.id?" on":""}${u>0?" unr":""}${bl}${c1}"${s1} data-id="${esc(c.id)}">${av}<div class="rc"><div class="r1"><b>${esc(nameOf(c))}</b>${c.peer&&!c.group&&!c.club&&!c.peer.bot?bdg(c.peer.uid):""}${c.peer&&c.peer.bot&&!c.group&&!c.club?'<em class="botb">BOT</em>':""}${c.pin?PINI:""}<time>${l&&l.at?listTime(ms(l.at)):""}</time></div><div class="r2"><span>${pvH}</span>${u>0?`<i class="bd${bA(c.id,Math.min(u,99))}">${Math.min(u,99)}</i>`:""}</div></div><span class="rt">${esc(tg)}</span></button>`;
   });
   if(q.length>=2&&!EM.test(q)&&clubQ===$("q").value.trim()&&clubHits.length){
     h+=`<div class="hd">${esc(t("clubsH"))}</div>`;
@@ -1240,7 +1240,7 @@ function setHead0(){
   if(cur.pub){a.className="av pubav";a.style.background="";a.innerHTML=PEOPLE;$("hnm").textContent="One Chat"}
   else if(cur.club){a.className="av";a.style.background=avColor(cur.id);a.innerHTML=HASH;$("hnm").textContent=cur.name||""}
   else if(cur.group){a.className="av";a.style.background=avColor(cur.id);a.innerHTML=PEOPLE;$("hnm").textContent=cur.name||""}
-  else{a.className="av";a.style.background=avColor(cur.peer.email||cur.peer.name);a.textContent=(cur.peer.name||cur.peer.email||"?").trim()[0].toUpperCase();$("hnm").textContent=cur.peer.name||cur.peer.email;if(cur.peer.bot)$("hnm").insertAdjacentHTML("beforeend",'<em class="botb">BOT</em>')}
+  else{a.className="av";a.style.background=avColor(cur.peer.email||cur.peer.name);a.textContent=(cur.peer.name||cur.peer.email||"?").trim()[0].toUpperCase();$("hnm").textContent=dn(cur.peer.uid,cur.peer.name||cur.peer.email);if(!cur.peer.bot)$("hnm").insertAdjacentHTML("beforeend",bdg(cur.peer.uid));if(cur.peer.bot)$("hnm").insertAdjacentHTML("beforeend",'<em class="botb">BOT</em>')}
 }
 function resetConv(){
   sirOpen=false;$("sir").hidden=true;
@@ -1387,7 +1387,7 @@ function bubble(r,m,sw){
   else{
     if(r.bot)inner+=`<b class="who">${esc(r.name||"GRapİ")}<em class="botb">BOT</em></b>`;
     else if(r.ai)inner+=`<b class="who"><img src="logo/sirius.png" alt="">Sirius</b>`;
-    else if((cur.pub||cur.group||cur.club)&&!mine&&sw!==false)inner+=`<b class="who" style="color:${avColor(r.from)}">${esc(r.name||"")}</b>`;
+    else if((cur.pub||cur.group||cur.club)&&!mine&&sw!==false)inner+=`<b class="who" style="color:${avColor(r.from)}">${esc(r.bot?r.name||"":dn(r.from,r.name||""))}${r.bot?"":bdg(r.from)}</b>`;
     if(r.fwd)inner+=`<i class="fw">↪ ${esc(t("fwded"))}</i>`;
     if(r.replyTo)inner+=`<div class="rq" data-go="${esc(r.replyTo.id)}"><b>${esc(r.replyTo.name)}</b><span>${esc(noEmo(r.replyTo.text))}</span></div>`;
     if(r.type==="contact"&&r.contact){const k=r.contact;inner+=`<div class="cc"><div class="av" style="background:${avColor(k.email||k.name)}">${initial(k.name||k.email)}</div><div><b>${esc(k.name||k.email)}</b><span>${esc(k.email||"")}</span></div></div><button class="ccb" type="button" data-start="${esc(k.email||"")}">${esc(t("start"))}</button><button class="ccb" type="button" data-qr="u" data-id="${esc(k.email||"")}" data-n="${esc(k.name||"")}">QR</button>`}else if(r.type==="group"&&r.group){const g=r.group,has=chats.some(c=>c.id===g.id);inner+=`<div class="cc"><div class="av" style="background:${avColor(g.id)}">${PEOPLE}</div><div><b>${esc(g.name)}</b><span>${esc(t("groupType"))}</span></div></div><button class="ccb" type="button" ${has?`data-og="${esc(g.id)}"`:`data-jg="${esc(g.token||"")}"`}>${esc(t(has?"openB":"join"))}</button><button class="ccb" type="button" data-qr="g" data-id="${esc(g.id)}" data-n="${esc(g.name)}" data-tk="${esc(g.token||"")}">QR</button>`
@@ -1756,7 +1756,8 @@ async function dmWith(email){
 // kişi profili: Paylaş / Engelle
 function openProfile(p){
   const bl=blocked.has(p.uid);
-  openSheet("prof",p.name||p.email,`<div class="pf">${peerAv(p,"big")}<b>${esc(p.name||p.email)}</b><span>${esc(p.email||"")}</span></div><button class="act" data-a="qr">QR</button><button class="act" data-a="share">${IC.share}${esc(t("share"))}</button><button class="act dng" data-a="${bl?"unb":"blk"}">${IC.block}${esc(t(bl?"unblock":"block"))}</button><button class="act dng" data-a="rstc">${IC.refresh}${esc(lang==="tr"?"Sohbeti sıfırla":"Reset chat")}</button>`);
+  openSheet("prof",dn(p.uid,p.name||p.email),`<div class="pf">${peerAv(p,"big")}<b>${esc(dn(p.uid,p.name||p.email))}${bdg(p.uid)}</b>${nicks[p.uid]&&nicks[p.uid].nick&&!nicks[p.uid].show?`<span>${esc(A("Takma ad","Nickname"))}: ${esc(nicks[p.uid].nick)}</span>`:""}<span>${esc(p.email||"")}</span></div>${bdgNames(p.uid)}${MNO}<button class="act" data-a="qr">QR</button><button class="act" data-a="share">${IC.share}${esc(t("share"))}</button><button class="act dng" data-a="${bl?"unb":"blk"}">${IC.block}${esc(t(bl?"unblock":"block"))}</button><button class="act dng" data-a="rstc">${IC.refresh}${esc(lang==="tr"?"Sohbeti sıfırla":"Reset chat")}</button>`);
+  showMemNo(p.uid,$("shc").querySelector("[data-mno]"));
   $("shc").onclick=async e=>{
     const b=e.target.closest("[data-a]");if(!b)return;
     try{
@@ -1773,7 +1774,7 @@ function openShare(mode,contact){
   const head=mode==="to"?`<div class="chip big">${esc(contact.label||contact.name||contact.email)}</div>`:"";
   openSheet("share",t(mode==="to"?"shareTo":"shareContact"),`${head}<input class="fi full" id="shQ" placeholder="${esc(t("search"))}" autocomplete="off"><div id="shL"></div>`);
   const pool=mode==="to"?chats.filter(c=>!c.club||clubAdm(c.key)):chats.filter(c=>!c.group&&!c.club);
-  const nm=c=>c.club?cName(c):c.group?(c.name||""):((c.peer&&(c.peer.name||c.peer.email))||"");
+  const nm=c=>c.club?cName(c):c.group?(c.name||""):((c.peer&&dn(c.peer.uid,c.peer.name||c.peer.email))||"");
   const draw=()=>{
     const q=$("shQ").value.trim().toLowerCase();let h="";
     pool.filter(c=>!q||nm(c).toLowerCase().includes(q)||(c.peer&&(c.peer.email||"").toLowerCase().includes(q))).forEach(c=>{
@@ -3230,7 +3231,7 @@ function callErr(e){
 }
 function sendSig(P,k,d){
   const c=call;if(!c)return;
-  addDoc(collection(c.roomRef,"sig"),{from:me.uid,fromSid:c.sid,to:P.uid,toSid:P.sid,k,d:JSON.stringify(d),n:++c.n,name:myName().slice(0,60),at:serverTimestamp()}).catch(()=>{});
+  addDoc(collection(c.roomRef,"sig"),{from:me.uid,fromSid:c.sid,to:P.uid,toSid:P.sid,k,d:JSON.stringify(d),n:++c.n,name:pubName().slice(0,60),at:serverTimestamp()}).catch(()=>{});
 }
 function flushCq(P){if(P.cq.length)sendSig(P,"c",P.cq.splice(0))}
 function flushPend(P){const pc=P.pc;if(!pc||!pc.remoteDescription)return;P.pend.splice(0).forEach(x=>pc.addIceCandidate(x).catch(()=>{}))}
@@ -3384,7 +3385,7 @@ function onPeers(c,snap){
 }
 async function joinRoom(c){
   c.peerRef=doc(c.roomRef,"peers",me.uid);
-  await setDoc(c.peerRef,{name:myName().slice(0,60),sid:c.sid,joinMs:c.joinMs,hb:serverTimestamp(),cam:c.cam,mic:true});
+  await setDoc(c.peerRef,{name:pubName().slice(0,60),sid:c.sid,joinMs:c.joinMs,hb:serverTimestamp(),cam:c.cam,mic:true});
   if(call!==c){deleteDoc(c.peerRef).catch(()=>{});return}
   c.unsubs.push(onSnapshot(collection(c.roomRef,"peers"),s=>onPeers(c,s),e=>{if(call===c&&!c.eShown){c.eShown=1;callErr(e)}}));
   c.unsubs.push(onSnapshot(query(collection(c.roomRef,"sig"),where("to","==",me.uid)),snap=>{
@@ -3634,12 +3635,12 @@ async function startCall(kind){
   call=newCall({room:roomRef.id,roomRef,kind,role:"out",tg,gid,gname,title:gname,gm,ph:gid?{uid:"",name:gname,key:"g:"+gid}:{uid:inv[0].uid,name:inv[0].name}});
   const c=call;setLocal(c,stream);callUI(c);ringStart(true);
   try{
-    const pRoom=setDoc(roomRef,{from:me.uid,fromName:myName().slice(0,60),kind,state:"active",gid,gname,at:serverTimestamp()});
+    const pRoom=setDoc(roomRef,{from:me.uid,fromName:pubName().slice(0,60),kind,state:"active",gid,gname,at:serverTimestamp()});
     const pJoin=joinRoom(c);
     const b=writeBatch(db),first=[];
     inv.slice(0,MAXP-1).forEach(u=>{
       const r=doc(collection(db,"calls"));first.push(r);c.invRefs.push(r);c.invited.set(u.uid,Date.now());
-      b.set(r,{from:me.uid,to:u.uid,fromName:myName().slice(0,60),kind,state:"ringing",room:c.room,gname,at:serverTimestamp()});
+      b.set(r,{from:me.uid,to:u.uid,fromName:pubName().slice(0,60),kind,state:"ringing",room:c.room,gname,at:serverTimestamp()});
     });
     const pInv=b.commit();
     await Promise.all([pRoom,pJoin,pInv]);
@@ -4315,7 +4316,7 @@ async function inviteUser(u){
   c.invited.set(u.uid,Date.now());renderPick();
   const ref=doc(collection(db,"calls"));
   try{
-    await setDoc(ref,{from:me.uid,to:u.uid,fromName:myName().slice(0,60),kind:c.kind,state:"ringing",room:c.room,gname:c.title||"",inv:true,at:serverTimestamp()});
+    await setDoc(ref,{from:me.uid,to:u.uid,fromName:pubName().slice(0,60),kind:c.kind,state:"ringing",room:c.room,gname:c.title||"",inv:true,at:serverTimestamp()});
     c.invRefs.push(ref);toast(dt("invited"));
     setTimeout(()=>{if(call===c&&!$("cPick").hidden)renderPick()},46000);
   }catch(e){c.invited.delete(u.uid);toast(t("err"));renderPick()}
@@ -4397,7 +4398,7 @@ function openGroupInfo(){
     const ua=isAdm(grpDoc,uid),other=uid!==me.uid&&uid!==grpDoc.owner,acts=[];
     if(adm&&other)acts.push(`<button class="mini" style="color:var(--fg)" data-${ua?"ra":"mk"}="${esc(uid)}">${esc(t(ua?"remAdm":"makeAdm"))}</button>`);
     if(adm&&other&&(isOwn||!ua))acts.push(`<button class="mini" data-rm="${esc(uid)}">${esc(t("remove"))}</button>`);
-    return `<div class="mr${blocked.has(uid)?" blkd":""}" data-u="${esc(uid)}">${peerAv({uid,...u},"sm")}<div class="rc"><b>${esc(u.name||u.email)}${uid===me.uid?" ("+esc(t("you"))+")":""}</b><span>${esc(u.email||"")}</span></div>${ua?`<i class="tag">${esc(t("owner"))}</i>`:""}${acts.length?`<div class="macts">${acts.join("")}</div>`:""}</div>`;
+    return `<div class="mr${blocked.has(uid)?" blkd":""}" data-u="${esc(uid)}">${peerAv({uid,...u},"sm")}<div class="rc"><b>${esc(dn(uid,u.name||u.email))}${uid===me.uid?" ("+esc(t("you"))+")":""}${bdg(uid)}</b><span>${esc(u.email||"")}</span></div>${ua?`<i class="tag">${esc(t("owner"))}</i>`:""}${acts.length?`<div class="macts">${acts.join("")}</div>`:""}</div>`;
   }).join("");
   openSheet("grp",grpDoc.name,`<div class="pf"><div class="av big${adm?" edit":""}" id="bigAv" ${avS("g:"+cur.id,avColor(cur.id))}>${PEOPLE}${adm?CAM:""}</div><b>${esc(grpDoc.name)}</b></div>${adm?`<div class="field"><input class="fi" id="gRn" maxlength="60" value="${esc(grpDoc.name)}" placeholder="${esc(t("grpName"))}" autocomplete="off"><button class="pb" id="gRnB" type="button">${esc(t("save"))}</button></div><div class="field"><input class="fi" id="gAdd" type="email" placeholder="${esc(t("memEmail"))}" autocomplete="off"><button class="pb" id="gAddB" type="button">+</button></div>`:""}<div class="sec2">${esc(t("members"))} (${mem.length})</div>${mrows}<button class="act" data-a="qr">QR</button><button class="act" data-a="lnk">${IC.link}${esc(t("invLink"))}</button><button class="act" data-a="card">${IC.share}${esc(t("invCard"))}</button>${adm?`<button class="act" data-a="rst">${IC.refresh}${esc(t("invReset"))}</button>`:""}${adm?`<button class="act dng" data-a="rstc">${IC.refresh}${esc(lang==="tr"?"Sohbeti sıfırla":"Reset chat")}</button>`:""}<button class="act dng" data-a="leave">${IC.out}${esc(t("leave"))}</button>`);
   const ga=$("gAdd");if(ga)ga.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addMember(ga.value)}});
@@ -4928,7 +4929,7 @@ async function pushPing(chat,kind,text,n,x){
   n=n||0;
   try{
     const tok=await auth.currentUser.getIdToken();
-    const r=await fetch(SIRIUS_URL.replace(/\/+$/,"")+"/push/send",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({chat,kind,text:String(text).slice(0,200),name:myName().slice(0,60),uid:me.uid,...(x||{})})});
+    const r=await fetch(SIRIUS_URL.replace(/\/+$/,"")+"/push/send",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({chat,kind,text:String(text).slice(0,200),name:pubName().slice(0,60),uid:me.uid,...(x||{})})});
     if(r.status>=500||r.status===429)throw new Error("retry");
   }catch(e){if(n<3)setTimeout(()=>pushPing(chat,kind,text,n+1,x),[1500,5000,15000][n])}
 }
@@ -5749,6 +5750,29 @@ const LISTSV='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
   };
 }
 let siteAdmin=false;
+// ---- Rozetler ve katılım sırası
+let badges={},memNo={},badgeUnsub=null,nicks={},nickUnsub=null;
+const dn=(u,name)=>{const x=nicks[u];return x&&x.show&&x.nick?x.nick:name};
+const pubName=()=>dn(me.uid,myName());
+const BSEAL=(c,p)=>`<svg viewBox="0 0 24 24" style="width:1.05em;height:1.05em;display:inline-block;flex:none;vertical-align:-.18em;margin-inline-start:4px;position:static;fill:none;stroke:none"><circle cx="12" cy="12" r="11" style="fill:${c};stroke:none"/><path d="${p}" style="fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/></svg>`;
+const BDEF={adm:["#f59e0b","M12 6.5l1.6 3.4 3.7.4-2.8 2.5.8 3.7-3.3-1.9-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z",()=>A("OneM Yöneticisi","OneM Admin")],verified:["#1d9bf0","M7 12.5l3.2 3.2L17 9",()=>A("Doğrulanmış kişi","Verified person")],pending:["#22a861","M7 12.5l3.2 3.2L17 9",()=>A("Doğrulanmakta olan hesap","Account being verified")],dev:["#8b5cf6","M8.5 8.5 5.5 12l3 3.5M15.5 8.5l3 3.5-3 3.5M13.2 7.5l-2.4 9",()=>A("Resmi Elegan Geliştiricisi","Official Elegan Developer")]};
+const badgeKeys=u=>{const b=badges[u]||{};return [b.s,b.dev?"dev":"",b.adm?"adm":""].filter(k=>BDEF[k])};
+const bdg=u=>badgeKeys(u).map(k=>`<span title="${esc(BDEF[k][2]())}">${BSEAL(BDEF[k][0],BDEF[k][1])}</span>`).join("");
+const bdgNames=u=>badgeKeys(u).map(k=>`<div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px">${BSEAL(BDEF[k][0],BDEF[k][1])}<span>${esc(BDEF[k][2]())}</span></div>`).join("");
+function watchBadges(){
+  if(nickUnsub)nickUnsub();
+  nickUnsub=onSnapshot(collection(db,"nicks"),s=>{nicks={};s.forEach(d=>nicks[d.id]=d.data());renderList();if(cur){setHead();renderMsgs()}},()=>{});
+  if(badgeUnsub)badgeUnsub();
+  badgeUnsub=onSnapshot(collection(db,"badges"),s=>{badges={};s.forEach(d=>badges[d.id]=d.data());renderList();if(cur){setHead();renderMsgs()}},()=>{});
+}
+async function showMemNo(uid,el){
+  if(!el)return;
+  try{
+    if(!memNo[uid]){const r=await fetch(SIRIUS_URL.replace(/\/+$/,"")+"/member",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await auth.currentUser.getIdToken()},body:JSON.stringify({uid})});memNo[uid]=(await r.json()).no}
+    if(memNo[uid])el.textContent=A(`OneM'e katılan ${memNo[uid]}. kişi`,`Member #${memNo[uid]} of OneM`);
+  }catch(e){}
+}
+const MNO=`<div data-mno style="text-align:center;color:var(--mut);font-size:13px;margin:6px 0"></div>`;
 const ADMSV='<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>';
 function syncAdminNav(){
   const nav=$("stn");let b=nav.querySelector("[data-p=yonetici]");
@@ -5762,6 +5786,15 @@ function renderAdmin(){
   h.innerHTML=`<div class="acc"><h3>${A("Yönetici ayarları","Admin settings")}</h3>
 <div class="card"><b>One Chat</b><span style="color:var(--mut);font-size:14px">${A("Herkese açık haftalık sohbeti herkes için sıfırlar. Son sıfırlama:","Resets the public weekly chat for everyone. Last reset:")} ${esc(w)}</span><button class="pbtn dng" id="adOne" type="button">${A("One Chat'i sıfırla","Reset One Chat")}</button></div>
 <div class="card"><b>${A("Genel durum","Overview")}</b><div id="adSt" style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px"></div></div>
+<div class="card"><b>Sirius</b>
+<label style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span>${A("Kısıtlanmamış AI","Unrestricted AI")}</span><input type="checkbox" id="adUnr" disabled></label>
+<span style="color:var(--mut);font-size:13px">${A("Yalnızca bu hesabın özel Sirius sohbetinde siyaset, din, cinsellik ve kod yasağını ve 1 saatlik engeli kapatır. Gruplar ve resim filtresi değişmez.","Only in this account's private Sirius chat: turns off the politics, religion, sex and code bans and the 1-hour block. Groups and the image filter are unchanged.")}</span>
+<label style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span>${A("AI internette arama yapabilsin","Allow AI web search")}</span><input type="checkbox" id="adSrc" disabled></label></div>
+<div class="card"><b>${A("Rozetler","Badges")}</b>
+<input class="fi full" id="adBm" type="email" placeholder="${A("Kişinin e-postası","Person's email")}" autocomplete="off">
+<select class="fi full" id="adBs"><option value="">${A("Tik yok","No tick")}</option><option value="verified">${A("Mavi tik: doğrulanmış","Blue tick: verified")}</option><option value="pending">${A("Yeşil tik: doğrulanmakta","Green tick: being verified")}</option></select>
+<label style="display:flex;justify-content:space-between;gap:12px"><span>${A("Mor geliştirici rozeti","Purple developer badge")}</span><input type="checkbox" id="adBd"></label>
+<button class="pbtn" id="adBg" type="button">${A("Rozeti kaydet","Save badge")}</button></div>
 <div class="card"><b>${A("Araçlar","Tools")}</b>
 <button class="pbtn" id="adNtf" type="button">${A("Bildirim testi gönder","Send a test notification")}</button>
 <button class="pbtn" id="adUid" type="button">${A("UID'mi kopyala","Copy my UID")}</button>
@@ -5778,6 +5811,18 @@ function renderAdmin(){
       [A("Bildirim izni","Notification permission"),np],[A("Sürüm","Version"),"2026-12-19.2"]];
     const el=$("adSt");if(el)el.innerHTML=rows.map(r=>`<span style="color:var(--mut)">${esc(r[0])}</span><b style="font-weight:600;overflow-wrap:anywhere">${esc(String(r[1]))}</b>`).join("");
   })();
+  (()=>{
+    const u=$("adUnr"),s=$("adSrc");
+    const call=async set=>{const r=await fetch(SIRIUS_URL.replace(/\/+$/,"")+"/config",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await auth.currentUser.getIdToken()},body:JSON.stringify(set?{set}:{})});if(!r.ok)throw new Error(r.status);return r.json()};
+    const show=c=>{if(c.unrestricted)sirBlockSet(0);u.checked=c.unrestricted;s.checked=c.search;u.disabled=s.disabled=false};
+    const fail=()=>toast(A("Sirius ayarı alınamadı ya da kaydedilemedi","Could not load or save the Sirius setting"));
+    const save=(el,k)=>async()=>{const v=el.checked;u.disabled=s.disabled=true;try{show(await call({[k]:v}))}catch(e){el.checked=!v;u.disabled=s.disabled=false;fail()}};
+    u.onchange=save(u,"unrestricted");s.onchange=save(s,"search");
+    call().then(show).catch(fail);
+  })();
+  const bFind=async()=>{const em=$("adBm").value.trim().toLowerCase();if(!EM.test(em)){toast(t("badEm"));return null}const s=await getDoc(doc(db,"emails",em));if(!s.exists()){toast(t("nf"));return null}return s.data().uid};
+  $("adBm").onchange=async()=>{try{const u=await bFind();if(u){const b=badges[u]||{};$("adBs").value=b.s||"";$("adBd").checked=!!b.dev}}catch(e){toast(t("err"))}};
+  $("adBg").onclick=async()=>{try{const u=await bFind();if(!u)return;await setDoc(doc(db,"badges",u),{s:$("adBs").value,dev:$("adBd").checked},{merge:true});toast(t("saved"))}catch(e){toast(A("Rozet kaydedilemedi","Could not save the badge"))}};
   $("adOne").onclick=async()=>{if(await resetOneChat())setTimeout(renderAdmin,600)};
   $("adNtf").onclick=async()=>{try{await showNtf("OneM",{body:A("Bildirimler çalışıyor.","Notifications are working."),tag:"admin-test"});toast(A("Test bildirimi gönderildi","Test notification sent"))}catch(e){toast(t("err"))}};
   $("adUid").onclick=async()=>{try{await navigator.clipboard.writeText(me.uid);toast(A("UID kopyalandı","UID copied"))}catch(e){toast(me.uid)}};
@@ -5801,16 +5846,21 @@ function renderAcct(){
   const h=document.querySelector('.stp[data-p=hesabim]'),p=(me.displayName||"").trim().split(/\s+/);
   const PV=[["google.com","Google",()=>new GoogleAuthProvider()],["github.com","GitHub",()=>{const g=new GithubAuthProvider();g.addScope("user:email");return g}],["microsoft.com","Microsoft",()=>new OAuthProvider("microsoft.com")],["facebook.com","Facebook",()=>new FacebookAuthProvider()]];
   const has=id=>me.providerData.some(x=>x.providerId===id),pw=has("password");
-  h.innerHTML=`<div class="acc"><div class="acp"><button class="acav" id="acPh" type="button"></button><div><b>${esc(myName())}</b><small>${esc(me.email||"")}</small></div></div><input id="acF" type="file" accept="image/*" hidden>
+  h.innerHTML=`<div class="acc"><div class="acp"><button class="acav" id="acPh" type="button"></button><div><b>${esc(pubName())}${bdg(me.uid)}</b><small>${esc(me.email||"")}</small></div></div>${bdgNames(me.uid)}${MNO}<input id="acF" type="file" accept="image/*" hidden>
 <h3>${A("Bilgilerim","My details")}</h3><div class="card"><div class="two"><label>${A("Ad","First name")}<input id="acN" maxlength="40" value="${esc(p[0]||"")}"></label><label>${A("Soyad","Last name")}<input id="acS" maxlength="40" value="${esc(p.slice(1).join(" "))}"></label></div><label>E-posta<input value="${esc(me.email||"")}" disabled></label><button class="pbtn" id="acSave" type="button">${A("Kaydet","Save")}</button></div>
+<h3>${A("Takma ad","Nickname")}</h3><div class="card"><input class="fi full" id="acNk" maxlength="30" value="${esc((nicks[me.uid]||{}).nick||"")}" placeholder="${A("Takma adın","Your nickname")}" autocomplete="off"><label style="display:flex;justify-content:space-between;gap:12px"><span>${A("Takma adımı öne çıkar","Show my nickname instead of my name")}</span><input type="checkbox" id="acNs"${(nicks[me.uid]||{}).show?" checked":""}></label><button class="pbtn" id="acNb" type="button">${A("Takma adı kaydet","Save nickname")}</button></div>
 <h3>${A("Bağlı servisler","Linked services")}</h3><div class="card">${pw?`<div class="lk"><span>${A("E-posta ve şifre","Email and password")}</span><em><svg viewBox="0 0 24 24" style="width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></em></div>`:""}${PV.map(([id,n])=>`<div class="lk"><span>${n}</span>${has(id)?"<em><svg viewBox=\"0 0 24 24\" style=\"width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg> "+A("Bağlı","Linked")+"</em>":`<button type="button" data-l="${id}">${A("Bağla","Link")}</button>`}</div>`).join("")}</div>
 <h3>${A("Güvenlik","Security")}</h3><div class="card">${pw?`<button class="strow" id="acRst" type="button"><span>${A("Şifre sıfırlama e-postası gönder","Send a password reset email")}</span></button>`:`<span style="color:var(--mut);font-size:14px">${A("Bu hesap şifresiz, servisle giriş yapıyor.","This account signs in with a service, no password.")}</span>`}<button class="pbtn dng" id="acOut" type="button">${$("mOut").textContent.trim()}</button></div></div>`;
-  paintAv();
+  paintAv();showMemNo(me.uid,h.querySelector("[data-mno]"));
   if(!photos.has("u:"+me.uid))getDoc(doc(db,"users",me.uid)).then(sn=>{const x=sn.exists()&&sn.data().photo;if(x){photos.set("u:"+me.uid,x);paintAv()}}).catch(()=>{});
   $("acPh").onclick=()=>$("acF").click();
   $("acF").onchange=async e=>{
     const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
     try{const d=await shrinkPP(f);await setDoc(doc(db,"users",me.uid),{photo:d},{merge:true});photos.set("u:"+me.uid,d);paintAv();renderList();toast(A("Fotoğraf güncellendi","Photo updated"))}catch(err){toast(t("err"))}
+  };
+  $("acNb").onclick=async()=>{
+    const nick=$("acNk").value.replace(/\s+/g," ").trim().slice(0,30),show=!!nick&&$("acNs").checked;
+    try{await setDoc(doc(db,"nicks",me.uid),{nick,show});nicks[me.uid]={nick,show};renderAcct();toast(t("saved"))}catch(err){toast(t("err"))}
   };
   $("acSave").onclick=async()=>{
     const n=$("acN").value.trim(),sn=$("acS").value.trim();if(!n)return toast(A("Ad boş olamaz","Name is required"));
@@ -6098,10 +6148,10 @@ onAuthStateChanged(auth,async u=>{
     if(!ok){location.replace("index.html");return}
     if(known)store.set("tv:"+u.uid,TV);
   }
-  me=u;init();renderList();try{watchCalls()}catch(e){}
+  me=u;init();renderList();watchBadges();try{watchCalls()}catch(e){}
   const qm=location.hash.match(/^#qr=([\w-]+)/),qc=qm?qm[1]:store.get("pq");
   if(qc){store.set("pq","");if(qm)history.replaceState(null,"",location.pathname);qrGo(qc).catch(()=>toast(t("err")))}
-  getDoc(doc(db,"admins",u.uid)).then(sn=>{siteAdmin=sn.exists();syncAdminNav()}).catch(()=>{});
+  getDoc(doc(db,"admins",u.uid)).then(sn=>{siteAdmin=sn.exists();syncAdminNav();if(siteAdmin)setDoc(doc(db,"badges",u.uid),{adm:true},{merge:true}).catch(()=>{})}).catch(()=>{});
 });
 </script>
 </body>

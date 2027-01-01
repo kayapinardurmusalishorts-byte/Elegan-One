@@ -185,7 +185,7 @@
       var err = P.st["m" + i] ? '<div class="cc-pw">' + esc(P.st["m" + i]) + "</div>" : "";
       rows += '<li class="' + (s.skip ? "sk" : "") + '">' + ic + "<div><b>" + esc(s.label || s.do) + "</b>" + (s.detail ? "<span>" + esc(s.detail) + "</span>" : "") + pick + note + err + "</div></li>";
     });
-    head = ask ? ea("Onayını bekliyor", "Waiting for your approval") : P.state === "run" ? ea("Uygulanıyor", "Applying") : P.state === "cancel" ? ea("Vazgeçildi", "Cancelled") : ea("Tamamlandı", "Finished");
+    head = ask ? ea("Onayınızı bekliyor", "Waiting for your approval") : P.state === "run" ? ea("Uygulanıyor", "Applying") : P.state === "cancel" ? ea("Vazgeçildi", "Cancelled") : ea("Tamamlandı", "Finished");
     var any = P.steps.some(function (s) { return !s.skip; });
     var foot = "";
     if (ask) {
@@ -402,7 +402,7 @@
         try { var j = JSON.stringify(JSON.parse(f.code), null, 2); msg(tr("JSON geçerli","JSON valid"), "ok"); mkFrame("<!doctype html><style>" + BASE_CSS + "pre{margin:0;padding:10px 12px;white-space:pre-wrap}</style><pre>" + esc(j) + "</pre>"); }
         catch (er) { msg(tr("JSON geçersiz","JSON invalid"), "err"); note("<span style='color:var(--err)'>" + esc(String(er.message)) + "</span>", "err"); }
       } else if (e === "md") { msg(""); mkFrame(mdHtml(f.code)); }
-      else note(tr("Bu dil tarayıcıda çalıştırılamaz. Kodu indirip kendi bilgisayarında çalıştırabilirsin.", "This language can't run in the browser. Download it and run it locally."));
+      else note(tr("Bu dil tarayıcıda çalıştırılamaz. Kodu indirip kendi bilgisayarınızda çalıştırabilirsiniz.", "This language can't run in the browser. Download it and run it locally."));
     }
     function setTab(t) { el.classList.toggle("pv", t === "p"); el.querySelectorAll(".ccp-tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.a === (t === "p" ? "tp" : "tc")); }); }
     panel = {
@@ -436,7 +436,7 @@
     showCode();
     var e0 = ext(files[cur].name);
     if (autorun) run(); else if (RUNNABLE[e0] && e0 !== "py") run(), setTab("c");
-    else if (!RUNNABLE[e0]) note(tr("Bu dil tarayıcıda çalıştırılamaz. Kodu indirip kendi bilgisayarında çalıştırabilirsin.", "This language can't run in the browser. Download it and run it locally."));
+    else if (!RUNNABLE[e0]) note(tr("Bu dil tarayıcıda çalıştırılamaz. Kodu indirip kendi bilgisayarınızda çalıştırabilirsiniz.", "This language can't run in the browser. Download it and run it locally."));
     else note(tr("Çalıştır düğmesine basınca çıktı burada görünür.", "Press Run and the output will appear here."), "info");
   }
 

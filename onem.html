@@ -1061,7 +1061,9 @@ const FB={apiKey:"AIzaSyBLpM7If5-y1UJqkrtPzI4Ie_5kNEpMem0",authDomain:"elegan-on
 const app=initializeApp(FB,ACC_SLOT||"[DEFAULT]");
 const auth=getAuth(app);
 let db;
-try{db=initializeFirestore(app,{experimentalForceLongPolling:true,localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){try{db=initializeFirestore(app,{experimentalForceLongPolling:true})}catch(e2){db=getFirestore(app)}}
+// iOS'ta kalıcı önbellek (IndexedDB) takılıp sunucu yanıtını bekletebiliyor: orada bellek önbelleği kullanılır
+const IOS_DB=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+try{db=initializeFirestore(app,{experimentalForceLongPolling:true,localCache:IOS_DB?undefined:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){try{db=initializeFirestore(app,{experimentalForceLongPolling:true})}catch(e2){db=getFirestore(app)}}
 
 const K="chats,search,new,typing,online,seen,today,yest,reply,copy,delMe,delAll,deleted,you,nf,self,err,empty,nomsg,pick,copied,badEm,acct,out,pub,tmsg,start,weekly,newGroup,grpName,memEmail,members,create,owner,leave,remove,block,unblock,blockedL,noBlocked,youBlocked,share,shareContact,shareTo,shared,groupMade,added,grpMin,grpMax,already,sendFail,clubs,clubName,clubType,join,openB,clubNew,clubNone,clubLeave,badClub,invLink,invCard,invReset,copiedLink,joinFail,joinGroup,shareClub,joined,groupType,addPerson,lang,theme,settings,search2,clubsH,emailPh,clubTaken,tagP,tagG,tagC,edit,edited,editing,makeAdm,remAdm,adminOnly,save,saved,pin,unpin,delChat,forward,fwded,older,notif,sound,on,off,offline".split(",");
 const T={

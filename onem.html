@@ -5754,11 +5754,37 @@ let siteAdmin=false;
 let badges={},memNo={},badgeUnsub=null,nicks={},nickUnsub=null;
 const dn=(u,name)=>{const x=nicks[u];return x&&x.show&&x.nick?x.nick:name};
 const pubName=()=>dn(me.uid,myName());
-const BSEAL=(c,p)=>`<svg viewBox="0 0 24 24" style="width:1.05em;height:1.05em;display:inline-block;flex:none;vertical-align:-.18em;margin-inline-start:4px;position:static;fill:none;stroke:none"><circle cx="12" cy="12" r="11" style="fill:${c};stroke:none"/><path d="${p}" style="fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/></svg>`;
-const BDEF={adm:["#f59e0b","M12 6.5l1.6 3.4 3.7.4-2.8 2.5.8 3.7-3.3-1.9-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z",()=>A("OneM Yöneticisi","OneM Admin")],verified:["#1d9bf0","M7 12.5l3.2 3.2L17 9",()=>A("Doğrulanmış kişi","Verified person")],pending:["#22a861","M7 12.5l3.2 3.2L17 9",()=>A("Doğrulanmakta olan hesap","Account being verified")],dev:["#8b5cf6","M8.5 8.5 5.5 12l3 3.5M15.5 8.5l3 3.5-3 3.5M13.2 7.5l-2.4 9",()=>A("Resmi Elegan Geliştiricisi","Official Elegan Developer")]};
+const SEAL="M22.55 12.00L22.37 12.54L21.91 13.04L21.32 13.48L20.82 13.87L20.55 14.29L20.57 14.78L20.81 15.38L21.10 16.05L21.26 16.72L21.14 17.27L20.71 17.66L20.06 17.86L19.33 17.94L18.70 18.03L18.26 18.26L18.03 18.70L17.94 19.33L17.86 20.06L17.66 20.71L17.27 21.14L16.72 21.26L16.05 21.10L15.38 20.81L14.78 20.57L14.29 20.55L13.87 20.82L13.48 21.32L13.04 21.91L12.54 22.37L12.00 22.55L11.46 22.37L10.96 21.91L10.52 21.32L10.13 20.82L9.71 20.55L9.22 20.57L8.62 20.81L7.95 21.10L7.28 21.26L6.73 21.14L6.34 20.71L6.14 20.06L6.06 19.33L5.97 18.70L5.74 18.26L5.30 18.03L4.67 17.94L3.94 17.86L3.29 17.66L2.86 17.27L2.74 16.72L2.90 16.05L3.19 15.38L3.43 14.78L3.45 14.29L3.18 13.87L2.68 13.48L2.09 13.04L1.63 12.54L1.45 12.00L1.63 11.46L2.09 10.96L2.68 10.52L3.18 10.13L3.45 9.71L3.43 9.22L3.19 8.62L2.90 7.95L2.74 7.28L2.86 6.72L3.29 6.34L3.94 6.14L4.67 6.06L5.30 5.97L5.74 5.74L5.97 5.30L6.06 4.67L6.14 3.94L6.34 3.29L6.72 2.86L7.28 2.74L7.95 2.90L8.62 3.19L9.22 3.43L9.71 3.45L10.13 3.18L10.52 2.68L10.96 2.09L11.46 1.63L12.00 1.45L12.54 1.63L13.04 2.09L13.48 2.68L13.87 3.18L14.29 3.45L14.78 3.43L15.38 3.19L16.05 2.90L16.72 2.74L17.27 2.86L17.66 3.29L17.86 3.94L17.94 4.67L18.03 5.30L18.26 5.74L18.70 5.97L19.33 6.06L20.06 6.14L20.71 6.34L21.14 6.72L21.26 7.28L21.10 7.95L20.81 8.62L20.57 9.22L20.55 9.71L20.82 10.13L21.32 10.52L21.91 10.96L22.37 11.46Z";
+const TICK="M7.5 12.3l3 3L16.7 9";
+const white=d=>`<path d="${d}" fill="none" style="stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round"/>`;
+const BDEF={
+  verified:["#1d9bf0","#0b62a8",white(TICK),()=>A("Doğrulanmış kişi","Verified person")],
+  pending:["#22a861","#116b3a",white(TICK),()=>A("Doğrulanmakta olan hesap","Account being verified")],
+  dev:["#8b5cf6","#5529b8",white("M8.8 8.8 5.8 12l3 3.2M15.2 8.8l3 3.2-3 3.2M13.2 8l-2.4 8"),()=>A("Resmi Elegan Geliştiricisi","Official Elegan Developer")],
+  adm:["#ffffff","#a7b0bd",`<path d="M12 5.4l5.4 2v4.2c0 3.5-2.3 5.9-5.4 7.1-3.1-1.2-5.4-3.6-5.4-7.1V7.4z" style="fill:#334155;stroke:none"/>`+white("M9.3 11.9l2 2 3.6-3.8"),()=>A("OneM Yöneticisi","OneM Admin")]
+};
+// eğik duran, kalınlığı olan rozet: koyu kopyalar kenarı, üstteki yüz ön tarafı oluşturur
+const BSEAL=k=>{const [face,side,mark]=BDEF[k];
+  const depth=[2.4,1.8,1.2,.6].map(o=>`<path d="${SEAL}" transform="translate(${o*.55} ${o})" style="fill:${side};stroke:none"/>`).join("");
+  return `<svg viewBox="0 0 26 27" style="width:1.25em;height:1.3em;display:block;position:static;fill:none;stroke:none;overflow:visible"><g transform="rotate(-10 13 13) translate(13 13) scale(.94 1) translate(-12.6 -13)">${depth}<path d="${SEAL}" style="fill:${face};stroke:${side};stroke-width:.5"/><path d="M4.6 9.2C6 5.6 9 3.8 12 3.8s5 1 6.400 2.600" style="stroke:#fff;stroke-width:1.1;stroke-linecap:round;opacity:.5"/>${mark}</g></svg>`};
 const badgeKeys=u=>{const b=badges[u]||{};return [b.s,b.dev?"dev":"",b.adm?"adm":""].filter(k=>BDEF[k])};
-const bdg=u=>badgeKeys(u).map(k=>`<span title="${esc(BDEF[k][2]())}">${BSEAL(BDEF[k][0],BDEF[k][1])}</span>`).join("");
-const bdgNames=u=>badgeKeys(u).map(k=>`<div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px">${BSEAL(BDEF[k][0],BDEF[k][1])}<span>${esc(BDEF[k][2]())}</span></div>`).join("");
+document.head.insertAdjacentHTML("beforeend",`<style>
+bdg-x{display:inline-grid;vertical-align:-.3em;margin-inline-start:4px;flex:none}
+bdg-x.rows{display:grid;justify-items:center;margin:0;font-size:14px}
+bdg-x>bdg-i{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:6px}
+bdg-x.c2>bdg-i{animation:bdg2 5s infinite both}
+bdg-x.c3>bdg-i{animation:bdg3 7.5s infinite both}
+@keyframes bdg2{0%{opacity:0;transform:rotateY(90deg) scale(.6)}8%,46%{opacity:1;transform:none}54%,100%{opacity:0;transform:rotateY(-90deg) scale(.6)}}
+@keyframes bdg3{0%{opacity:0;transform:rotateY(90deg) scale(.6)}5%,31%{opacity:1;transform:none}36%,100%{opacity:0;transform:rotateY(-90deg) scale(.6)}}
+@media (prefers-reduced-motion:reduce){bdg-x>bdg-i{transform:none!important}}
+</style>`);
+// birden fazla rozet sırayla döner; gecikme saate bağlı, yeniden çizimde baştan başlamaz
+function bdgSet(u,withName){
+  const ks=badgeKeys(u),n=ks.length;if(!n)return "";
+  const dur=n*2.5,ph=(Date.now()/1000)%dur;
+  return `<bdg-x class="${n>1?"c"+n:""}${withName?" rows":""}">`+ks.map((k,i)=>`<bdg-i title="${esc(BDEF[k][3]())}"${n>1?` style="animation-delay:${(i*2.5-dur-ph).toFixed(2)}s"`:""}>${BSEAL(k)}${withName?`<span>${esc(BDEF[k][3]())}</span>`:""}</bdg-i>`).join("")+`</bdg-x>`;
+}
+const bdg=u=>bdgSet(u,false),bdgNames=u=>bdgSet(u,true);
 function watchBadges(){
   if(nickUnsub)nickUnsub();
   nickUnsub=onSnapshot(collection(db,"nicks"),s=>{nicks={};s.forEach(d=>nicks[d.id]=d.data());renderList();if(cur){setHead();renderMsgs()}},()=>{});

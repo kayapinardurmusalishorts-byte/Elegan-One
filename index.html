@@ -264,7 +264,9 @@ import {getFirestore,initializeFirestore,doc,setDoc,getDoc,serverTimestamp} from
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,updateProfile,signInWithPopup,signInWithRedirect,linkWithPopup,getAdditionalUserInfo,getRedirectResult,GoogleAuthProvider,FacebookAuthProvider,GithubAuthProvider,OAuthProvider,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
 // 1) Firebase Console > Proje Ayarları > Web uygulaması: bilgilerini buraya yapıştır
-const ACC_SLOT=(()=>{try{return localStorage.getItem("acctSlot")||""}catch(e){return ""}})(); // bu cihazda etkin hesabın yuvası
+// onem.html'deki alttan açılan panelde: index.html?ekle=<yuva> (etkin hesap girişten önce değişmez)
+const ADD=window.parent!==window?new URLSearchParams(location.search).get("ekle"):null;
+const ACC_SLOT=ADD||(()=>{try{return localStorage.getItem("acctSlot")||""}catch(e){return ""}})(); // bu cihazda etkin hesabın yuvası
 const app=initializeApp({apiKey:"AIzaSyBLpM7If5-y1UJqkrtPzI4Ie_5kNEpMem0",authDomain:"elegan-one.firebaseapp.com",projectId:"elegan-one",storageBucket:"elegan-one.firebasestorage.app",messagingSenderId:"338807229720",appId:"1:338807229720:web:2c53e96342176983e3626d"},ACC_SLOT||"[DEFAULT]");
 const auth=getAuth(app);
 let db;
@@ -274,7 +276,7 @@ const AFTER="/";
 // "Hesap ekle" ile gelindiyse vazgeçip önceki hesaba dönme düğmesi
 try{
   const l=JSON.parse(localStorage.getItem("accts")||"[]");
-  if(l.length&&!l.some(a=>a.s===ACC_SLOT)){
+  if(!ADD&&l.length&&!l.some(a=>a.s===ACC_SLOT)){
     const back=document.createElement("button");back.type="button";back.textContent="←";back.title="Vazgeç / Cancel";back.setAttribute("aria-label",back.title);
     back.style.cssText="position:fixed;z-index:99;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;width:44px;height:44px;border-radius:50%;border:1px solid #8886;background:#8882;color:inherit;font-size:22px";
     back.onclick=()=>{const p=localStorage.getItem("acctPrev")||"";localStorage.setItem("acctSlot",l.some(a=>a.s===p)?p:l[0].s);location.replace("onem.html")};
@@ -574,7 +576,7 @@ $("aQr").onclick=async()=>{
 };
 $("aRst").onclick=async()=>{if(!cur||!cur.email)return;try{await sendPasswordResetEmail(auth,cur.email);msg(T[lang][11],"ok")}catch(err){fail(err)}};
 function loadSaved(){
-  let a=null;try{a=JSON.parse(store.get("acct")||"null")}catch(e){}
+  let a=null;try{a=ADD?null:JSON.parse(store.get("acct")||"null")}catch(e){}
   $("lDel").hidden=!a;
   if(a&&a.e&&!$("em").value)$("em").value=a.e;
   return a;
@@ -592,7 +594,7 @@ async function enter(u){
   if(!EMBED&&!(await termsOk(u)))return showTerms();
   if(u.email&&u.providerData.some(p=>p.providerId==="password"))store.set("acct",JSON.stringify({e:u.email,n:u.displayName||""}));
   if(!EMBED){ // giriş varsa hiçbir şey göstermeden OneM'e geç
-    Promise.race([Promise.resolve().then(registerMe).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>location.replace("onem.html"));
+    Promise.race([Promise.resolve().then(registerMe).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>ADD?parent.postMessage({type:"acct-ok",slot:ADD},location.origin):location.replace("onem.html"));
     return;
   }
   fillAcc();showView("vA");registerMe();loadPP();
@@ -636,7 +638,7 @@ onAuthStateChanged(auth,u=>{
   if(u)enter(u);
   else{cur=null;creds=null;unhide();if($("vA").classList.contains("on"))showView("f");loadSaved()}
 });
-if(store.get("rd")){
+if(!ADD&&store.get("rd")){
   provBusy=true;
   getRedirectResult(auth).then(r=>{store.set("rd","");if(r)return afterProvider(r);provBusy=false;if(auth.currentUser)enter(auth.currentUser);else unhide()}).catch(()=>{store.set("rd","");provBusy=false;unhide()});
 }
@@ -649,6 +651,7 @@ $("prov").onclick=async e=>{
   try{await afterProvider(await signInWithPopup(auth,p))}
   catch(err){
     provBusy=false;
+    if(ADD&&(err.code==="auth/popup-blocked"||err.code==="auth/operation-not-supported-in-this-environment"))return parent.postMessage({type:"acct-full",slot:ADD},location.origin);   // panelde açılamazsa tam sayfaya geç
     if(err.code==="auth/popup-blocked"){store.set("rd","1");try{provBusy=true;await signInWithRedirect(auth,p);return}catch(e2){provBusy=false;store.set("rd","");err=e2}}
     fail(err);
   }

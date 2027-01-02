@@ -1699,8 +1699,21 @@ function acctGo(s){store.set("acctSlot",s);location.replace("onem.html")}
 async function acctSwitch(s){if(s===ACC_SLOT)return;await Promise.race([ping(false),ntSleep(1500)]).catch(()=>{});acctGo(s)}
 async function acctAdd(){
   if(acctList().length>=ACC_MAX){toast(A("En fazla 10 hesap eklenebilir","You can add up to 10 accounts"));return}
-  await Promise.race([ping(false),ntSleep(1500)]).catch(()=>{});
-  store.set("acctPrev",ACC_SLOT);store.set("acctSlot","a"+Date.now().toString(36));location.href="index.html";
+  if($("acSheet"))return;
+  const slot="a"+Date.now().toString(36),w=document.createElement("div");
+  w.id="acSheet";
+  w.innerHTML=`<div class="acs" role="dialog" aria-modal="true"><div class="acsh"><button type="button" aria-label="${A("Geri","Back")}">←</button><b>${A("Hesap ekle","Add account")}</b></div><iframe src="index.html?ekle=${slot}" title="${A("Giriş","Sign in")}"></iframe></div>`;
+  const close=()=>{removeEventListener("message",got);w.classList.remove("on");setTimeout(()=>w.remove(),350)};
+  const got=async e=>{
+    if(e.origin!==location.origin||e.source!==w.querySelector("iframe").contentWindow||!e.data||e.data.slot!==slot)return;
+    if(e.data.type==="acct-full"){store.set("acctPrev",ACC_SLOT);store.set("acctSlot",slot);location.href="index.html"}
+    else if(e.data.type==="acct-ok"){close();await Promise.race([ping(false),ntSleep(1500)]).catch(()=>{});acctGo(slot)}
+  };
+  addEventListener("message",got);
+  w.querySelector("button").onclick=close;
+  w.onclick=e=>{if(e.target===w)close()};
+  document.body.appendChild(w);
+  w.offsetHeight;w.classList.add("on");
 }
 // yalnızca etkin hesaptan çıkış; başka hesap varsa ona geçer
 async function acctOut(){
@@ -1735,7 +1748,7 @@ async function acctOutAll(){
 let acctOpen=false;
 function acctMenu(){
   const l=acctList();
-  return `<div class="acmore"><div><div class="acin">`+l.map(x=>`<button class="acit${x.s===ACC_SLOT?" on":""}" type="button" data-sw="${esc(x.s)}"><span><b>${esc(dn(x.uid,x.name))}</b><small>${esc(x.email)}</small></span>${x.s===ACC_SLOT?"<em>✓</em>":""}</button>`).join("")+
+  return `<div class="acmore"><div><div class="acin">`+l.filter(x=>x.s!==ACC_SLOT).map(x=>`<button class="acit" type="button" data-sw="${esc(x.s)}"><i class="acim" data-u="${esc(x.uid)}" ${avS("u:"+x.uid,avColor(x.email))}>${initial(x.name||x.email)}</i><span><b>${esc(dn(x.uid,x.name))}</b><small>${esc(x.email)}</small></span></button>`).join("")+
     (l.length<ACC_MAX?`<button class="acit" type="button" data-ac="add">＋ ${A("Hesap ekle","Add account")}</button>`:"")+
     `<button class="acit dg" type="button" data-ac="out">${A("Çıkış yap","Sign out")}</button><button class="acit dg" type="button" data-ac="all">${A("Tüm hesaplardan çıkış yap","Sign out of all accounts")}</button></div></div></div>`;
 }
@@ -4849,6 +4862,8 @@ async function fetchPhoto(key){
   }catch(e){}
   photoPend.delete(key);
   if(k!=="g"||!photos.has(key))photos.set(key,v);
+  const ph=safePh(v);
+  if(ph&&k==="u")document.querySelectorAll(".acim").forEach(el=>{if(el.dataset.u===id){el.style.background=`url(${ph}) center/cover`;el.style.color="transparent"}});
   softRender();
 }
 const avS=(key,color)=>{const p=photoOf(key);return p?`style="background:url(${p}) center/cover;color:transparent"`:`style="background:${color}"`};
@@ -5291,14 +5306,6 @@ setTimeout(bootHide,8000);
   document.addEventListener("focusout",()=>setTimeout(fit,120));
   fit();
 })();
-// Geçici tanı: hangi hesap yuvasında hangi hatanın çıktığını ekranda gösterir
-let gotServer=false;
-function diag(m){
-  const d=document.createElement("div");
-  d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;padding:10px;border-radius:10px;background:#b00020;color:#fff;font:14px sans-serif";
-  d.textContent="TANI ["+(ACC_SLOT||"ilk hesap")+"] "+(me&&me.email)+" | "+m;
-  d.onclick=()=>d.remove();document.body.appendChild(d);
-}
 function init(){
   if(inited)return;inited=true;
   if(me.email)setDoc(doc(db,"emails",me.email.toLowerCase()),{uid:me.uid,name:myName()},{merge:true}).catch(()=>{});
@@ -5323,14 +5330,13 @@ function init(){
     chats.forEach(c=>{if(c.group)photos.set("g:"+c.id,c.photo||"")});
     chats.forEach(c=>{const u=c.unread||0,pv=unrd.get(c.id);if(pv!==undefined&&u>pv&&(!cur||cur.id!==c.id||document.hidden)){sound("in");notify(c);rowAt.set(c.id,Date.now())}unrd.set(c.id,u)});
     renderList();markDelivered();markRead();syncClubFeeds();ntfPrune();
-    if(!s.metadata.fromCache){gotServer=true;prefetch()}
+    if(!s.metadata.fromCache)prefetch();
     if(!s.metadata.fromCache||s.docs.length)bootHide();
     if(pendOpen&&openById(pendOpen)){pendOpen=null;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
     if(pendJoin){const tk=pendJoin;pendJoin=null;openJoin(tk)}
     chatsReady=true;if(pendQr){const q=pendQr;pendQr=null;qrGo(q).catch(()=>toast(t("err")))}
     if(pendRoute!==null){const h=pendRoute;pendRoute=null;goRoute(h)}
-  },e=>{bootHide();diag("sohbetler: "+e.code)});
-  setTimeout(()=>{if(!gotServer)diag("10 sn içinde sunucudan yanıt yok")},10000);
+  },()=>{bootHide();toast(t("err"))});
   startPub();
   U.reset=onSnapshot(doc(db,"onechat","reset"),s=>{
     const at=s.exists()?s.data({serverTimestamps:"estimate"}).at:null,ms=at?at.toMillis():0;
@@ -5826,8 +5832,16 @@ const LISTSV='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
 .acbox.open .acmore{grid-template-rows:1fr;visibility:visible}
 .acmore>div{min-height:0;overflow:hidden}
 .acin{display:flex;flex-direction:column;padding:0 8px 8px}
-.acit{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:8px;border:0;border-top:1px solid var(--bd);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.acit{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:48px;padding:8px;border:0;border-top:1px solid var(--bd);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
 .acit span{min-width:0;overflow-wrap:anywhere}.acit span b{font-size:15px!important}.acit small{display:block}
+.acim{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700}
+#acSheet{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100%);z-index:9000;display:flex;align-items:flex-end;justify-content:center;background:#0000;transition:background .3s}
+#acSheet.on{background:#0009}
+.acs{width:100%;max-width:520px;height:calc(100% - env(safe-area-inset-top,0px) - 24px);display:flex;flex-direction:column;overflow:hidden;border-radius:24px 24px 0 0;background:var(--bg,#0b0c10);color:var(--fg,#fff);transform:translateY(100%);transition:transform .35s var(--ease)}
+#acSheet.on .acs{transform:none}
+.acsh{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.acsh button{width:44px;height:44px;border-radius:50%;border:1px solid #8886;background:#8882;color:inherit;font-size:22px}
+.acs iframe{flex:1;width:100%;border:0}
 .acit em{font-style:normal;color:var(--ok);font-weight:700}
 .acit.dg{color:var(--err)}
 .acp b{display:block;font-size:20px}.acp small{color:var(--mut)}
@@ -6024,7 +6038,7 @@ function renderAcct(){
 <h3>${A("Güvenlik","Security")}</h3><div class="card">${pw?`<button class="strow" id="acRst" type="button"><span>${A("Şifre sıfırlama e-postası gönder","Send a password reset email")}</span></button>`:`<span style="color:var(--mut);font-size:14px">${A("Bu hesap şifresiz, servisle giriş yapıyor.","This account signs in with a service, no password.")}</span>`}<button class="pbtn dng" id="acOut" type="button">${$("mOut").textContent.trim()}</button></div></div>`;
   acctBind($("acBox"));
   paintAv();showMemNo(me.uid,h.querySelector("[data-mno]"));
-  if(!photos.has("u:"+me.uid))getDoc(doc(db,"users",me.uid)).then(sn=>{const x=sn.exists()&&sn.data().photo;if(x){photos.set("u:"+me.uid,x);paintAv()}}).catch(e=>diag("profil fotoğrafı: "+e.code));
+  if(!photos.has("u:"+me.uid))getDoc(doc(db,"users",me.uid)).then(sn=>{const x=sn.exists()&&sn.data().photo;if(x){photos.set("u:"+me.uid,x);paintAv()}}).catch(()=>{});
   $("acPh").onclick=()=>$("acF").click();
   $("acF").onchange=async e=>{
     const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;

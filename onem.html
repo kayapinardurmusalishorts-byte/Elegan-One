@@ -1685,6 +1685,14 @@ function acctRemember(u){
   if(i<0)l.push(item);else l[i]=item;
   acctSave(l.filter((x,n)=>x===item||(x.s!==ACC_SLOT&&x.uid!==u.uid)));
 }
+// Geri tuşuyla önbellekten dönülürse sayfanın hesabı ile kayıtlı etkin hesap ayrışmasın
+addEventListener("pageshow",e=>{
+  if(!e.persisted)return;
+  const s=store.get("acctSlot")||"";
+  if(s===ACC_SLOT)return;
+  if(acctList().some(a=>a.s===s))location.reload();   // başka hesaba geçilmiş
+  else store.set("acctSlot",ACC_SLOT);                // "Hesap ekle" yarıda bırakılmış
+});
 function acctGo(s){store.set("acctSlot",s);location.replace("onem.html")}
 async function acctSwitch(s){if(s===ACC_SLOT)return;await Promise.race([ping(false),ntSleep(1500)]).catch(()=>{});acctGo(s)}
 async function acctAdd(){
@@ -5281,6 +5289,14 @@ setTimeout(bootHide,8000);
   document.addEventListener("focusout",()=>setTimeout(fit,120));
   fit();
 })();
+// Geçici tanı: hangi hesap yuvasında hangi hatanın çıktığını ekranda gösterir
+let gotServer=false;
+function diag(m){
+  const d=document.createElement("div");
+  d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;padding:10px;border-radius:10px;background:#b00020;color:#fff;font:14px sans-serif";
+  d.textContent="TANI ["+(ACC_SLOT||"ilk hesap")+"] "+(me&&me.email)+" | "+m;
+  d.onclick=()=>d.remove();document.body.appendChild(d);
+}
 function init(){
   if(inited)return;inited=true;
   if(me.email)setDoc(doc(db,"emails",me.email.toLowerCase()),{uid:me.uid,name:myName()},{merge:true}).catch(()=>{});
@@ -5305,13 +5321,14 @@ function init(){
     chats.forEach(c=>{if(c.group)photos.set("g:"+c.id,c.photo||"")});
     chats.forEach(c=>{const u=c.unread||0,pv=unrd.get(c.id);if(pv!==undefined&&u>pv&&(!cur||cur.id!==c.id||document.hidden)){sound("in");notify(c);rowAt.set(c.id,Date.now())}unrd.set(c.id,u)});
     renderList();markDelivered();markRead();syncClubFeeds();ntfPrune();
-    if(!s.metadata.fromCache)prefetch();
+    if(!s.metadata.fromCache){gotServer=true;prefetch()}
     if(!s.metadata.fromCache||s.docs.length)bootHide();
     if(pendOpen&&openById(pendOpen)){pendOpen=null;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
     if(pendJoin){const tk=pendJoin;pendJoin=null;openJoin(tk)}
     chatsReady=true;if(pendQr){const q=pendQr;pendQr=null;qrGo(q).catch(()=>toast(t("err")))}
     if(pendRoute!==null){const h=pendRoute;pendRoute=null;goRoute(h)}
-  },()=>{bootHide();toast(t("err"))});
+  },e=>{bootHide();diag("sohbetler: "+e.code)});
+  setTimeout(()=>{if(!gotServer)diag("10 sn içinde sunucudan yanıt yok")},10000);
   startPub();
   U.reset=onSnapshot(doc(db,"onechat","reset"),s=>{
     const at=s.exists()?s.data({serverTimestamps:"estimate"}).at:null,ms=at?at.toMillis():0;
@@ -6005,7 +6022,7 @@ function renderAcct(){
 <h3>${A("Güvenlik","Security")}</h3><div class="card">${pw?`<button class="strow" id="acRst" type="button"><span>${A("Şifre sıfırlama e-postası gönder","Send a password reset email")}</span></button>`:`<span style="color:var(--mut);font-size:14px">${A("Bu hesap şifresiz, servisle giriş yapıyor.","This account signs in with a service, no password.")}</span>`}<button class="pbtn dng" id="acOut" type="button">${$("mOut").textContent.trim()}</button></div></div>`;
   acctBind($("acBox"));
   paintAv();showMemNo(me.uid,h.querySelector("[data-mno]"));
-  if(!photos.has("u:"+me.uid))getDoc(doc(db,"users",me.uid)).then(sn=>{const x=sn.exists()&&sn.data().photo;if(x){photos.set("u:"+me.uid,x);paintAv()}}).catch(()=>{});
+  if(!photos.has("u:"+me.uid))getDoc(doc(db,"users",me.uid)).then(sn=>{const x=sn.exists()&&sn.data().photo;if(x){photos.set("u:"+me.uid,x);paintAv()}}).catch(e=>diag("profil fotoğrafı: "+e.code));
   $("acPh").onclick=()=>$("acF").click();
   $("acF").onchange=async e=>{
     const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;

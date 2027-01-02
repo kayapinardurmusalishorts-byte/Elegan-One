@@ -437,6 +437,7 @@ $("f").onsubmit=async e=>{
       try{await updateProfile(c.user,{displayName:v("nm")+" "+v("sn")});cur=c.user;fillAcc();registerMe()}catch(_){}
     }else{await signInWithEmailAndPassword(auth,em,pw);setCreds({e:em,p:pw})}
     $("pw").value="";$("pw2").value="";
+    if(ADD&&auth.currentUser)enter(auth.currentUser);   // durum bildirimi gelmese de paneli tamamla
   }catch(err){fail(err)}
   busy=false;$("go").classList.remove("load");
 };
@@ -591,7 +592,9 @@ const EMBED=document.documentElement.classList.contains("emb"),unhide=()=>docume
 async function enter(u){
   cur=u;
   if(store.get("pend")===u.uid)return startSignup(u);
-  if(!EMBED&&!(await termsOk(u)))return showTerms();
+  if(ADD)msg(lang==="tr"?"Giriş yapıldı, hesap ekleniyor…":"Signed in, adding account…","ok");
+  // panelde onay sorgusu yanıt vermezse bekleme: onem.html onayı zaten yeniden denetler
+  if(!EMBED&&!(await (ADD?Promise.race([termsOk(u),new Promise(r=>setTimeout(()=>r(true),5000))]):termsOk(u))))return showTerms();
   if(u.email&&u.providerData.some(p=>p.providerId==="password"))store.set("acct",JSON.stringify({e:u.email,n:u.displayName||""}));
   if(!EMBED){ // giriş varsa hiçbir şey göstermeden OneM'e geç
     Promise.race([Promise.resolve().then(registerMe).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>ADD?parent.postMessage({type:"acct-ok",slot:ADD},location.origin):location.replace("onem.html"));

@@ -63,6 +63,7 @@ input.shake{animation:shake .4s}
 .eye:active{transform:scale(.9)}
 .msg{min-height:20px;text-align:center;font-size:14px;color:var(--err);margin:0 0 10px;transition:color .3s}
 .msg.ok{color:var(--ok)}
+.msg.ok:not(:empty){margin-top:14px}
 .msg.n{color:var(--mut)}
 .msg:not(:empty){animation:swap .3s var(--ease)}
 .go{position:relative;width:100%;height:clamp(46px,7vh,58px);border:0;border-radius:16px;background:var(--btn);color:var(--btnt);font:inherit;font-weight:700;cursor:pointer;transition:transform .2s var(--ease),box-shadow .3s,background-color .4s,color .4s}

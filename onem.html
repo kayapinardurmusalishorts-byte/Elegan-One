@@ -1703,13 +1703,24 @@ async function acctAdd(){
   const slot="a"+Date.now().toString(36),w=document.createElement("div");
   w.id="acSheet";
   w.innerHTML=`<div class="acs" role="dialog" aria-modal="true"><div class="acsh"><button type="button" aria-label="${A("Geri","Back")}">←</button><b>${A("Hesap ekle","Add account")}</b></div><iframe src="index.html?ekle=${slot}" title="${A("Giriş","Sign in")}"></iframe></div>`;
-  const close=()=>{removeEventListener("message",got);w.classList.remove("on");setTimeout(()=>w.remove(),350)};
+  const close=()=>{clearInterval(poll);removeEventListener("message",got);w.classList.remove("on");setTimeout(()=>w.remove(),350)};
   const got=async e=>{
     if(e.origin!==location.origin||e.source!==w.querySelector("iframe").contentWindow||!e.data||e.data.slot!==slot)return;
     if(e.data.type==="acct-full"){store.set("acctPrev",ACC_SLOT);store.set("acctSlot",slot);location.href="index.html"}
     else if(e.data.type==="acct-ok"){close();await Promise.race([ping(false),ntSleep(1500)]).catch(()=>{});acctGo(slot)}
   };
   addEventListener("message",got);
+  // Panelden mesaj gelmezse: yeni yuvada oturum açıldığını buradan da izle
+  let seen=0;
+  const poll=setInterval(async()=>{
+    let u=null;try{u=JSON.parse(localStorage.getItem("firebase:authUser:"+FB.apiKey+":"+slot))}catch(e){}
+    const d=w.querySelector("iframe").contentDocument;
+    // kayıt tamamlama ya da koşul onayı ekranındayken bekle
+    if(!u||store.get("pend")===u.uid||(d&&d.querySelector("#vT.on,#vS.on"))){seen=0;return}
+    if(!seen){seen=Date.now();return}
+    if(Date.now()-seen<6000)return;
+    close();await Promise.race([ping(false),ntSleep(1500)]).catch(()=>{});acctGo(slot);
+  },700);
   w.querySelector("button").onclick=close;
   w.onclick=e=>{if(e.target===w)close()};
   document.body.appendChild(w);

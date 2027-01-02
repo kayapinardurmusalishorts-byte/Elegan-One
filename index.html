@@ -264,12 +264,23 @@ import {getFirestore,initializeFirestore,doc,setDoc,getDoc,serverTimestamp} from
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,updateProfile,signInWithPopup,signInWithRedirect,linkWithPopup,getAdditionalUserInfo,getRedirectResult,GoogleAuthProvider,FacebookAuthProvider,GithubAuthProvider,OAuthProvider,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
 // 1) Firebase Console > Proje Ayarları > Web uygulaması: bilgilerini buraya yapıştır
-const app=initializeApp({apiKey:"AIzaSyBLpM7If5-y1UJqkrtPzI4Ie_5kNEpMem0",authDomain:"elegan-one.firebaseapp.com",projectId:"elegan-one",storageBucket:"elegan-one.firebasestorage.app",messagingSenderId:"338807229720",appId:"1:338807229720:web:2c53e96342176983e3626d"});
+const ACC_SLOT=(()=>{try{return localStorage.getItem("acctSlot")||""}catch(e){return ""}})(); // bu cihazda etkin hesabın yuvası
+const app=initializeApp({apiKey:"AIzaSyBLpM7If5-y1UJqkrtPzI4Ie_5kNEpMem0",authDomain:"elegan-one.firebaseapp.com",projectId:"elegan-one",storageBucket:"elegan-one.firebasestorage.app",messagingSenderId:"338807229720",appId:"1:338807229720:web:2c53e96342176983e3626d"},ACC_SLOT||"[DEFAULT]");
 const auth=getAuth(app);
 let db;
 try{db=initializeFirestore(app,{experimentalForceLongPolling:true})}catch(e){db=getFirestore(app)}   // onem.html ile aynı: bağlantı kilitlenirse onay kaydı takılmasın
 setPersistence(auth,browserLocalPersistence).catch(()=>{});
-const AFTER="/"; // giriş sonrası gidilecek sayfa
+const AFTER="/";
+// "Hesap ekle" ile gelindiyse vazgeçip önceki hesaba dönme düğmesi
+try{
+  const l=JSON.parse(localStorage.getItem("accts")||"[]");
+  if(l.length&&!l.some(a=>a.s===ACC_SLOT)){
+    const back=document.createElement("button");back.type="button";back.textContent="←";back.title="Vazgeç / Cancel";back.setAttribute("aria-label",back.title);
+    back.style.cssText="position:fixed;z-index:99;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;width:44px;height:44px;border-radius:50%;border:1px solid #8886;background:#8882;color:inherit;font-size:22px";
+    back.onclick=()=>{const p=localStorage.getItem("acctPrev")||"";localStorage.setItem("acctSlot",l.some(a=>a.s===p)?p:l[0].s);location.replace("onem.html")};
+    document.body.appendChild(back);
+  }
+}catch(e){} // giriş sonrası gidilecek sayfa
 
 const T={
 tr:["Türkçe","Giriş Yap","Kaydol","E-Posta","Şifre","Devam Et","Hesap Oluştur","Şifrenizi mi unuttunuz?","Kaydol","Giriş Yap","Önce e-posta adresinizi yazın.","Şifre sıfırlama bağlantısı gönderildi.","İşlem başarısız oldu","Dil","Yakında","Ad","Soyad","Yaş","Şifre (tekrar)","Bu alan boş bırakılamaz","Geçerli bir e-posta adresi girin","Şifre en az 8 karakter olmalı; büyük harf, küçük harf ve rakam içermeli","Şifreler eşleşmiyor","Yaş 13 ile 120 arasında olmalı","E-posta veya şifre hatalı","Bu e-posta adresi zaten kayıtlı","Dosya ile Giriş Yap","Giriş Dosyası Seç (.eog)","Giriş dosyası indirildi. Güvenli bir yerde sakla.","Giriş Dosyası Oluştur","Çıkış Yap","Dosya okunamadı veya geçersiz","Dosya parolası","Parola en az 10 karakter olmalı; harf ve rakam içermeli","Giriş dosyası yalnızca e-posta ve şifreyle açılan hesaplarda çalışır","Hoş geldin","Çok fazla hatalı deneme. Biraz bekle.","Dosya okunamadı veya geçersiz","Kayıtlı Girişi Sil","Kayıtlı giriş silindi","Hatalı dosya parolası","Hesap Bağla","Hesap bağlandı","Bu hesap zaten bağlı","Bu hesap başka bir hesaba bağlı","Bu hesap hiçbir hesaba bağlı değil. Önce e-posta ve şifreyle girip Hesap Bağla bölümünden bağla","Bu giriş yöntemi şu anda kullanılamıyor","Giriş dosyası (.eog)","Hesap şifren (dosyaya yazılacak)","E-posta ve şifreniz, seçeceğiniz parolayla şifrelenip .eog dosyasına yazılır. Girerken aynı dosya ve parola gerekir. Parolayı unutursan dosya açılamaz.","Doğruysa Devam Et","Mesajlar","Kişi eklemek için e-posta","Ekle","Henüz kişi yok. Bir e-posta adresi ekleyerek başlayın.","Bu e-postayla kayıtlı kullanıcı bulunamadı","Kendini ekleyemezsin","Kişi eklendi","Mesaj yaz…","Gönder","Henüz mesaj yok","Mesajlaşma şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin","Geri","One Chat: giriş yapan herkes burada yazışabilir"],
